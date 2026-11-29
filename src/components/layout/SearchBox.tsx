@@ -56,7 +56,7 @@ export function SearchBox({ index, variant = "header", placeholder = "Search col
 
   const showList = open && items.length > 0;
   return (
-    <form role="search" className={cx(s.box, s[variant])} onSubmit={(e) => { e.preventDefault(); submit(); }}>
+    <form role="search" className={cx(s.box, s[variant], "light-surface")} onSubmit={(e) => { e.preventDefault(); submit(); }}>
       <Icon name="search" size={variant === "hero" ? 18 : 16} className={s.icon} />
       <label htmlFor={`${id}-input`} className="sr-only">Search</label>
       <input

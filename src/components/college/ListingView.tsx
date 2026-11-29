@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { Breadcrumbs, Button, Container, EmptyState, PageHeader } from "@/components/ui";
 import { ActiveFilters, FilterPanel, ResultsToolbar } from "@/components/filters/FilterPanel";
@@ -27,7 +28,7 @@ export async function ListingView({ filters, seed = {} }: { filters: CollegeFilt
       <PageHeader
         eyebrow={`Ranked list · ${result.total} result${result.total === 1 ? "" : "s"}`}
         title={listingTitle(filters)}
-        description="Compare fees, packages and how fast the fees pay back. Sponsored listings are always labelled and never change the rank order."
+        description={<>Compare fees, packages and how fast the fees pay back. Sponsored listings are always labelled and never change the rank order. Can&apos;t find a college? <Link href="/directory" style={{ color: "var(--blue)", fontWeight: 600 }}>Search all 88,000+ colleges in the directory</Link>.</>}
       />
       <div className={s.layout}>
         <Suspense fallback={<div className={s.filterFallback} />}>

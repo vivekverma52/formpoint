@@ -1,0 +1,36 @@
+/* Sign-in / account pages: one centred card on a quiet background. */
+.page { display: grid; place-items: start center; padding: clamp(32px, 7vh, 72px) 0 72px; min-height: calc(100vh - var(--header-h) - 160px); }
+.card {
+  width: min(460px, 100%); box-sizing: border-box; display: flex; flex-direction: column; gap: 20px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); padding: clamp(22px, 4vw, 34px);
+  box-shadow: 0 24px 48px -32px rgb(0 0 0 / .35);
+}
+.wide { width: min(560px, 100%); }
+.head { display: flex; flex-direction: column; gap: 6px; }
+.head h1 { margin: 0; font-size: clamp(26px, 3vw, 32px); letter-spacing: -.02em; line-height: 1.1; }
+.head p { margin: 0; color: var(--mute); font-size: 15px; }
+
+.form { display: flex; flex-direction: column; gap: 16px; }
+.row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 520px) { .row { grid-template-columns: minmax(0, 1fr); } }
+.rowEnd { display: flex; justify-content: flex-end; margin-top: -6px; }
+
+.link { color: var(--blue); font-weight: 600; }
+.link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.switch { margin: 0; text-align: center; font-size: 14px; color: var(--mute); }
+
+.check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--soft); line-height: 1.45; cursor: pointer; }
+.check input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; accent-color: var(--blue); }
+.fieldError { margin: -8px 0 0; font-size: 13px; color: var(--red); }
+
+.alert { margin: 0; padding: 12px 14px; border-radius: 12px; font-size: 14px; background: rgba(207, 47, 47, .1); color: var(--red); border: 1px solid rgba(207, 47, 47, .25); }
+.success { margin: 0; padding: 14px 16px; border-radius: 12px; font-size: 15px; line-height: 1.5; background: rgba(17, 128, 76, .1); color: var(--green); border: 1px solid rgba(17, 128, 76, .25); }
+.success strong { color: inherit; }
+
+.facts { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 10px 18px; font-size: 15px; }
+.facts dt { color: var(--mute); }
+.facts dd { margin: 0; color: var(--paper); font-weight: 500; overflow-wrap: anywhere; }
+/* Text-style button (switching tabs inside the sign-in popup). */
+.linkBtn { border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: var(--blue); cursor: pointer; }
+.linkBtn:hover { text-decoration: underline; text-underline-offset: 3px; }
+.linkBtn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 4px; }

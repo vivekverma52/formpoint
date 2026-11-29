@@ -8,21 +8,39 @@
 
 .header {
   position: sticky; top: env(safe-area-inset-top, 0px); z-index: 40;
-  background: color-mix(in srgb, var(--ink) 88%, transparent);
-  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  /* One tint for the whole header: the logo row and the menu band below it share it.
+     Solid panel colour where color-mix() is unsupported, so the sticky header never turns see-through. */
+  background: var(--panel);
   border-bottom: 1px solid var(--line);
   margin-inline: calc(-1 * var(--gl)) calc(-1 * var(--gr)); padding-inline: var(--gl) var(--gr);
 }
-/* Full width: logo at the far left, actions at the far right. */
-.row { display: flex; align-items: center; gap: 10px; padding-block: 12px; }
+@supports (color: color-mix(in srgb, red, blue)) {
+  /* Plain white header (was a 9% blue tint: color-mix(in srgb, var(--blue) 9%, var(--panel))). */
+  .header { --header-bg: var(--panel); background: var(--header-bg); }
+}
+/* Centred like the page content: logo left, search fills the middle, actions right (all on one centre line). */
+.row { max-width: var(--container); margin-inline: auto; display: flex; align-items: center; gap: 12px; padding-block: 12px; }
 .logo { display: flex; align-items: center; gap: 10px; color: var(--paper); flex: none; }
 .mark { fill: currentColor; flex: none; }
 .blue { fill: var(--blue); }
 .word { font-family: var(--f-body); font-weight: 650; font-size: 21px; letter-spacing: -.02em; line-height: 1; }
 .dot { display: inline-block; width: .2em; height: .2em; margin-left: .06em; border-radius: 50%; background: var(--blue); }
-.search { flex: 1; display: flex; margin-left: 16px; min-width: 0; }
-.spacer { flex: 1; }
+.search { flex: 1; display: flex; margin-inline: 28px 20px; min-width: 0; }
 .mSearch { display: none; width: 38px; height: 38px; place-items: center; border: 1px solid var(--line); border-radius: 999px; }
 .mSearch:hover { background: var(--panel-2); }
 
-@media (max-width: 760px) { .search { display: none; } .mSearch { display: grid; } }
+.divider { width: 1px; height: 28px; background: var(--line-2, var(--line)); flex: none; margin-inline: 6px; }
+.login {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  height: 42px; padding: 0 28px; border-radius: 999px;
+  background: #ff7a45; color: #fff; font-size: 15px; font-weight: 600; line-height: 1;
+  transition: filter .15s var(--ease), transform .1s var(--ease);
+}
+.login:hover { filter: brightness(1.06); }
+.login:active { transform: translateY(1px); }
+
+@media (max-width: 760px) { .search { display: none; } .mSearch { display: grid; margin-left: auto; } }
+@media (max-width: 520px) { .share, .divider { display: none; } .login { padding-inline: 16px; } }
+/* "Login" is a button (it opens the sign-in popup): reset native button styling so it matches the link look. */
+button.login { border: 0; cursor: pointer; font-family: inherit; }
+button.login:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }

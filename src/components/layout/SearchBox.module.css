@@ -3,9 +3,13 @@
 .box input { width: 100%; min-width: 0; outline: none; }
 .box input::-webkit-search-cancel-button { filter: grayscale(1); }
 
-.header { flex: 1; max-width: 440px; }
-.header input { background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 9px 14px 9px 36px; font-size: 14px; }
-.header input:focus { border-color: var(--blue); }
+/* Header search: a soft grey pill that fills the space between the logo and the actions. */
+.header { flex: 1; }
+.header input { height: 42px; box-sizing: border-box; background: var(--panel-2); border: 1px solid transparent; border-radius: 999px; padding: 0 18px 0 42px; font-size: 15px; color: var(--paper); }
+.header .icon { left: 16px; color: #6b7280; }
+.header input:focus { background: var(--panel); border-color: var(--blue); }
+/* Darker placeholder for readability (opacity: 1 because Firefox fades placeholders by default). */
+.header input::placeholder { color: var(--mute); opacity: 1; }
 
 .hero { width: min(720px, 100%); gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 6px; }
 .hero:focus-within { border-color: var(--blue); }

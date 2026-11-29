@@ -1,0 +1,29 @@
+.body { display: flex; flex-direction: column; gap: 16px; }
+.lines { margin: 0; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.lines > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; font-size: 15px; }
+.lines > div + div { border-top: 1px solid var(--line); }
+.lines dt { color: var(--soft); display: flex; align-items: center; gap: 8px; }
+.lines dd { margin: 0; color: var(--paper); font-weight: 600; }
+.lines code { font-size: 12px; padding: 2px 6px; border-radius: 6px; background: var(--panel-2); color: var(--paper); }
+.discount dd { color: var(--green); }
+.total { background: var(--panel-2); }
+.total dt, .total dd { font-size: 17px; font-weight: 700; color: var(--paper); }
+.options { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.muted { margin: 0; font-size: 13px; color: var(--mute); }
+.error { margin: 0; padding: 10px 14px; border-radius: 10px; font-size: 14px; background: rgba(207, 47, 47, .1); color: var(--red); }
+
+/* Status page */
+.status { max-width: 560px; margin: 0 auto; padding: 48px 0 72px; display: flex; flex-direction: column; gap: 18px; }
+.card { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 28px; }
+.card h1 { margin: 0; font-size: clamp(24px, 3vw, 32px); letter-spacing: -.02em; }
+.card p { margin: 0; font-size: 15px; color: var(--mute); line-height: 1.5; }
+.icon { width: 52px; height: 52px; border-radius: 999px; display: grid; place-items: center; font-size: 24px; font-weight: 800; }
+.icon[data-tone="ok"] { background: rgba(17, 128, 76, .14); color: var(--green); }
+.icon[data-tone="wait"] { background: rgba(37, 99, 235, .12); color: var(--blue); }
+.icon[data-tone="bad"] { background: rgba(207, 47, 47, .12); color: var(--red); }
+.facts { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 8px 18px; font-size: 15px; width: 100%; }
+.facts dt { color: var(--mute); }
+.facts dd { margin: 0; color: var(--paper); font-weight: 600; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; }
+.download { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px; background: var(--blue); color: var(--on-c); font-weight: 600; font-size: 15px; }
+.download:hover { filter: brightness(1.08); }

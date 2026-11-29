@@ -1,0 +1,41 @@
+import Link from "next/link";
+import { adminGet, adminSession } from "@/lib/admin";
+import s from "./admin.module.css";
+
+export const metadata = { title: "Dashboard" };
+
+/** Review queues at a glance. Counts come from each queue's list endpoint. */
+export default async function AdminDashboard() {
+  const { token } = await adminSession();
+  const count = async (service: "auth" | "autofill" | "payment", path: string) => {
+    const r = await adminGet<unknown[]>(service, path, token);
+    return r.ok && Array.isArray(r.data) ? r.data.length : null;
+  };
+  const [claims, disclosures, notices, deletions, rewards] = await Promise.all([
+    count("autofill", "/admin/claims?status=PENDING"),
+    count("autofill", "/admin/disclosures?status=PENDING_REVIEW"),
+    count("autofill", "/admin/notices?status=PENDING_REVIEW"),
+    count("auth", "/admin/deletion-requests"),
+    count("payment", "/admin/reward-claims?status=PENDING_REVIEW"),
+  ]);
+  const tiles = [
+    { href: "/admin/claims", n: claims, label: "College claims to review" },
+    { href: "/admin/disclosures", n: disclosures, label: "AICTE disclosures to review" },
+    { href: "/admin/notices", n: notices, label: "Exam-date notices to review" },
+    { href: "/admin/deletion-requests", n: deletions, label: "Account deletion requests" },
+    { href: "/admin/reward-claims", n: rewards, label: "Reward claims to review" },
+  ];
+  return (
+    <>
+      <div className={s.title}><div><h1>Dashboard</h1><p>What needs attention right now.</p></div></div>
+      <div className={s.tiles}>
+        {tiles.map((t) => (
+          <Link key={t.href} href={t.href} className={s.tile}>
+            <b>{t.n ?? "—"}</b>
+            <span>{t.label}{t.n === null ? " (couldn't load)" : ""}</span>
+          </Link>
+        ))}
+      </div>
+    </>
+  );
+}

@@ -55,3 +55,6 @@ export function cutoffLabel(v: number, unit: "rank" | "pct" | "score") {
   if (unit === "score") return `${v} score`;
   return count(v);
 }
+
+/** Paise (how the backend stores money) → "₹1,250" or "₹2.3L". */
+export const rupees = (paise: number | null | undefined) => (paise === null || paise === undefined ? "—" : lakh(paise / 100));

@@ -10,7 +10,7 @@
 :global(.no-intro) .intro { display: none; }
 
 .intro {
-  position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center;
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1000; display: grid; place-items: center;
   background: var(--ink); color: var(--paper); cursor: pointer;
   animation: intro-out .8s var(--ease) 6.3s forwards;
 }

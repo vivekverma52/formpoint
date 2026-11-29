@@ -1,0 +1,52 @@
+.board { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; align-items: stretch; }
+.card {
+  min-width: 0; display: flex; flex-direction: column; gap: 6px; scroll-margin-top: calc(var(--header-h) + 16px);
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 18px 20px;
+}
+
+.head { display: flex; justify-content: space-between; align-items: center; gap: 8px 16px; flex-wrap: wrap; min-height: 32px; }
+.head h2 { margin: 0; font-size: 18px; font-weight: 700; font-family: var(--f-body); letter-spacing: -.01em; display: flex; align-items: center; gap: 8px; }
+.count { font-size: 13px; font-weight: 600; color: var(--mute); background: var(--panel-2); border-radius: 999px; padding: 2px 9px; }
+.more { font-size: 14px; font-weight: 600; color: var(--blue); white-space: nowrap; }
+.more:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+/* Every row the same height so the three cards line up row by row; titles clamp to two lines. */
+.row { display: flex; align-items: center; gap: 12px; min-height: 66px; box-sizing: border-box; padding: 8px 0; border-top: 1px solid var(--line); }
+.date {
+  flex: none; width: 46px; padding: 5px 0; border-radius: 9px; text-align: center;
+  display: flex; flex-direction: column; line-height: 1.1;
+}
+.date b { font-size: 16px; }
+.date span { font-size: 11px; font-weight: 600; }
+/* One light colour per group, shared by the date badge and the action pill:
+   orange = closing soon, green = upcoming, red = closed. Text shades are dark enough for 4.5:1 on the light tint. */
+.card[data-group="closing"] { --g-bg: #fff1e6; --g-fg: #c2410c; --g-bd: #fed7aa; }
+.card[data-group="upcoming"] { --g-bg: #e8f7ef; --g-fg: #047857; --g-bd: #a7f3d0; }
+.card[data-group="closed"] { --g-bg: #fdecec; --g-fg: #b91c1c; --g-bd: #fecaca; }
+.date { background: var(--g-bg); color: var(--g-fg); }
+
+.what { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.what strong {
+  font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--paper);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+}
+.what span { font-size: 12.5px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card[data-group="closed"] .what strong { color: var(--mute); }
+/* Row action: a light rounded pill in the group colour. "Closed" is a label, not a button. */
+.apply, .closed {
+  flex: none; min-width: 66px; height: 30px; box-sizing: border-box; padding: 0 12px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600;
+}
+.card[data-group] .apply, .closed {
+  --_bg: var(--g-bg); --_fg: var(--g-fg); --_bd: var(--g-bd);
+  background: var(--g-bg); color: var(--g-fg); border: 1px solid var(--g-bd);
+}
+.card[data-group] .apply:hover { --_bg: var(--g-fg); --_fg: #fff; background: var(--g-fg); color: #fff; border-color: var(--g-fg); }
+.empty { margin: 0; padding: 12px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--mute); }
+
+/* Full /forms page: one full-width card per group; its forms flow into equal columns with the same row height. */
+.board[data-layout="stack"] { grid-template-columns: minmax(0, 1fr); }
+.board[data-layout="stack"] .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); column-gap: 32px; }
+/* Extension hint under the organiser, e.g. "Autofill available". */
+.what .note { font-size: 12px; font-weight: 600; color: var(--blue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

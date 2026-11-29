@@ -1,0 +1,25 @@
+.page { max-width: 780px; margin: 0 auto; padding: 28px 0 72px; display: flex; flex-direction: column; gap: 18px; }
+.head { display: flex; flex-direction: column; gap: 6px; }
+.head h1 { margin: 0; font-size: clamp(26px, 3vw, 34px); letter-spacing: -.02em; line-height: 1.1; }
+.head p { margin: 0; color: var(--mute); font-size: 15px; }
+
+.balance { display: flex; flex-direction: column; gap: 6px; padding: 24px; border-radius: var(--r-lg); background: #111827; color: #f9fafb; }
+.balance p { margin: 0; color: #d1d5db; font-size: 15px; }
+.big { font-size: 44px; font-weight: 800; letter-spacing: -.03em; }
+.unit { margin-left: 8px; font-size: 16px; color: #d1d5db; }
+
+.card { display: flex; flex-direction: column; gap: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); padding: clamp(18px, 3vw, 24px); }
+.card h2 { margin: 0; font-size: 19px; font-family: var(--f-body); font-weight: 700; }
+.steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; color: var(--soft); line-height: 1.5; }
+.steps b { color: var(--paper); }
+
+.form { display: flex; flex-direction: column; gap: 14px; }
+.label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; color: var(--soft); }
+.select { height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--panel); color: var(--paper); font: inherit; font-size: 15px; }
+.select:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.fieldError { font-size: 13px; color: var(--red); font-weight: 500; }
+.actions { display: flex; justify-content: flex-end; }
+.link { color: var(--blue); font-weight: 600; }
+.muted { margin: 0; font-size: 14px; color: var(--mute); }
+.alert { margin: 0; padding: 12px 14px; border-radius: 12px; font-size: 14px; background: rgba(207, 47, 47, .1); color: var(--red); }
+.success { margin: 0; padding: 12px 14px; border-radius: 12px; font-size: 14px; background: rgba(17, 128, 76, .1); color: var(--green); }

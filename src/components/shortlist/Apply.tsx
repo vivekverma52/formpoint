@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useCallback, useContext, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Badge, Button, Dialog, Input, Select, useToast } from "@/components/ui";
 import type { ButtonProps } from "@/components/ui";
 import { COURSES, CITIES } from "@/lib/data/sample";
@@ -9,6 +9,15 @@ import s from "./Apply.module.css";
 interface Target { slug: string; name: string }
 interface ApplyApi { open: (targets: Target[], course?: string) => void }
 const ApplyContext = createContext<ApplyApi | null>(null);
+
+/** Auto-popup: ask for contact details once per visit, after this long on the site. */
+const LEAD_DELAY_MS = 20_000;
+const LEAD_SEEN = "fp-lead-seen"; // sessionStorage: already shown this visit
+const LEAD_DONE = "fp-lead-done"; // localStorage: details already submitted, never ask again
+
+function storage(kind: "session" | "local") {
+  try { return kind === "session" ? sessionStorage : localStorage; } catch { return null; }
+}
 
 export function useApply() {
   const ctx = useContext(ApplyContext);
@@ -26,9 +35,24 @@ export function ApplyProvider({ children }: { children: ReactNode }) {
   const [busy, setBusy] = useState(false);
   const toast = useToast();
 
-  const open = useCallback((targets: Target[], course?: string) => { setErrors({}); setState({ targets, course }); }, []);
+  const open = useCallback((targets: Target[], course?: string) => {
+    storage("session")?.setItem(LEAD_SEEN, "1"); // they've seen the form, so the auto-popup stays away
+    setErrors({}); setState({ targets, course });
+  }, []);
   const close = useCallback(() => setState(null), []);
   const api = useMemo(() => ({ open }), [open]);
+
+  // Open the counselling form once per visit, unless details were already sent or another dialog is open.
+  const isOpen = useRef(false);
+  isOpen.current = state !== null;
+  useEffect(() => {
+    if (storage("local")?.getItem(LEAD_DONE) || storage("session")?.getItem(LEAD_SEEN)) return;
+    const id = window.setTimeout(() => {
+      if (isOpen.current || storage("session")?.getItem(LEAD_SEEN)) return;
+      open([]);
+    }, LEAD_DELAY_MS);
+    return () => window.clearTimeout(id);
+  }, [open]);
 
   const targets = state?.targets ?? [];
   const multi = targets.length > 1;
@@ -47,6 +71,7 @@ export function ApplyProvider({ children }: { children: ReactNode }) {
     // Live: await fetch("/api/applications", { method: "POST", body: data }) — handled by NestJS.
     await new Promise((r) => setTimeout(r, 400));
     setBusy(false);
+    storage("local")?.setItem(LEAD_DONE, "1");
 
     if (targets.length) {
       addApplications(targets.map((t) => ({ ...t, course: String(data.get("course")) })));

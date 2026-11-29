@@ -107,6 +107,11 @@ export const DEADLINES: Deadline[] = [
   { title: "JEE Main 2027 · Session 1 registration closes", by: "NTA", date: "2026-11-27", exam: "JEE Main" },
   { title: "CAT 2026 exam day", by: "IIMs", date: "2026-11-29", exam: "CAT" },
   { title: "BITSAT 2027 registration opens", by: "BITS Pilani", date: "2027-01-10", exam: "BITSAT" },
+  { title: "WBJEE 2027 applications close", by: "WBJEEB", date: "2026-12-20", exam: "WBJEE" },
+  { title: "NEET UG 2027 registration closes", by: "NTA", date: "2027-03-07", exam: "NEET UG" },
+  { title: "CUET UG 2027 registration closes", by: "NTA", date: "2027-03-22", exam: "CUET UG" },
+  { title: "VITEEE 2027 applications close", by: "VIT", date: "2027-03-31", exam: "VITEEE" },
+  { title: "JEE Advanced 2027 registration", by: "IIT organising institute", date: "2027-04-30", exam: "JEE Advanced" },
 ];
 
 export const NEWS: NewsItem[] = [

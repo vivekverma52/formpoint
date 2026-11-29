@@ -4,7 +4,7 @@ import { Badge, IconTile, Icon, LiveBadge, type IconName } from "@/components/ui
 import { DaysLeft } from "@/components/ui/DaysLeft";
 import { collegesHref } from "@/lib/filters";
 import { count, dateShort, daysUntil } from "@/lib/format";
-import type { College, Course, CourseKey, Deadline, Exam, NewsItem, Scholarship, Stream, Tone } from "@/lib/types";
+import type { College, Course, Deadline, Exam, NewsItem, Scholarship, Stream, Tone } from "@/lib/types";
 import s from "./HomeCards.module.css";
 
 /** Stream → signal colour. Single source so tiles, plans and badges agree. */
@@ -15,18 +15,15 @@ const STREAM_ICON: Record<Stream, IconName> = {
   Engineering: "engineering", Management: "management", Medical: "medical", Law: "law", Commerce: "commerce",
 };
 
-export function StudyPlanCard({ stream, label, courses, collegeCount }: { stream: Stream; label: string; courses: CourseKey[]; collegeCount: number }) {
-  const tone = STREAM_TONE[stream];
+/** One card per stream: the whole card opens the stream; course chips jump straight to a course. */
+export function StudyPlanCard({ stream, label, collegeCount }: { stream: Stream; label: string; collegeCount: number }) {
   return (
-    <div className={s.plan} data-tone={tone}>
-      <Link href={collegesHref({ stream })} className={s.planMain}>
-        <IconTile tone={tone}><Icon name={STREAM_ICON[stream]} /></IconTile>
-        <span><h3>{label}</h3><span className="num mute">{count(collegeCount)} colleges</span></span>
-      </Link>
-      <div className={s.planCourses}>
-        {courses.map((k) => <Link key={k} href={collegesHref({ course: k })}>{k}<Icon name="arrowRight" /></Link>)}
-      </div>
-    </div>
+    <article className={s.plan} data-stream={stream.toLowerCase()}>
+      <span className={s.planIcon}><Icon name={STREAM_ICON[stream]} size={22} /></span>
+      <h3><Link href={collegesHref({ stream })} className={s.planLink}>{label}</Link></h3>
+      <p className={s.planCount}><span className="num">{count(collegeCount)}</span> colleges</p>
+      <span className={s.planCta} aria-hidden>Explore<Icon name="arrowRight" size={14} /></span>
+    </article>
   );
 }
 
@@ -91,7 +88,7 @@ export function ScholarshipCard({ item }: { item: Scholarship }) {
 
 export function NewsCard({ item }: { item: NewsItem }) {
   return (
-    <Link href={`/news/${item.slug}`} className={s.news}>
+    <Link href={`/news/${item.slug}`} className={`${s.news} light-surface`}>
       <span className={s.newsTop}><span className="eyebrow">{item.category} · {dateShort(item.date).replace(/ \d{4}$/, "")}</span>{item.live && <LiveBadge />}</span>
       <b>{item.title}</b>
     </Link>

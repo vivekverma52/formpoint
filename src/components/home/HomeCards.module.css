@@ -1,17 +1,48 @@
 /* CSS Modules require a local class in every selector, so tones are scoped per card. */
-.plan[data-tone="blue"], .tile[data-tone="blue"], .tool[data-tone="blue"] { --_c: var(--blue); }
-.plan[data-tone="green"], .tile[data-tone="green"], .tool[data-tone="green"] { --_c: var(--green); }
-.plan[data-tone="red"], .tile[data-tone="red"], .tool[data-tone="red"] { --_c: var(--red); }
-.plan[data-tone="amber"], .tile[data-tone="amber"], .tool[data-tone="amber"] { --_c: var(--amber); }
+.tile[data-tone="blue"], .tool[data-tone="blue"] { --_c: var(--blue); }
+.tile[data-tone="green"], .tool[data-tone="green"] { --_c: var(--green); }
+.tile[data-tone="red"], .tool[data-tone="red"] { --_c: var(--red); }
+.tile[data-tone="amber"], .tool[data-tone="amber"] { --_c: var(--amber); }
 
-/* study plan */
-.plan { border: 1px solid var(--line); background: var(--panel); border-radius: var(--r); padding: 16px; display: grid; grid-template-columns: 1fr auto; gap: 12px; }
-.planMain { display: flex; flex-direction: column; justify-content: space-between; gap: 20px; }
-.planMain h3 { font-size: 18px; }
-.planMain .mute { font-size: 12px; }
-.planCourses { display: flex; flex-direction: column; gap: 6px; background: var(--_c); border-radius: 10px; padding: 6px; }
-.planCourses a { display: flex; justify-content: space-between; align-items: center; gap: 14px; color: var(--on-c); font-weight: 600; font-size: 13px; padding: 7px 10px; border-radius: 7px; min-width: 118px; }
-.planCourses a:hover { background: color-mix(in srgb, var(--on-c) 14%, transparent); }
+/* stream cards */
+.plans { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 1100px) { .plans { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
+
+/* Stream cards: a black-and-white card; the icon tile is the only colour.
+   Icon colours are one matched set (similar depth, all pass 4.5:1 with a white icon), so no stream shouts louder. */
+.plan[data-stream="engineering"] { --_c: #2563eb; } /* blue */
+.plan[data-stream="management"] { --_c: #047857; } /* emerald */
+.plan[data-stream="medical"] { --_c: #e11d48; }    /* rose */
+.plan[data-stream="law"] { --_c: #b45309; }        /* amber */
+.plan[data-stream="commerce"] { --_c: #7c3aed; }   /* violet */
+
+.plan {
+  position: relative; display: flex; flex-direction: column; gap: 6px;
+  padding: 18px; border-radius: var(--r); border: 1px solid var(--line);
+  background: var(--panel);
+  transition: transform .2s var(--ease), border-color .2s var(--ease), box-shadow .2s var(--ease);
+}
+@supports (color: color-mix(in srgb, red, blue)) {
+  /* Very light neutral wash at the top fading to the plain panel. --paper is near-black in light theme,
+     near-white in dark, so the wash reads in both. */
+  .plan { background: linear-gradient(160deg, color-mix(in srgb, var(--paper) 5%, var(--panel)) 0%, var(--panel) 55%); }
+}
+.plan:hover { transform: translateY(-3px); border-color: var(--paper); box-shadow: var(--shadow-pop); }
+.plan:focus-within { border-color: var(--paper); }
+.planIcon {
+  width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 8px;
+  background: var(--_c); color: #fff; box-shadow: 0 8px 18px -10px var(--_c);
+}
+.plan h3 { font-size: 17px; line-height: 1.25; color: var(--paper); }
+/* Stretched link: the whole card is clickable; the course chips sit above it. */
+.planLink::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.planLink:focus-visible { outline: none; }
+.planCount { font-size: 13px; color: var(--mute); margin: 0; }
+.planCount .num { color: var(--paper); font-weight: 600; }
+.planCta { margin-top: auto; padding-top: 14px; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--paper); }
+.planCta svg { transition: transform .2s var(--ease); }
+.plan:hover .planCta svg { transform: translateX(3px); }
 
 /* course tile */
 .tile { border: 1px solid var(--line); border-radius: var(--r); padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; background: var(--panel); transition: border-color .15s, transform .15s; }

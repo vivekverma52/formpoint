@@ -3,11 +3,13 @@ import { ApplyButton } from "@/components/shortlist/Apply";
 import { Monogram } from "@/components/college/Monogram";
 import { RankTable } from "@/components/college/RankTable";
 import { SearchBox } from "@/components/layout/SearchBox";
-import { CourseTile, DeadlineCard, ExamCard, NewsCard, ScholarshipCard, StudyPlanCard, ToolCard, UniversityCard } from "@/components/home/HomeCards";
+import { CourseTile, ExamCard, NewsCard, ScholarshipCard, StudyPlanCard, ToolCard, UniversityCard } from "@/components/home/HomeCards";
 import { AnnouncementTicker } from "@/components/home/AnnouncementTicker";
+import { FormsBoard } from "@/components/home/FormsBoard";
 import { CourseTabs } from "@/components/home/CourseTabs";
 import grid from "@/components/home/HomeCards.module.css";
 import { getCollegeIndex, getHome, getTopColleges } from "@/lib/api";
+import { getFormItems } from "@/lib/exams";
 import { COURSES, STREAMS } from "@/lib/data/sample";
 import { collegesHref } from "@/lib/filters";
 import s from "./home.module.css";
@@ -16,7 +18,7 @@ import s from "./home.module.css";
 export const revalidate = 3600;
 
 export default async function HomePage() {
-  const [home, index] = await Promise.all([getHome(), getCollegeIndex()]);
+  const [home, index, forms] = await Promise.all([getHome(), getCollegeIndex(), getFormItems()]);
   const tabs = await Promise.all(
     COURSES.filter((c) => ["B.Tech", "MBA", "MBBS", "BA LLB", "B.Com", "BBA"].includes(c.key)).map(async (c) => ({ key: c.key, colleges: await getTopColleges(c.key) })),
   );
@@ -29,12 +31,10 @@ export default async function HomePage() {
           <ApplyButton variant="ghost" size="sm" className={s.stripCta}>Talk to an advisor free</ApplyButton>
         </AnnouncementTicker>
         <Container className={s.heroIn}>
-          <div className="eyebrow">Admissions 2027 · 38,400 colleges · 520 entrance exams</div>
           <h1 className={s.h1}>One Platform . Every Stream<br /><span>A Future Without Limits</span></h1>
           <SearchBox index={index} variant="hero" placeholder="Try “IIT Bombay”, “MBA in Bengaluru” or “Chennai”" />
           <div className={s.heroCtas}>
             <ApplyButton variant="success">Get free counselling</ApplyButton>
-            <Button href="/predictor" iconRight="arrowRight">Check your chances</Button>
           </div>
         </Container>
         <Container className={s.ticker}>
@@ -44,14 +44,14 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      <Section id="plans" eyebrow="Start with a stream" title="Browse study plans" divider={false}>
-        <Rail label="Study plans by stream" itemMinWidth={290}>
-          {STREAMS.map((st) => <StudyPlanCard key={st.key} stream={st.key} label={st.label} courses={st.courses} collegeCount={st.collegeCount} />)}
-        </Rail>
+      <Section id="plans" title="Browse by stream" divider={false} className={s.plansSection}>
+        <div className={grid.plans}>
+          {STREAMS.map((st) => <StudyPlanCard key={st.key} stream={st.key} label={st.label} collegeCount={st.collegeCount} />)}
+        </div>
       </Section>
 
-      <Section id="deadlines" eyebrow="Don't miss these · sample dates" eyebrowTone="red" title="Closing soon">
-        <div className={grid.grid4}>{home.deadlines.map((d) => <DeadlineCard key={d.title} deadline={d} />)}</div>
+      <Section id="deadlines" title="Forms">
+        <FormsBoard deadlines={forms.items} limit={4} />
       </Section>
 
       <Section id="tools" eyebrow="Free tools" title="Plan your admission">

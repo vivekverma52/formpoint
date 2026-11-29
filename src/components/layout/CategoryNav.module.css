@@ -1,15 +1,26 @@
 /* Static so the panel positions against the sticky header, not the scrolling row. */
 .root { position: static; }
 
-.bar { display: flex; align-items: flex-start; gap: 4px; max-width: var(--container); margin-inline: auto; }
-.row { flex: 1; min-width: 0; display: flex; gap: 2px; align-items: center; padding-bottom: 10px; overflow-x: auto; scrollbar-width: none; }
+/* Full-width band in its own tint, set apart from the header row above. */
+.band {
+  margin-inline: calc(-1 * var(--gl)) calc(-1 * var(--gr)); padding: 6px var(--gr) 6px var(--gl);
+  background: var(--header-bg, var(--panel)); border-top: 1px solid var(--line);
+}
+.bar { display: flex; align-items: center; gap: 4px; max-width: var(--container); margin-inline: auto; }
+.row { flex: 1; min-width: 0; display: flex; gap: 4px; align-items: center; overflow-x: auto; scrollbar-width: none; }
+/* Centred, but still scrolls from the first button when it overflows (auto margins never push content off the left). */
+.row > :first-child { margin-left: auto; }
+.row > :last-child { margin-right: auto; }
 .row::-webkit-scrollbar { display: none; }
-.row > a, .tab { font-size: 14.5px; font-weight: 500; color: var(--soft); padding: 5px 11px; border-radius: 999px; white-space: nowrap; }
+.row > a, .tab { display: inline-flex; align-items: center; gap: 7px; height: 36px; line-height: 1; font-size: 14.5px; font-weight: 500; color: var(--soft); padding: 0 12px; border-radius: 999px; white-space: nowrap; }
 .row > a:hover, .tab:hover { color: var(--paper); background: var(--panel-2); }
-.tab { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; font: inherit; font-size: 14.5px; font-weight: 500; cursor: pointer; }
-.tab svg { transition: transform .15s var(--ease); }
+.tab { display: inline-flex; align-items: center; gap: 7px; border: 0; background: none; font: inherit; font-size: 14.5px; font-weight: 500; cursor: pointer; }
+.tab svg:last-child { transition: transform .15s var(--ease); }
+/* Each item's icon has its own colour (--ic, set inline); it turns white on the active pill. */
+.row > a svg, .tab svg:first-child { color: var(--ic, var(--blue)); flex: none; }
+.tab.on svg:first-child { color: inherit; }
 .tab.on, .tab.on:hover { color: var(--on-c); background: var(--blue); font-weight: 600; }
-.tab.on svg { transform: rotate(180deg); }
+.tab.on svg:last-child { transform: rotate(180deg); }
 .sep { width: 1px; height: 16px; background: var(--line); margin-inline: 6px; flex: none; }
 
 /* Scroll hints: edge fade + round arrow button, only on the side with more to see. */
@@ -21,7 +32,7 @@
 }
 /* Arrows sit beside the row (not over it), so they never cover a category name. */
 .arrow {
-  flex: none; align-self: flex-start; width: 28px; height: 34px; display: grid; place-items: center; cursor: pointer;
+  flex: none; width: 28px; height: 34px; display: grid; place-items: center; cursor: pointer;
   border: 0; padding: 0; background: none; color: var(--paper);
 }
 .arrow:hover { color: var(--blue); }
@@ -33,16 +44,39 @@
   background: var(--ink); border-bottom: 1px solid var(--line); box-shadow: 0 30px 60px -30px rgb(0 0 0 / .7);
   padding-left: var(--gl); padding-right: var(--gr);
 }
-.inner { max-width: var(--container); margin-inline: auto; padding-block: 18px 24px; max-height: 70vh; overflow: auto; }
-.head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid var(--line); }
-.head b { font-family: var(--f-display); font-size: 18px; }
-.all { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--blue); }
-.all:hover { text-decoration: underline; text-underline-offset: 3px; }
-.cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
-.cols h4 { font-size: 12px; font-family: var(--f-mono); font-weight: 400; color: var(--mute); text-transform: uppercase; letter-spacing: .12em; margin-bottom: 10px; }
-.cols ul { list-style: none; padding: 0; margin: 0; }
-.cols a { display: block; padding: 5px 0; font-size: 14px; }
-.cols a:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+/* Panel: categories on the left, the chosen category's items on the right. */
+.inner {
+  max-width: var(--container); margin-inline: auto; padding-block: 18px 24px; max-height: 70vh; overflow: auto;
+  display: grid; grid-template-columns: 280px 1fr; gap: 28px;
+}
+.cats { list-style: none; padding: 0 16px 0 0; margin: 0; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
+.cat {
+  width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left;
+  border: 0; background: none; font: inherit; font-size: 14.5px; color: var(--soft); padding: 8px 10px; border-radius: 8px; cursor: pointer;
+}
+.cat svg { color: var(--faint); flex: none; }
+.cat:hover { color: var(--paper); background: var(--panel-2); }
+.catOn, .catOn:hover { color: var(--blue); background: var(--panel-2); background: color-mix(in srgb, var(--blue) 12%, transparent); font-weight: 600; }
+.catOn svg { color: var(--blue); }
+.cat:focus-visible, .item:focus-visible, .all:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 
-@media (max-width: 820px) { .cols { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 420px) { .cols { grid-template-columns: 1fr; } }
+.items { min-width: 0; }
+.head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
+.eyebrow { display: block; font-size: 12px; font-family: var(--f-mono); color: var(--mute); text-transform: uppercase; letter-spacing: .12em; margin-bottom: 4px; }
+.head b { font-family: var(--f-display); font-size: 20px; }
+.all { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--blue); white-space: nowrap; }
+.all:hover { text-decoration: underline; text-underline-offset: 3px; }
+.list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 16px; }
+.item { display: flex; flex-direction: column; gap: 1px; padding: 8px 10px; border-radius: 8px; }
+.item span { font-size: 14.5px; font-weight: 500; color: var(--paper); }
+.item small { font-size: 12.5px; color: var(--mute); }
+.item:hover { background: var(--panel-2); }
+.item:hover span { color: var(--blue); }
+
+/* Narrow screens: categories become a scrolling row of chips above the items. */
+@media (max-width: 760px) {
+  .inner { grid-template-columns: 1fr; gap: 14px; }
+  .cats { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 0 0 10px; scrollbar-width: none; }
+  .cat { white-space: nowrap; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; }
+  .cat svg { display: none; }
+}

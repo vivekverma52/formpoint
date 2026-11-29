@@ -1,11 +1,14 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
-import { ThemeToggle } from "@/components/ui";
+import { Icon, ThemeToggle } from "@/components/ui";
 import { ApplyButton } from "@/components/shortlist/Apply";
 import { ShortlistCount } from "@/components/shortlist/ShortlistControls";
 import { getCollegeIndex } from "@/lib/api";
+import { AccountButton } from "./AccountButton";
 import { CategoryNav } from "./CategoryNav";
 import { MegaMenu } from "./MegaMenu";
 import { SearchBox } from "./SearchBox";
+import { ShareButton } from "./ShareButton";
 import s from "./Header.module.css";
 
 export function Logo() {
@@ -30,17 +33,19 @@ export async function Header() {
         <div className={s.row}>
           <Logo />
           <div className={s.search}><SearchBox index={index} /></div>
-          <span className={s.spacer} />
           <Link href="/colleges" className={s.mSearch} aria-label="Search colleges"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg></Link>
           <MegaMenu />
           <ShortlistCount />
           <ThemeToggle />
+          <ShareButton className={s.share} />
+          <span className={s.divider} aria-hidden />
+          <AccountButton className={s.login} />
         </div>
         <CategoryNav>
-          <Link href="/rankings">Rankings</Link>
-          <Link href="/predictor">Predictor</Link>
-          <Link href="/compare">Compare</Link>
-          <Link href="/shortlist">Applications</Link>
+          <Link href="/rankings"><Icon name="trophy" size={16} style={{ "--ic": "var(--amber)" } as CSSProperties} />Rankings</Link>
+          <Link href="/predictor"><Icon name="target" size={16} style={{ "--ic": "#ec4899" } as CSSProperties} />Predictor</Link>
+          <Link href="/compare"><Icon name="compare" size={16} style={{ "--ic": "#14b8a6" } as CSSProperties} />Compare</Link>
+          <Link href="/shortlist"><Icon name="check" size={16} style={{ "--ic": "var(--red)" } as CSSProperties} />Applications</Link>
         </CategoryNav>
       </header>
     </>

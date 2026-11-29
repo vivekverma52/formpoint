@@ -1,0 +1,169 @@
+/**
+ * College directory: live data from autofill-service (GET /colleges, /colleges/{id}, /ref/states).
+ * All 88,135 AICTE-listed institutions, but with no course/fee/ranking data yet (college.course is empty
+ * per the LLD), so this is a separate, honest "directory" view rather than the sample-data listing pages.
+ */
+import "server-only";
+import { cache } from "react";
+import { ApiError, backendFetch } from "./backend/services";
+import type { CollegeDetail, CollegeSearchResult, CollegeSummary, CourseDetail, OfferSummary, RefOption } from "./backend/types";
+
+export const DIRECTORY_PAGE_SIZE = 20;
+const MAX_PAGE = 250; // offset guard; the API caps limit at 100, not offset, but nobody pages this deep
+
+/** Filter values from the URL, validated: the query string is untrusted input. */
+export interface DirectoryQuery {
+  q?: string; stateCode?: string; institutionType?: string; page: number;
+  // Advanced filters (planned /colleges/search):
+  mode?: string; admissionProcess?: string; examCode?: string; maxFee?: number; category?: string;
+}
+
+export const STUDY_MODES = [
+  { value: "FULL_TIME", label: "Full time" }, { value: "PART_TIME", label: "Part time" },
+  { value: "ONLINE", label: "Online" }, { value: "DISTANCE", label: "Distance" },
+];
+export const ADMISSION_PROCESSES = [
+  { value: "ENTRANCE", label: "Entrance exam" }, { value: "MERIT", label: "Merit (marks)" },
+  { value: "DIRECT", label: "Direct admission" }, { value: "MANAGEMENT_QUOTA", label: "Management quota" },
+];
+export const FEE_CEILINGS = [50000, 100000, 200000, 300000, 500000, 1000000];
+export const hasAdvanced = (q: DirectoryQuery) => Boolean(q.mode || q.admissionProcess || q.examCode || q.maxFee || q.category);
+
+/** Institution types from the planned /colleges/register enum; unknown values from the API still display. */
+export const INSTITUTION_TYPES: { value: string; label: string }[] = [
+  { value: "UNIVERSITY", label: "University" },
+  { value: "DEEMED_UNIVERSITY", label: "Deemed university" },
+  { value: "COLLEGE", label: "College" },
+  { value: "STANDALONE", label: "Standalone institute" },
+];
+const OWNERSHIP: Record<string, string> = {
+  PRIVATE: "Private", PRIVATE_AIDED: "Private aided", STATE_GOVT: "State government",
+  CENTRAL_GOVT: "Central government", PPP: "Public–private partnership",
+};
+
+/** "DEEMED_UNIVERSITY" → "Deemed university" for any enum-style value. */
+const pretty = (v: string) => v ? v.charAt(0) + v.slice(1).toLowerCase().replace(/_/g, " ") : v;
+export const typeLabel = (v: string) => INSTITUTION_TYPES.find((t) => t.value === v)?.label ?? pretty(v);
+export const ownershipLabel = (v: string) => OWNERSHIP[v] ?? pretty(v);
+export const isVerified = (status: string) => status?.toUpperCase() === "VERIFIED";
+
+type Raw = Record<string, string | string[] | undefined>;
+const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?.trim() || undefined;
+
+export function parseDirectoryQuery(sp: Raw): DirectoryQuery {
+  const type = one(sp.type);
+  return {
+    q: one(sp.q)?.slice(0, 80),
+    stateCode: one(sp.state)?.slice(0, 10).toUpperCase(),
+    institutionType: type && /^[A-Z_]{2,40}$/.test(type) ? type : undefined,
+    page: Math.min(MAX_PAGE, Math.max(1, Number(one(sp.page)) || 1)),
+    mode: STUDY_MODES.some((m) => m.value === one(sp.mode)) ? one(sp.mode) : undefined,
+    admissionProcess: ADMISSION_PROCESSES.some((m) => m.value === one(sp.admission)) ? one(sp.admission) : undefined,
+    examCode: /^[A-Z0-9_]{2,40}$/.test(one(sp.exam) ?? "") ? one(sp.exam) : undefined,
+    maxFee: FEE_CEILINGS.includes(Number(one(sp.maxFee))) ? Number(one(sp.maxFee)) : undefined,
+    category: /^[A-Z0-9_-]{1,20}$/.test(one(sp.category) ?? "") ? one(sp.category) : undefined,
+  };
+}
+
+/** URL for a directory listing state (page 1 and empty filters omitted). */
+export function directoryHref(q: Partial<DirectoryQuery>) {
+  const sp = new URLSearchParams();
+  if (q.q) sp.set("q", q.q);
+  if (q.stateCode) sp.set("state", q.stateCode);
+  if (q.institutionType) sp.set("type", q.institutionType);
+  if (q.mode) sp.set("mode", q.mode);
+  if (q.admissionProcess) sp.set("admission", q.admissionProcess);
+  if (q.examCode) sp.set("exam", q.examCode);
+  if (q.maxFee) sp.set("maxFee", String(q.maxFee));
+  if (q.category) sp.set("category", q.category);
+  if (q.page && q.page > 1) sp.set("page", String(q.page));
+  const s = sp.toString();
+  return `/directory${s ? `?${s}` : ""}`;
+}
+
+/** Canonical college URL: id for the API lookup, slug for people and search engines. */
+export const directoryCollegeHref = (c: Pick<CollegeSummary, "id" | "slug">) =>
+  `/directory/${encodeURIComponent(c.id)}${c.slug ? `/${encodeURIComponent(c.slug)}` : ""}`;
+
+export type DirectoryResult =
+  | { ok: true; items: CollegeSearchResult[]; hasNext: boolean; advanced: "applied" | "unavailable" | "unused" }
+  | { ok: false; reason: "unavailable" };
+
+const basicParams = (q: DirectoryQuery) => {
+  const sp = new URLSearchParams();
+  if (q.q) sp.set("q", q.q);
+  if (q.stateCode) sp.set("stateCode", q.stateCode);
+  if (q.institutionType) sp.set("institutionType", q.institutionType);
+  sp.set("limit", String(DIRECTORY_PAGE_SIZE + 1));
+  sp.set("offset", String((q.page - 1) * DIRECTORY_PAGE_SIZE));
+  return sp;
+};
+const fetchList = (path: string) => backendFetch<CollegeSearchResult[]>("autofill", path, { next: { revalidate: 3600, tags: ["directory"] } });
+const page = (rows: unknown) => {
+  const list = Array.isArray(rows) ? (rows as CollegeSearchResult[]) : [];
+  return { items: list.slice(0, DIRECTORY_PAGE_SIZE), hasNext: list.length > DIRECTORY_PAGE_SIZE };
+};
+
+/**
+ * One page of results. Advanced filters use the planned GET /colleges/search; until that endpoint exists
+ * (or while college.course is empty) we fall back to the live GET /colleges with the basic filters and say so.
+ * The API returns a plain array with no total, so we ask for one extra row to know if a next page exists.
+ */
+export const searchDirectory = cache(async (q: DirectoryQuery): Promise<DirectoryResult> => {
+  if (hasAdvanced(q)) {
+    const sp = basicParams(q);
+    if (q.mode) sp.set("mode", q.mode);
+    if (q.admissionProcess) sp.set("admissionProcess", q.admissionProcess);
+    if (q.examCode) sp.set("examCode", q.examCode);
+    if (q.maxFee) sp.set("maxTuitionPaise", String(q.maxFee * 100));
+    if (q.category) sp.set("category", q.category);
+    try {
+      return { ok: true, ...page(await fetchList(`/colleges/search?${sp}`)), advanced: "applied" };
+    } catch { /* planned endpoint not live yet: fall through to the basic search */ }
+  }
+  try {
+    return { ok: true, ...page(await fetchList(`/colleges?${basicParams(q)}`)), advanced: hasAdvanced(q) ? "unavailable" : "unused" };
+  } catch {
+    return { ok: false, reason: "unavailable" };
+  }
+});
+
+/** One college, or null if it doesn't exist. Throws only when the service is unreachable. */
+export const getDirectoryCollege = cache(async (id: string): Promise<CollegeDetail | null> => {
+  try {
+    return await backendFetch<CollegeDetail>("autofill", `/colleges/${encodeURIComponent(id)}`, { next: { revalidate: 86400, tags: [`directory:${id}`] } });
+  } catch (e) {
+    if (e instanceof ApiError && (e.status === 404 || e.status === 400)) return null;
+    throw e;
+  }
+});
+
+/** States for the filter (reference data, cached for a day). Empty if unavailable: the filter just hides. */
+export const getStates = cache(async (): Promise<RefOption[]> => {
+  try {
+    const rows = await backendFetch<RefOption[]>("autofill", "/ref/states", { next: { revalidate: 86400, tags: ["ref:states"] } });
+    return Array.isArray(rows) ? [...rows].sort((a, b) => a.name.localeCompare(b.name)) : [];
+  } catch {
+    return [];
+  }
+});
+
+/** Planned GET /colleges/{id}/courses. Empty until it exists and colleges add courses: the page then hides the section. */
+export const getCollegeCourses = cache(async (id: string): Promise<CourseDetail[]> => {
+  try {
+    const rows = await backendFetch<CourseDetail[]>("autofill", `/colleges/${encodeURIComponent(id)}/courses`, { next: { revalidate: 3600, tags: [`directory:${id}`] } });
+    return Array.isArray(rows) ? rows : [];
+  } catch {
+    return [];
+  }
+});
+
+/** Planned GET /colleges/{id}/offers (public discount banners). Empty until the endpoint exists. */
+export const getCollegeOffers = cache(async (id: string): Promise<OfferSummary[]> => {
+  try {
+    const rows = await backendFetch<OfferSummary[]>("autofill", `/colleges/${encodeURIComponent(id)}/offers`, { next: { revalidate: 3600, tags: [`directory:${id}`] } });
+    return Array.isArray(rows) ? rows : [];
+  } catch {
+    return [];
+  }
+});
