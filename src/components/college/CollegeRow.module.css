@@ -1,6 +1,6 @@
 .row {
   display: grid; grid-template-columns: 48px 52px minmax(0, 1fr) auto; gap: 16px; align-items: center;
-  border: 1px solid var(--line); border-radius: var(--r); padding: 16px; background: var(--panel);
+  border: 1px solid var(--line); border-radius: var(--r); padding: 16px; background: var(--panel); box-shadow: var(--card-shadow);
   transition: border-color .15s;
 }
 .row:hover { border-color: var(--line-2); }

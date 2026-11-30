@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { Button, Container, Rail, Section } from "@/components/ui";
 import { ApplyButton } from "@/components/shortlist/Apply";
 import { Monogram } from "@/components/college/Monogram";
@@ -6,6 +7,7 @@ import { SearchBox } from "@/components/layout/SearchBox";
 import { CourseTile, ExamCard, NewsCard, ScholarshipCard, StudyPlanCard, ToolCard, UniversityCard } from "@/components/home/HomeCards";
 import { AnnouncementTicker } from "@/components/home/AnnouncementTicker";
 import { FormsBoard } from "@/components/home/FormsBoard";
+import { CalendarBackdrop } from "@/components/home/CalendarBackdrop";
 import { CourseTabs } from "@/components/home/CourseTabs";
 import grid from "@/components/home/HomeCards.module.css";
 import { getCollegeIndex, getHome, getTopColleges } from "@/lib/api";
@@ -44,17 +46,21 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      <Section id="plans" title="Browse by stream" divider={false} className={s.plansSection}>
+      {/* Right after the first screen: open forms first, then streams. */}
+      <Section id="deadlines" title="Forms" divider={false} className={s.formsSection}>
+        <CalendarBackdrop />
+        <FormsBoard deadlines={forms.items} limit={4} />
+      </Section>
+
+      {/* Explore Stream + Plan your admission share one screen. */}
+      <div className={s.duo}>
+      <Section id="plans" title="Explore stream" divider={false} className={s.duoSec}>
         <div className={grid.plans}>
           {STREAMS.map((st) => <StudyPlanCard key={st.key} stream={st.key} label={st.label} collegeCount={st.collegeCount} />)}
         </div>
       </Section>
 
-      <Section id="deadlines" title="Forms">
-        <FormsBoard deadlines={forms.items} limit={4} />
-      </Section>
-
-      <Section id="tools" eyebrow="Free tools" title="Plan your admission">
+      <Section id="tools" title="Plan your admission" divider={false} className={s.duoSec}>
         <div className={grid.grid5}>
           <ToolCard href="/predictor" title="College predictor" description="See where your rank gets you, by category." icon="target" tone="blue" />
           <ToolCard href="/predictor?mode=rank" title="Rank predictor" description="Turn JEE Main marks into an expected rank." icon="calculator" tone="green" />
@@ -62,7 +68,17 @@ export default async function HomePage() {
           <ToolCard href="/compare" title="Compare colleges" description="Fees, packages and payback for up to three." icon="compare" tone="amber" />
           <ToolCard href="/shortlist" title="One-form apply" description="Shortlist colleges and apply to all at once." icon="form" tone="red" />
         </div>
+        {/* Dotted trail under the tools: one ring per card, in the card's colour. */}
+        <div className={s.trail} aria-hidden>
+          <svg viewBox="0 0 1000 60" preserveAspectRatio="none" fill="none">
+            <path d="M-110 -430 C -95 -250, -45 -10, 30 22 C 55 31, 80 30, 100 30 S 200 18, 300 30 S 400 52, 500 30 S 600 8, 700 30 S 800 52, 900 30 S 1000 0, 1060 -90" />
+          </svg>
+          {(["blue", "green", "blue", "amber", "red"] as const).map((tone, i) => (
+            <span key={i} className={s.node} style={{ left: `${10 + i * 20}%`, "--_c": `var(--${tone})` } as CSSProperties} />
+          ))}
+        </div>
       </Section>
+      </div>
 
       <Section id="courses" eyebrow="Programmes" title="Best courses in India" action={<Button href="/colleges" iconRight="arrowRight">All colleges</Button>}>
         <div className={grid.grid5}>{COURSES.map((c) => <CourseTile key={c.key} course={c} />)}</div>

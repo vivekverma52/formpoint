@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { GeistSans } from "geist/font/sans";
+import { Figtree } from "next/font/google";
 import { GeistMono } from "geist/font/mono";
+// Hero headline font (homepage only), kept from the original design.
 import "@fontsource-variable/bricolage-grotesque";
 import "@/styles/globals.css";
 import { StarDefs, themeInitScript } from "@/components/ui";
@@ -12,6 +13,12 @@ import { CompareTray } from "@/components/shortlist/ShortlistControls";
 import { getCollegeIndex } from "@/lib/api";
 import { SITE } from "@/lib/site";
 import { Providers } from "./providers";
+
+/**
+ * Figtree for body and headings (a free match for the clean geometric headings on warp.dev).
+ * Self-hosted at build time by next/font: no requests to Google from visitors.
+ */
+const body = Figtree({ subsets: ["latin"], variable: "--font-body", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -38,7 +45,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const index = await getCollegeIndex();
   const names = Object.fromEntries(index.map((c) => [c.slug, c.name]));
   return (
-    <html lang="en-IN" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
+    <html lang="en-IN" className={`${body.variable} ${GeistMono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script dangerouslySetInnerHTML={{ __html: introInitScript }} />

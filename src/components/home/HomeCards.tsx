@@ -12,7 +12,7 @@ export const STREAM_TONE: Record<Stream, Tone> = {
   Engineering: "blue", Management: "green", Medical: "red", Law: "amber", Commerce: "blue",
 };
 const STREAM_ICON: Record<Stream, IconName> = {
-  Engineering: "engineering", Management: "management", Medical: "medical", Law: "law", Commerce: "commerce",
+  Engineering: "gear", Management: "briefcase", Medical: "stethoscope", Law: "gavel", Commerce: "rupee",
 };
 
 /** One card per stream: the whole card opens the stream; course chips jump straight to a course. */

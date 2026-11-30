@@ -13,7 +13,7 @@
 .title h1 { margin: 0; font-size: clamp(24px, 3vw, 30px); letter-spacing: -.02em; }
 .title p { margin: 4px 0 0; font-size: 14px; color: var(--mute); }
 
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+.card { background: var(--panel); box-shadow: var(--card-shadow); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 18px; display: flex; flex-direction: column; gap: 12px; }
 .card h2 { margin: 0; font-size: 17px; font-family: var(--f-body); font-weight: 700; }
 .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .toolbar input, .toolbar select { height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--paper); font: inherit; font-size: 14px; }
@@ -50,7 +50,7 @@
 .error { margin: 0; padding: 10px 14px; border-radius: 10px; font-size: 14px; background: rgba(207, 47, 47, .1); color: var(--red); }
 
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
-.tile { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); color: var(--paper); }
+.tile { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); box-shadow: var(--card-shadow); color: var(--paper); }
 .tile:hover { border-color: var(--line-2); box-shadow: var(--shadow-pop); }
 .tile b { font-size: 26px; letter-spacing: -.02em; }
 .tile span { font-size: 14px; color: var(--mute); }

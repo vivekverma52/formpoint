@@ -40,6 +40,10 @@ h1, h2, h3, h4 {
   letter-spacing: -0.02em;
   font-weight: 600;
 }
+/* Page and section headings share one weight site-wide (card titles h3/h4 keep 600; the hero headline sets its own). */
+h1, h2 {
+  font-weight: 500;
+}
 p { margin: 0; }
 
 /* Utilities — kept deliberately small; components own their styling. */

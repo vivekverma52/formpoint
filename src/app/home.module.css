@@ -1,10 +1,7 @@
 .hero {
   position: relative; overflow: hidden; border-bottom: 1px solid var(--line);
   margin-inline: calc(-1 * var(--gl)) calc(-1 * var(--gr)); padding-inline: var(--gl) var(--gr);
-  background: var(--ink); /* fallback where color-mix() is unsupported */
-  background:
-    radial-gradient(60% 50% at 50% 0%, color-mix(in srgb, var(--blue) 10%, transparent), transparent 70%),
-    var(--ink);
+  background: var(--ink); /* plain: no blue wash at the top */
   /* Fills the first screen below the sticky header: headline block centred, news cards along the bottom. */
   display: flex; flex-direction: column; min-height: calc(100vh - var(--header-h)); min-height: calc(100svh - var(--header-h));
 }
@@ -25,15 +22,15 @@
 @media (prefers-reduced-motion: reduce) { .hero::before { animation: none; } }
 .stripCta { color: var(--blue); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .heroIn { position: relative; z-index: 1; flex: 1; padding-block: clamp(28px, 6vh, 64px) clamp(20px, 4vh, 40px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 22px; }
-.h1 { position: relative; isolation: isolate; font-size: clamp(40px, 6.2vw, 76px); line-height: .98; font-weight: 800; letter-spacing: -.035em; }
-/* Soft glow behind the headline. White light on dark, blue tint on light. */
+.h1 { position: relative; isolation: isolate; font-size: clamp(40px, 6.2vw, 76px); line-height: .98; font-family: "Bricolage Grotesque Variable", "Helvetica Neue", Arial, sans-serif; font-weight: 800; letter-spacing: -.035em; }
+/* Soft white glow behind the headline (no blue tint, in either theme). */
 .h1::before {
   content: ""; position: absolute; top: -12%; bottom: -12%; left: -6%; right: -6%; z-index: -1; pointer-events: none;
   background: radial-gradient(closest-side, var(--hero-glow), transparent);
 }
 .hero { --hero-glow: rgb(255 255 255 / .09); --hero-grid: var(--line-2); }
-@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .hero { --hero-glow: color-mix(in srgb, var(--blue) 12%, transparent); } }
-:root[data-theme="light"] .hero { --hero-glow: color-mix(in srgb, var(--blue) 12%, transparent); }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .hero { --hero-glow: rgb(255 255 255 / .85); } }
+:root[data-theme="light"] .hero { --hero-glow: rgb(255 255 255 / .85); }
 .h1 span { color: var(--mute); }
 .heroCtas { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .ticker { position: relative; z-index: 1; padding-bottom: clamp(20px, 4vh, 36px); }
@@ -43,17 +40,42 @@
   .h1 { font-size: clamp(40px, 5.8vw, 70px); }
 }
 .note { font-size: 12px; color: var(--faint); margin-top: 12px; }
-/* "Browse by stream": tighter than the default 52px section spacing. (`section.` outranks the shared .section rule.) */
-section.plansSection { padding-block: 28px 32px; position: relative; isolation: isolate; overflow: hidden; }
-/* Background illustration (original line art): three roads branching from the front towards three colleges on
-   the horizon, with signposts, trees and clouds: "choose your path". Drawn faint and behind the cards. */
-section.plansSection::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .75;
-  background: no-repeat center bottom / min(1440px, 160%) auto url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 440' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cellipse cx='720' cy='500' rx='780' ry='330' fill='%23eef3fb'/%3E%3Cg stroke='%232563eb' stroke-opacity='.28' stroke-width='2'%3E%3Cpath d='M630 440C590 330 430 250 300 196M700 440C680 330 480 244 344 196'/%3E%3Cpath d='M694 440C700 330 698 240 700 168M752 440C746 330 742 240 742 168'/%3E%3Cpath d='M748 440C790 330 990 252 1112 196M816 440C858 334 1040 260 1156 196'/%3E%3C/g%3E%3Cg stroke='%232563eb' stroke-opacity='.4' stroke-width='2'%3E%3Cpath d='M650 168V96h140v72M640 98l80-42 80 42'/%3E%3Cpath d='M606 168v-50h44M834 168v-50h-44'/%3E%3Cpath d='M672 112h12M698 112h12M730 112h12M756 112h12M672 134h12M698 134h12M730 134h12M756 134h12M612 132h12M816 132h12M708 168v-18h24v18M715 78a5 5 0 1 0 10 0a5 5 0 1 0-10 0'/%3E%3C/g%3E%3Cg stroke='%232563eb' stroke-opacity='.22' stroke-width='2'%3E%3Cpath d='M276 196v-40h92v40M268 158l54-28 54 28M290 172h10M314 172h10M340 172h10'/%3E%3Cpath d='M1094 196v-40h92v40M1086 158l54-28 54 28M1108 172h10M1132 172h10M1158 172h10'/%3E%3C/g%3E%3Cg stroke='%232563eb' stroke-opacity='.35' stroke-width='2'%3E%3Cpath d='M560 336v-34M548 284h24v18h-24zM882 330v-34M870 278h24v18h-24zM470 300v-28M460 258h20v14h-20z'/%3E%3C/g%3E%3Cg fill='%23fb923c' fill-opacity='.45'%3E%3Cellipse cx='626' cy='150' rx='9' ry='16'/%3E%3Cellipse cx='814' cy='150' rx='9' ry='16'/%3E%3C/g%3E%3Cg fill='%2334d399' fill-opacity='.35'%3E%3Cellipse cx='262' cy='192' rx='12' ry='6'/%3E%3Cellipse cx='1200' cy='192' rx='12' ry='6'/%3E%3C/g%3E%3Cg fill='%23dbe6f7'%3E%3Cpath d='M520 46a14 14 0 0 1 26-6a12 12 0 0 1 22 8h-48zM860 34a14 14 0 0 1 26-6a12 12 0 0 1 22 8h-48zM1010 70a10 10 0 0 1 19-4a9 9 0 0 1 16 6h-35zM380 84a10 10 0 0 1 19-4a9 9 0 0 1 16 6h-35z'/%3E%3C/g%3E%3C/svg%3E");
+
+/* Forms section: a faint month calendar behind it (CalendarBackdrop); the cards keep their normal background. */
+section.formsSection { position: relative; isolation: isolate; overflow: hidden; }
+
+/* Explore stream + Plan your admission: one screen tall, soft blue-grey ground with a faint dot grid,
+   white cards, and a dotted trail with a coloured ring under each tool. */
+.duo {
+  position: relative; isolation: isolate; overflow: hidden;
+  min-height: calc(100svh - var(--header-h)); display: flex; flex-direction: column; justify-content: center; padding-block: 8px 28px;
+  background: #f5f6fa;
 }
-/* Dark theme (the site's default unless light is chosen): invert the illustration so the pale ground turns deep navy
-   and the line art stays blue-ish; light theme shows it as drawn. */
-:root:not([data-theme="light"]) section.plansSection::before { filter: invert(1) hue-rotate(180deg); opacity: .45; }
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) section.plansSection::before { filter: none; opacity: .75; }
+@supports (color: color-mix(in srgb, red, blue)) { .duo { background: color-mix(in srgb, var(--blue) 3%, var(--ink)); } }
+/* Dot grid, strongest at the top and fading out downwards. */
+.duo::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--mute) 45%, transparent) 1px, transparent 1.5px);
+  background-size: 24px 24px;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 55%); mask-image: linear-gradient(180deg, #000 0%, transparent 55%);
 }
+section.duoSec { padding-block: 20px; }
+
+/* White cards on the tinted ground (stream cards carry data-stream, tool cards data-tone). */
+.duo [data-stream], .duo a[data-tone] {
+  background: var(--panel); border-color: color-mix(in srgb, var(--line) 70%, transparent);
+  box-shadow: 0 1px 2px rgb(15 23 42 / .04), 0 10px 28px -14px rgb(15 23 42 / .14);
+}
+
+/* Dotted lines share one style. */
+.trail path { stroke: color-mix(in srgb, var(--blue) 55%, transparent); stroke-width: 2; stroke-dasharray: 1 7; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.trail { position: relative; height: 60px; margin-top: 8px; }
+.trail svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.node {
+  position: absolute; top: 30px; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%;
+  border: 2px solid var(--_c); background: var(--ink);
+  display: grid; place-items: center;
+}
+.node::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--_c); }
+/* The trail only lines up with a 5-across grid. */
+@media (max-width: 1100px) { .trail { display: none; } }

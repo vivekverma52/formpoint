@@ -1,6 +1,6 @@
 .card {
   --_c: var(--paper);
-  border: 1px solid var(--line); background: var(--panel); border-radius: var(--r);
+  border: 1px solid var(--line); background: var(--panel); box-shadow: var(--card-shadow); border-radius: var(--r);
   display: flex; flex-direction: column; gap: 12px; min-width: 0;
   transition: border-color .15s var(--ease), transform .15s var(--ease);
 }
@@ -22,9 +22,15 @@
 .interactive:hover { border-color: color-mix(in srgb, var(--_c) 45%, var(--line-2)); }
 .interactive:focus-within { border-color: var(--blue); }
 
+/* Icon tile: one pattern site-wide, matching the stream cards: solid colour, white icon, soft coloured shadow.
+   Fixed shades (same set as the stream icons) so a white icon stays readable in both themes. */
 .tile {
-  width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; flex: none;
-  color: var(--_c);
-  background: color-mix(in srgb, var(--_c) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--_c) 30%, var(--line));
+  --_t: #52525b;
+  width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; flex: none;
+  color: #fff; background: var(--_t); box-shadow: 0 8px 18px -10px var(--_t);
 }
+.tile svg { width: 20px; height: 20px; }
+.tile.blue { --_t: #2563eb; }
+.tile.green { --_t: #047857; }
+.tile.red { --_t: #e11d48; }
+.tile.amber { --_t: #b45309; }

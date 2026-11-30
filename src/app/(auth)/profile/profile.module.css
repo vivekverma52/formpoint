@@ -10,7 +10,7 @@
 .tabs a:hover { background: var(--panel-2); color: var(--paper); }
 .tabs a[aria-current="page"] { background: var(--paper); color: var(--ink); }
 
-.card { display: flex; flex-direction: column; gap: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); padding: clamp(18px, 3vw, 26px); }
+.card { display: flex; flex-direction: column; gap: 16px; background: var(--panel); box-shadow: var(--card-shadow); border: 1px solid var(--line); border-radius: var(--r-lg); padding: clamp(18px, 3vw, 26px); }
 .cardHead { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
 .cardHead h2 { margin: 0; font-size: 19px; font-family: var(--f-body); font-weight: 700; }
 .cardHead p { margin: 4px 0 0; color: var(--mute); font-size: 14px; }

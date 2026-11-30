@@ -20,7 +20,7 @@ export default async function PredictorPage() {
   return (
     <Container>
       <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "Predictor" }]} />
-      <PageHeader eyebrow="Free tools · no sign-up" title="College predictor" description="Enter your exam, category and rank to see where you stand against last year's closing values." />
+      {/* <PageHeader eyebrow="Free tools · no sign-up" title="College predictor" description="Enter your exam, category and rank to see where you stand against last year's closing values." /> */}
       {/* useSearchParams needs a Suspense boundary so the shell can still be prerendered. */}
       <Suspense fallback={<Skeleton height={420} radius={14} />}>
         <Predictor exams={exams} colleges={colleges} />
