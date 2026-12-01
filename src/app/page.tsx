@@ -4,15 +4,17 @@ import { ApplyButton } from "@/components/shortlist/Apply";
 import { Monogram } from "@/components/college/Monogram";
 import { RankTable } from "@/components/college/RankTable";
 import { SearchBox } from "@/components/layout/SearchBox";
-import { CourseTile, ExamCard, NewsCard, ScholarshipCard, StudyPlanCard, ToolCard, UniversityCard } from "@/components/home/HomeCards";
+import { ExamCard, NewsCard, ScholarshipCard, StudyPlanCard, ToolCard, UniversityCard } from "@/components/home/HomeCards";
 import { AnnouncementTicker } from "@/components/home/AnnouncementTicker";
 import { FormsBoard } from "@/components/home/FormsBoard";
 import { CalendarBackdrop } from "@/components/home/CalendarBackdrop";
 import { CourseTabs } from "@/components/home/CourseTabs";
 import grid from "@/components/home/HomeCards.module.css";
+import { CouponTickets } from "@/components/home/CouponTickets";
+import tickets from "@/components/home/CouponTickets.module.css";
 import { getCollegeIndex, getHome, getTopColleges } from "@/lib/api";
 import { getFormItems } from "@/lib/exams";
-import { COURSES, STREAMS } from "@/lib/data/sample";
+import { COUPON_COLLEGES, COURSES, STREAMS } from "@/lib/data/sample";
 import { collegesHref } from "@/lib/filters";
 import s from "./home.module.css";
 
@@ -54,7 +56,7 @@ export default async function HomePage() {
 
       {/* Explore Stream + Plan your admission share one screen. */}
       <div className={s.duo}>
-      <Section id="plans" title="Explore stream" divider={false} className={s.duoSec}>
+      <Section id="plans" title="Explore stream" divider={false} center className={s.duoSec}>
         <div className={grid.plans}>
           {STREAMS.map((st) => <StudyPlanCard key={st.key} stream={st.key} label={st.label} collegeCount={st.collegeCount} />)}
         </div>
@@ -80,8 +82,9 @@ export default async function HomePage() {
       </Section>
       </div>
 
-      <Section id="courses" eyebrow="Programmes" title="Best courses in India" action={<Button href="/colleges" iconRight="arrowRight">All colleges</Button>}>
-        <div className={grid.grid5}>{COURSES.map((c) => <CourseTile key={c.key} course={c} />)}</div>
+      <Section id="courses" title="College forms with coupons" action={<Button href="/colleges" iconRight="arrowRight">All colleges</Button>}>
+        <p className={tickets.intro}>Choose a course on the ticket. Only courses the coupon covers get the discount.</p>
+        <CouponTickets colleges={COUPON_COLLEGES} />
       </Section>
 
       <Section id="universities" eyebrow="NIRF leaders by stream" title="Top universities in India" action={<Button href="/rankings" iconRight="arrowRight">Full rankings</Button>}>

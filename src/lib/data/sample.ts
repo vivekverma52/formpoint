@@ -129,3 +129,33 @@ export const SCHOLARSHIPS: Scholarship[] = [
   { name: "AICTE Saksham", by: "AICTE", amount: "₹50,000", per: "/ yr", eligibility: "Students with 40% or more disability in AICTE-approved technical programmes." },
   { name: "INSPIRE-SHE", by: "Dept. of Science & Technology", amount: "₹80,000", per: "/ yr", eligibility: "Top 1% in Class 12 boards, pursuing natural or basic sciences." },
 ];
+
+/** College whose application form can be filled with a coupon (home "College forms with coupons" tickets). */
+export interface CouponCollege {
+  slug: string; short: string; name: string; city: string;
+  /** /public/logos/<slug>.png, taken from the college's official website. */
+  logo: string;
+  /** Coupon code shown on the ticket stub. */
+  code: string;
+  /** Courses the student can pick on the ticket. */
+  courses: string[];
+  /** The subset of `courses` the coupon discounts. */
+  couponCourses: string[];
+}
+
+// Courses, covered courses and codes are SAMPLE DATA — confirm with each college before going live.
+export const COUPON_COLLEGES: CouponCollege[] = ([
+  { slug: "riim-pune", short: "RIIM", name: "Ramachandran International Institute of Management", city: "Pune", courses: ["PGDM", "PGDM Finance", "Executive PGDM"], couponCourses: ["PGDM"] },
+  { slug: "isms-pune", short: "ISMS", name: "International School of Management Studies", city: "Pune", courses: ["PGDM", "MBA", "BBA"], couponCourses: ["PGDM"] },
+  { slug: "iibs-bengaluru", short: "IIBS", name: "International Institute of Business Studies", city: "Bengaluru", courses: ["MBA", "BBA", "BCom"], couponCourses: ["MBA"] },
+  { slug: "gibs-bengaluru", short: "GIBS", name: "GIBS Business School", city: "Bengaluru", courses: ["PGDM"], couponCourses: ["PGDM"] },
+  { slug: "iiebm-pune", short: "IIEBM", name: "IIEBM Indus Business School", city: "Pune", courses: ["PGDM", "MBA"], couponCourses: ["PGDM"] },
+  { slug: "isme-bengaluru", short: "ISME", name: "International School of Management Excellence", city: "Bengaluru", courses: ["PGDM", "BBA", "BCom"], couponCourses: ["PGDM"] },
+  { slug: "izee-bengaluru", short: "IZEE", name: "IZee Business School", city: "Bengaluru", courses: ["PGDM", "MBA"], couponCourses: ["PGDM"] },
+  { slug: "alliance-university-bengaluru", short: "ALLIANCE", name: "Alliance University", city: "Bengaluru", courses: ["MBA", "BBA", "BCom"], couponCourses: ["MBA"] },
+  { slug: "gims-noida", short: "GIMS", name: "GNIOT Institute of Management Studies", city: "Greater Noida", courses: ["PGDM"], couponCourses: ["PGDM"] },
+  { slug: "gl-bajaj-noida", short: "GLBIMR", name: "GL Bajaj Institute of Management & Research", city: "Greater Noida", courses: ["PGDM"], couponCourses: ["PGDM"] },
+  { slug: "niet-business-school-noida", short: "NIET", name: "NIET Business School", city: "Greater Noida", courses: ["PGDM", "MBA"], couponCourses: ["PGDM"] },
+  { slug: "ibi-noida", short: "IBI", name: "I Business Institute", city: "Greater Noida", courses: ["PGDM"], couponCourses: ["PGDM"] },
+  { slug: "fiib-delhi", short: "FIIB", name: "Fortune Institute of International Business", city: "New Delhi", courses: ["PGDM", "PGDM Finance"], couponCourses: ["PGDM"] },
+] as Omit<CouponCollege, "logo" | "code">[]).map((c) => ({ ...c, logo: `/logos/${c.slug}.png`, code: `FP-${c.short}` }));

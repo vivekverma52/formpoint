@@ -4,6 +4,7 @@
 .section { padding-block: 40px; }
 .divider { border-top: 1px solid var(--line); }
 .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+.center .head { justify-content: center; text-align: center; }
 /* Section headings site-wide: one style (medium weight, up to 30px). */
 .title { font-size: clamp(22px, 2.6vw, 30px); font-weight: 500; letter-spacing: -.01em; line-height: 1.15; margin-top: 6px; }
 /* No eyebrow above the title: no extra top gap, so the section's top space matches its bottom space. */

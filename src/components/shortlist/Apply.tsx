@@ -100,7 +100,7 @@ export function ApplyProvider({ children }: { children: ReactNode }) {
             <Input name="email" label="Email" type="email" autoComplete="email" placeholder="you@example.com" />
           </div>
           <div className={s.row}>
-            <Select name="course" label="Course" options={COURSES.map((c) => c.key)} defaultValue={state?.course ?? COURSES[0]?.key} />
+            <Select name="course" label="Course" options={state?.course && !COURSES.some((c) => c.key === state.course) ? [state.course, ...COURSES.map((c) => c.key)] : COURSES.map((c) => c.key)} defaultValue={state?.course ?? COURSES[0]?.key} />
             <Select name="city" label="Preferred city" options={["Anywhere in India", ...CITIES.map((c) => c.name)]} />
           </div>
           <p className={s.consent}>By submitting you agree to be contacted by FormPoint and the colleges listed above. We never sell your number.</p>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { COURSES, EXAMS, STREAMS } from "@/lib/data/sample";
 import { collegesHref } from "@/lib/filters";
 import { seoSlug } from "@/lib/seo-paths";
+import { FooterWordmark } from "./FooterWordmark";
 import { Logo } from "./Header";
 import s from "./Footer.module.css";
 
@@ -65,7 +66,7 @@ export function Footer() {
         </div>
       </div>
       {/* Decorative wordmark: fine horizontal stripes fading downward. */}
-      <div className={s.wordmark} aria-hidden="true">FormPoint</div>
+      <FooterWordmark />
     </footer>
   );
 }

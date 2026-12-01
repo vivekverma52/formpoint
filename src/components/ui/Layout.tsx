@@ -20,13 +20,15 @@ export interface SectionProps {
   action?: ReactNode;
   children: ReactNode;
   divider?: boolean;
+  /** Centre the eyebrow and title (no right-side action expected). */
+  center?: boolean;
   className?: string;
 }
 
 /** Page section with an eyebrow, title and optional right-side action. */
-export function Section({ id, eyebrow, eyebrowTone, title, as: H = "h2", action, children, divider = true, className }: SectionProps) {
+export function Section({ id, eyebrow, eyebrowTone, title, as: H = "h2", action, children, divider = true, center = false, className }: SectionProps) {
   return (
-    <section id={id} className={cx(s.section, divider && s.divider, className)} aria-labelledby={id ? `${id}-title` : undefined}>
+    <section id={id} className={cx(s.section, divider && s.divider, center && s.center, className)} aria-labelledby={id ? `${id}-title` : undefined}>
       <Container>
         <div className={s.head}>
           <div>

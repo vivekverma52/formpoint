@@ -14,20 +14,19 @@
 @media (max-width: 860px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .brand { max-width: none; } .copy { margin-top: 8px; padding-top: 0; } }
 
 /* ---------- Striped wordmark ----------
-   The text is filled with 1px horizontal lines (every 3px) via background-clip, then faded downward with a mask. */
+   Huge "FormPoint" filled with fine black horizontal lines (--paper: black in light theme, near-white in dark) (1px every 3px, via background-clip: text),
+   strongest at the top and fading out downward; the bottom of the letters is cropped by the footer edge.
+*/
 .wordmark {
-  font-family: "Bricolage Grotesque Variable", var(--f-display);
-  font-weight: 800; font-size: clamp(72px, 19.5vw, 380px); line-height: .78; letter-spacing: -.05em;
-  text-align: center; white-space: nowrap; user-select: none; pointer-events: none;
-  padding-top: 8px; margin-bottom: -.12em;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  /* font-size + text-indent are set by FooterWordmark so the F and t touch the page edges; 21vw is the pre-measure fallback.
+     No letter-spacing: canvas measures without it. */
+  font-weight: 700; font-size: 21vw; line-height: .9; letter-spacing: 0;
+  text-align: left; white-space: nowrap; overflow: hidden; user-select: none; pointer-events: none;
+  padding-top: 16px; margin-bottom: -.1em; /* crop just the letter bottoms */
   color: transparent;
-  background: repeating-linear-gradient(to bottom, rgba(106, 166, 255, .5) 0 1px, transparent 1px 3px); /* dark theme (site default) */
+  background: repeating-linear-gradient(to bottom, var(--paper) 0 1px, transparent 1px 3px);
   -webkit-background-clip: text; background-clip: text;
-  -webkit-mask-image: linear-gradient(to bottom, #000 25%, transparent 95%);
-  mask-image: linear-gradient(to bottom, #000 25%, transparent 95%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / .55) 45%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / .55) 45%, transparent 100%);
 }
-/* Light theme: deeper blue stripes. */
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) .wordmark { background: repeating-linear-gradient(to bottom, rgba(37, 99, 235, .55) 0 1px, transparent 1px 3px); -webkit-background-clip: text; background-clip: text; }
-}
-:root[data-theme="light"] .wordmark { background: repeating-linear-gradient(to bottom, rgba(37, 99, 235, .55) 0 1px, transparent 1px 3px); -webkit-background-clip: text; background-clip: text; }

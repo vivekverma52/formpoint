@@ -112,3 +112,27 @@
 @media (max-width: 1000px) { .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 620px) { .grid5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 520px) { .grid4 { grid-template-columns: 1fr; } }
+
+/* Dock-style hover (like the macOS Dock), on the whole card: the hovered card rises and grows from its
+   bottom edge with a springy overshoot, and the cards either side lift a little. */
+.plan, .tool {
+  position: relative;
+  transform-origin: 50% 100%;
+  transition: transform .4s cubic-bezier(.34, 1.56, .64, 1), box-shadow .3s var(--ease), border-color .2s var(--ease);
+}
+.plan:hover, .tool:hover {
+  z-index: 2;
+  transform: translateY(-14px) scale(1.06);
+  box-shadow: 0 24px 40px -20px rgb(0 0 0 / .3);
+}
+.plan:hover + .plan, .plan:has(+ .plan:hover),
+.tool:hover + .tool, .tool:has(+ .tool:hover) {
+  z-index: 1;
+  transform: translateY(-6px) scale(1.02);
+}
+@media (prefers-reduced-motion: reduce) {
+  .plan, .tool { transition: box-shadow .2s, border-color .2s; }
+  .plan:hover, .tool:hover,
+  .plan:hover + .plan, .plan:has(+ .plan:hover),
+  .tool:hover + .tool, .tool:has(+ .tool:hover) { transform: none; }
+}
