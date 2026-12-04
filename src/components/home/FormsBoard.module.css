@@ -50,3 +50,25 @@
 .board[data-layout="stack"] .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); column-gap: 32px; }
 /* Extension hint under the organiser, e.g. "Autofill available". */
 .what .note { font-size: 12px; font-weight: 600; color: var(--blue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Homepage: cards rise from below one by one; then each card's rows scroll upward in an endless loop.
+   The rows are rendered twice. Each run is at least as tall as the window, so a form never shows twice at once. */
+.window { height: 290px; overflow: clip; border-top: 1px solid var(--line); }
+.loop .list { min-height: 290px; }
+.window .row:first-child { border-top-color: transparent; }
+@media (prefers-reduced-motion: no-preference) {
+  .board[data-reveal="wait"] .card { opacity: 0; }
+  .board[data-reveal="play"] .card { animation: riseIn .6s var(--ease) var(--d, 0s) backwards; }
+  .board .card:nth-child(2) { --d: .25s; }
+  .board .card:nth-child(3) { --d: .5s; }
+  .board[data-reveal="play"] .loop { animation: loopUp calc(var(--n) * 3s) linear 1.5s infinite; }
+  /* Hold still to read or click; keyboard focus returns to the first run so the focused row is in view. */
+  .board .window:hover .loop { animation-play-state: paused; }
+  .board[data-reveal="play"] .window:has(:focus-visible) .loop { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .window { height: auto; }
+  .loop .list[aria-hidden] { display: none; }
+}
+@keyframes riseIn { from { opacity: 0; transform: translateY(48px); } }
+@keyframes loopUp { to { transform: translateY(-50%); } }

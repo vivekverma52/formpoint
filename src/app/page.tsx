@@ -49,14 +49,15 @@ export default async function HomePage() {
       </section>
 
       {/* Right after the first screen: open forms first, then streams. */}
-      <Section id="deadlines" title="Forms" divider={false} className={s.formsSection}>
+      <Section id="deadlines" title="Opportunity Hub" divider={false} className={s.formsSection}>
         <CalendarBackdrop />
+        <p className={s.formsIntro}>All your upcoming academic opportunities in one place.</p>
         <FormsBoard deadlines={forms.items} limit={4} />
       </Section>
 
       {/* Explore Stream + Plan your admission share one screen. */}
       <div className={s.duo}>
-      <Section id="plans" title="Explore stream" divider={false} center className={s.duoSec}>
+      <Section id="plans" title="Explore stream" divider={false} className={s.duoSec}>
         <div className={grid.plans}>
           {STREAMS.map((st) => <StudyPlanCard key={st.key} stream={st.key} label={st.label} collegeCount={st.collegeCount} />)}
         </div>
@@ -83,7 +84,7 @@ export default async function HomePage() {
       </div>
 
       <Section id="courses" title="College forms with coupons" action={<Button href="/colleges" iconRight="arrowRight">All colleges</Button>}>
-        <p className={tickets.intro}>Choose a course on the ticket. Only courses the coupon covers get the discount.</p>
+        {/* E<p className={tickets.intro}>Choose a course on the ticket. Only courses the coupon covers get the discount.</p> */}
         <CouponTickets colleges={COUPON_COLLEGES} />
       </Section>
 

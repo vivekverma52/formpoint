@@ -4,7 +4,14 @@
 .section { padding-block: 40px; }
 .divider { border-top: 1px solid var(--line); }
 .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
-.center .head { justify-content: center; text-align: center; }
+/* Centred heading (site default): title in the middle column, optional action pinned to the right on the same line. */
+.center .head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; text-align: center; }
+.center .head > :first-child { grid-column: 2; }
+.center .action { grid-column: 3; justify-self: end; }
+@media (max-width: 700px) {
+  .center .head { grid-template-columns: 1fr; justify-items: center; }
+  .center .head > :first-child, .center .action { grid-column: 1; justify-self: center; }
+}
 /* Section headings site-wide: one style (medium weight, up to 30px). */
 .title { font-size: clamp(22px, 2.6vw, 30px); font-weight: 500; letter-spacing: -.01em; line-height: 1.15; margin-top: 6px; }
 /* No eyebrow above the title: no extra top gap, so the section's top space matches its bottom space. */
@@ -16,9 +23,9 @@
 .crumbs li + li::before { content: "/"; margin-right: 8px; color: var(--faint); }
 .crumbs a:hover { color: var(--blue); }
 
-.pageHead { padding-block: 28px 22px; display: flex; flex-direction: column; gap: 8px; }
+.pageHead { padding-block: 28px 22px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; } /* page titles centred site-wide */
 .pageHead h1 { font-size: clamp(28px, 3.6vw, 42px); font-weight: 500; letter-spacing: -.015em; margin-top: 4px; }
-.pageHead p { color: var(--mute); max-width: 70ch; }
+.pageHead p { color: var(--mute); max-width: 70ch; margin-inline: auto; }
 
 .empty {
   border: 1px dashed var(--line-2); border-radius: var(--r); padding: 36px;

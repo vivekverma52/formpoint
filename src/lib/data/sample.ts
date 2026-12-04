@@ -135,15 +135,16 @@ export interface CouponCollege {
   slug: string; short: string; name: string; city: string;
   /** /public/logos/<slug>.png, taken from the college's official website. */
   logo: string;
-  /** Coupon code shown on the ticket stub. */
-  code: string;
   /** Courses the student can pick on the ticket. */
   courses: string[];
   /** The subset of `courses` the coupon discounts. */
   couponCourses: string[];
 }
 
-// Courses, covered courses and codes are SAMPLE DATA — confirm with each college before going live.
+/** Very wide logos: use the cropped symbol (<slug>-mark.png) so it stays readable in the round frame. */
+const WIDE_LOGOS = new Set(["gibs-bengaluru", "iiebm-pune", "gl-bajaj-noida", "niet-business-school-noida"]);
+
+// Courses and covered courses are SAMPLE DATA — confirm with each college before going live.
 export const COUPON_COLLEGES: CouponCollege[] = ([
   { slug: "riim-pune", short: "RIIM", name: "Ramachandran International Institute of Management", city: "Pune", courses: ["PGDM", "PGDM Finance", "Executive PGDM"], couponCourses: ["PGDM"] },
   { slug: "isms-pune", short: "ISMS", name: "International School of Management Studies", city: "Pune", courses: ["PGDM", "MBA", "BBA"], couponCourses: ["PGDM"] },
@@ -158,4 +159,4 @@ export const COUPON_COLLEGES: CouponCollege[] = ([
   { slug: "niet-business-school-noida", short: "NIET", name: "NIET Business School", city: "Greater Noida", courses: ["PGDM", "MBA"], couponCourses: ["PGDM"] },
   { slug: "ibi-noida", short: "IBI", name: "I Business Institute", city: "Greater Noida", courses: ["PGDM"], couponCourses: ["PGDM"] },
   { slug: "fiib-delhi", short: "FIIB", name: "Fortune Institute of International Business", city: "New Delhi", courses: ["PGDM", "PGDM Finance"], couponCourses: ["PGDM"] },
-] as Omit<CouponCollege, "logo" | "code">[]).map((c) => ({ ...c, logo: `/logos/${c.slug}.png`, code: `FP-${c.short}` }));
+] as Omit<CouponCollege, "logo">[]).map((c) => ({ ...c, logo: `/logos/${c.slug}${WIDE_LOGOS.has(c.slug) ? "-mark" : ""}.png` }));

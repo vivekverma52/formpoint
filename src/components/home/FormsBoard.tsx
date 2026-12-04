@@ -1,6 +1,8 @@
+import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import { ApplyButton } from "@/components/shortlist/Apply";
 import type { FormItem } from "@/lib/exams";
+import { RevealOnScroll } from "./RevealOnScroll";
 import s from "./FormsBoard.module.css";
 
 /** A form counts as "closing soon" when its date is within this many days. */
@@ -48,8 +50,11 @@ export function FormsBoard({ deadlines, limit, viewAll = true, layout = "columns
   layout?: "columns" | "stack";
 }) {
   const groups = groupDeadlines(deadlines);
+  // Only the homepage columns animate in; the full /forms page stays still.
+  const loop = layout === "columns";
+  const Board = layout === "columns" ? RevealOnScroll : StaticBoard;
   return (
-    <div className={s.board} data-layout={layout}>
+    <Board className={s.board} layout={layout}>
       {GROUPS.map((g) => {
         const all = groups[g.key];
         const rows = limit ? all.slice(0, limit) : all;
@@ -60,30 +65,49 @@ export function FormsBoard({ deadlines, limit, viewAll = true, layout = "columns
               {viewAll && <Link href={`/forms#${g.key}`} className={s.more}>View all</Link>}
             </div>
             {rows.length ? (
-              <ul className={s.list}>
-                {rows.map((d) => (
-                  <li key={`${d.title}-${d.date}`} className={s.row}>
-                    <time dateTime={d.date} className={s.date}><b>{day(d.date)}</b><span>{month(d.date)}</span></time>
-                    <div className={s.what}>
-                      <strong>{d.title}</strong>
-                      <span>{d.by}</span>
-                      {d.note && g.key !== "closed" && <span className={s.note}>{d.note}</span>}
-                    </div>
-                    {g.key === "closed"
-                      ? <span className={s.closed}>Closed</span>
-                      : d.href
-                        // Live exam rows link to the official form (opens in a new tab); sample rows open the advisor dialog.
-                        ? <a href={d.href} target="_blank" rel="noopener noreferrer" className={s.apply}>Apply</a>
-                        : <ApplyButton variant="ghost" size="sm" className={s.apply}>Apply</ApplyButton>}
-                  </li>
-                ))}
-              </ul>
+              loop ? (
+                <div className={s.window}>
+                  <div className={s.loop} style={{ "--n": Math.max(rows.length, 4) } as CSSProperties}>
+                    <Rows rows={rows} group={g.key} />
+                    <Rows rows={rows} group={g.key} copy />
+                  </div>
+                </div>
+              ) : <Rows rows={rows} group={g.key} />
             ) : (
               <p className={s.empty}>{g.empty}</p>
             )}
           </section>
         );
       })}
-    </div>
+    </Board>
+  );
+}
+
+function StaticBoard({ className, layout, children }: { className?: string; layout?: string; children: ReactNode }) {
+  return <div className={className} data-layout={layout}>{children}</div>;
+}
+
+/** `copy` is the second, looping run of the same rows: clickable with a mouse, skipped by keyboard and screen readers. */
+function Rows({ rows, group, copy = false }: { rows: FormItem[]; group: GroupKey; copy?: boolean }) {
+  const tabIndex = copy ? -1 : undefined;
+  return (
+    <ul className={s.list} aria-hidden={copy || undefined}>
+      {rows.map((d) => (
+        <li key={`${d.title}-${d.date}`} className={s.row}>
+          <time dateTime={d.date} className={s.date}><b>{day(d.date)}</b><span>{month(d.date)}</span></time>
+          <div className={s.what}>
+            <strong>{d.title}</strong>
+            <span>{d.by}</span>
+            {d.note && group !== "closed" && <span className={s.note}>{d.note}</span>}
+          </div>
+          {group === "closed"
+            ? <span className={s.closed}>Closed</span>
+            : d.href
+              // Live exam rows link to the official form (opens in a new tab); sample rows open the advisor dialog.
+              ? <a href={d.href} target="_blank" rel="noopener noreferrer" className={s.apply} tabIndex={tabIndex}>Apply</a>
+              : <ApplyButton variant="ghost" size="sm" className={s.apply} tabIndex={tabIndex}>Apply</ApplyButton>}
+        </li>
+      ))}
+    </ul>
   );
 }

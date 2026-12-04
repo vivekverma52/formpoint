@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
 import { useState, type CSSProperties } from "react";
+import { Icon } from "@/components/ui";
 import { ApplyButton } from "@/components/shortlist/Apply";
 import type { CouponCollege } from "@/lib/data/sample";
 import s from "./CouponTickets.module.css";
@@ -10,7 +11,7 @@ const ACCENTS = ["#7c3aed", "#047857", "#b45309", "#e11d48", "#2563eb"];
 const INITIAL = 6;
 
 /**
- * "College forms with coupons" as tickets: a tinted stub (logo + coupon code), a perforated tear line,
+ * "College forms with coupons" as tickets: a tinted stub (logo), a perforated tear line,
  * and a body where the student picks a course. Only courses the coupon covers get the discount.
  */
 export function CouponTickets({ colleges }: { colleges: CouponCollege[] }) {
@@ -38,27 +39,24 @@ function Ticket({ college: c, accent }: { college: CouponCollege; accent: string
   return (
     <article className={s.ticket} style={{ "--_a": accent } as CSSProperties}>
       <div className={s.stub}>
-        <span className={s.logo}><Image src={c.logo} alt={`${c.short} logo`} width={120} height={120} /></span>
-        <div>
-          <span className={s.label}>Coupon</span>
-          <b className={s.code}>{c.code}</b>
-        </div>
+        <span className={s.logo}><Image src={c.logo} alt={`${c.short} logo`} width={176} height={176} /></span>
+        <span className={s.city}><Icon name="pin" size={12} />{c.city}</span>
       </div>
       <div className={s.body}>
         <h3 className={s.name}>{c.name}</h3>
-        <span className={s.city}>{c.city}</span>
         <div className={s.chips} role="group" aria-label={`Courses at ${c.short}`}>
           {c.courses.map((k) => (
             <button key={k} type="button" className={s.chip} aria-pressed={k === course} onClick={() => setCourse(k)}>{k}</button>
           ))}
         </div>
         <div className={s.foot}>
-          <span className={covered ? s.applies : s.notCovered} aria-live="polite">
-            {covered ? `Coupon applies to ${course}` : `Coupon doesn't cover ${course}`}
-          </span>
-          <ApplyButton targets={[{ slug: c.slug, name: c.name }]} course={course} variant="primary">
+          <ApplyButton targets={[{ slug: c.slug, name: c.name }]} course={course} variant="primary" size="sm">
             {covered ? "Apply with coupon" : "Apply"}
           </ApplyButton>
+          {/* The button already says when the coupon applies, so only the exception is shown. */}
+          <span className={covered ? "sr-only" : s.notCovered} aria-live="polite">
+            {covered ? `Coupon applies to ${course}` : `No coupon for ${course}`}
+          </span>
         </div>
       </div>
     </article>

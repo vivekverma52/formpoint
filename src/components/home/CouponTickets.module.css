@@ -1,19 +1,20 @@
-.intro { margin: -8px 0 20px; color: var(--mute); font-size: 15px; }
+.intro { margin: -8px 0 20px; color: var(--mute); font-size: 15px; text-align: center; }
 
-.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
-@media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 1100px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
 
 /* Ticket: tinted stub | perforation | body. Light theme colours; --_a is the ticket's accent. */
 .ticket {
-  position: relative; display: grid; grid-template-columns: 190px minmax(0, 1fr);
+  position: relative; display: grid; grid-template-columns: 116px minmax(0, 1fr);
   border: 1px solid var(--line); border-radius: 18px; background: var(--panel); box-shadow: var(--card-shadow);
   transition: transform .2s var(--ease), box-shadow .2s var(--ease);
 }
 .ticket:hover { transform: translateY(-3px); box-shadow: 0 18px 34px -22px rgb(0 0 0 / .3); }
 
 .stub {
-  position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
-  padding: 20px; border-radius: 17px 0 0 17px;
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  padding: 16px 8px; border-radius: 17px 0 0 17px;
   background: #f3f0ff; /* fallback */
   background: color-mix(in srgb, var(--_a) 10%, var(--panel));
   border-right: 2px dashed color-mix(in srgb, var(--_a) 30%, var(--line));
@@ -29,7 +30,7 @@
 /* Logo in the gradient ring frame (same treatment as before). */
 @property --ring { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 .logo {
-  position: relative; width: 84px; height: 84px; flex: none; overflow: hidden; border-radius: 50%;
+  position: relative; width: 96px; height: 96px; flex: none; overflow: hidden; border-radius: 50%;
   border: 3px solid transparent;
   background:
     linear-gradient(#fff, #fff) padding-box,
@@ -38,18 +39,16 @@
 }
 .ticket:hover .logo { animation: ringSpin 2.4s linear infinite; }
 @keyframes ringSpin { to { --ring: 360deg; } }
-.logo img { position: absolute; inset: 11px; width: calc(100% - 22px) !important; height: calc(100% - 22px) !important; object-fit: contain; }
+.logo img { position: absolute; inset: 12px; width: calc(100% - 24px) !important; height: calc(100% - 24px) !important; object-fit: contain; }
 
-.label { display: block; font-size: 13px; font-weight: 500; color: var(--_a); }
-.code { display: block; margin-top: 2px; font-size: 19px; font-weight: 700; letter-spacing: .02em; color: var(--paper); }
+.body { display: flex; flex-direction: column; gap: 10px; padding: 16px 14px; min-width: 0; }
+.name { font-size: 15px; line-height: 1.3; font-weight: 600; color: var(--paper); }
+.city { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 500; color: var(--soft); white-space: nowrap; }
+.city svg { color: var(--_a); flex: none; }
 
-.body { display: flex; flex-direction: column; gap: 6px; padding: 20px 22px; min-width: 0; }
-.name { font-size: 18px; line-height: 1.3; font-weight: 600; color: var(--paper); }
-.city { font-size: 14px; color: var(--mute); }
-
-.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; }
 .chip {
-  font: inherit; font-size: 13.5px; font-weight: 500; padding: 7px 15px; border-radius: 999px; cursor: pointer;
+  font: inherit; font-size: 11.5px; font-weight: 500; padding: 3px 7px; border-radius: 999px; cursor: pointer;
   color: var(--soft); background: var(--panel); border: 1px solid var(--line-2);
   transition: background .15s var(--ease), color .15s var(--ease), border-color .15s var(--ease);
 }
@@ -57,9 +56,8 @@
 .chip[aria-pressed="true"] { background: var(--_a); border-color: var(--_a); color: #fff; }
 .chip:focus-visible { outline: 2px solid var(--_a); outline-offset: 2px; }
 
-.foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.applies { font-size: 14px; font-weight: 500; color: var(--green); }
-.notCovered { font-size: 14px; color: var(--mute); }
+.foot { position: relative; margin-top: auto; display: flex; align-items: center; gap: 8px; }
+.notCovered { font-size: 12px; color: var(--mute); }
 
 .more { display: flex; justify-content: center; margin-top: 22px; }
 .moreBtn {
@@ -68,9 +66,4 @@
 }
 .moreBtn:hover { background: var(--panel-2); }
 
-@media (max-width: 520px) {
-  .ticket { grid-template-columns: 1fr; }
-  .stub { flex-direction: row; align-items: center; border-right: 0; border-bottom: 2px dashed color-mix(in srgb, var(--_a) 30%, var(--line)); border-radius: 17px 17px 0 0; }
-  .stub::before, .stub::after { display: none; }
-}
 @media (prefers-reduced-motion: reduce) { .ticket:hover .logo { animation: none; } .ticket { transition: none; } }
