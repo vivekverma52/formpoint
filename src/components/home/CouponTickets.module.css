@@ -60,10 +60,29 @@
 .notCovered { font-size: 12px; color: var(--mute); }
 
 .more { display: flex; justify-content: center; margin-top: 22px; }
+/* Violet → blue gradient pill (the tickets' own accent colours); the chevron flips when expanded. */
 .moreBtn {
-  font: inherit; font-size: 14px; font-weight: 600; padding: 10px 20px; border-radius: 999px; cursor: pointer;
-  background: var(--panel); color: var(--paper); border: 1px solid var(--line-2);
+  display: inline-flex; align-items: center; gap: 8px;
+  font: inherit; font-size: 14px; font-weight: 600; padding: 11px 22px 11px 24px; border-radius: 999px; cursor: pointer;
+  color: #fff; border: 0;
+  background-color: #6d28d9; /* fallback */
+  background-image: linear-gradient(135deg, #7c3aed 0%, #2563eb 100%);
+  background-size: 160% 100%; background-position: 0 0;
+  box-shadow: 0 8px 20px -10px rgb(109 40 217 / .65), inset 0 1px 0 rgb(255 255 255 / .18);
+  transition: transform .2s var(--ease), box-shadow .2s var(--ease), background-position .4s var(--ease);
 }
-.moreBtn:hover { background: var(--panel-2); }
+.moreBtn:hover {
+  transform: translateY(-2px);
+  background-position: 100% 0;
+  box-shadow: 0 14px 28px -12px rgb(37 99 235 / .7), inset 0 1px 0 rgb(255 255 255 / .18);
+}
+.moreBtn:active { transform: translateY(0); }
+.moreBtn:focus-visible { outline: 2px solid #7c3aed; outline-offset: 3px; }
+.moreBtn svg { transition: transform .25s var(--ease); }
+.moreBtn[aria-expanded="true"] svg { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  .moreBtn, .moreBtn svg { transition: none; }
+  .moreBtn:hover { transform: none; }
+}
 
 @media (prefers-reduced-motion: reduce) { .ticket:hover .logo { animation: none; } .ticket { transition: none; } }

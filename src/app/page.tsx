@@ -1,18 +1,19 @@
 import type { CSSProperties } from "react";
 import { Button, Container, Rail, Section } from "@/components/ui";
 import { ApplyButton } from "@/components/shortlist/Apply";
-import { Monogram } from "@/components/college/Monogram";
 import { RankTable } from "@/components/college/RankTable";
 import { SearchBox } from "@/components/layout/SearchBox";
-import { ExamCard, NewsCard, ScholarshipCard, StudyPlanCard, ToolCard, UniversityCard } from "@/components/home/HomeCards";
+import { ExamCard, NewsCard, ScholarshipCard, StudyPlanCard, ToolCard } from "@/components/home/HomeCards";
 import { AnnouncementTicker } from "@/components/home/AnnouncementTicker";
-import { FormsBoard } from "@/components/home/FormsBoard";
+import { FormsBoard, groupDeadlines } from "@/components/home/FormsBoard";
 import { CalendarBackdrop } from "@/components/home/CalendarBackdrop";
 import { CourseTabs } from "@/components/home/CourseTabs";
 import grid from "@/components/home/HomeCards.module.css";
 import { CouponTickets } from "@/components/home/CouponTickets";
+import { HubBanner } from "@/components/home/HubBanner";
+import { UniversityExplorer } from "@/components/home/UniversityExplorer";
 import tickets from "@/components/home/CouponTickets.module.css";
-import { getCollegeIndex, getHome, getTopColleges } from "@/lib/api";
+import { getAllColleges, getCollegeIndex, getHome, getTopColleges } from "@/lib/api";
 import { getFormItems } from "@/lib/exams";
 import { COUPON_COLLEGES, COURSES, STREAMS } from "@/lib/data/sample";
 import { collegesHref } from "@/lib/filters";
@@ -22,7 +23,8 @@ import s from "./home.module.css";
 export const revalidate = 3600;
 
 export default async function HomePage() {
-  const [home, index, forms] = await Promise.all([getHome(), getCollegeIndex(), getFormItems()]);
+  const [home, index, forms, allColleges] = await Promise.all([getHome(), getCollegeIndex(), getFormItems(), getAllColleges()]);
+  const hub = groupDeadlines(forms.items);
   const tabs = await Promise.all(
     COURSES.filter((c) => ["B.Tech", "MBA", "MBBS", "BA LLB", "B.Com", "BBA"].includes(c.key)).map(async (c) => ({ key: c.key, colleges: await getTopColleges(c.key) })),
   );
@@ -49,21 +51,37 @@ export default async function HomePage() {
       </section>
 
       {/* Right after the first screen: open forms first, then streams. */}
-      <Section id="deadlines" title="Opportunity Hub" divider={false} className={s.formsSection}>
+      <Section id="deadlines" title="Opportunity Hub" divider={false} className={s.formsSection} header={
+        <HubBanner id="deadlines" title="Opportunity Hub" eyebrow={{ label: "Live updates", live: true }} icons={["clock", "bell"]}
+          text="All your upcoming academic opportunities in one place.">
+          <ul className={s.hubStats} aria-label="Forms by status">
+            <li data-tone="closing"><b>{hub.closing.length}</b> closing soon</li>
+            <li data-tone="upcoming"><b>{hub.upcoming.length}</b> upcoming</li>
+            <li data-tone="closed"><b>{hub.closed.length}</b> recently closed</li>
+          </ul>
+        </HubBanner>
+      }>
         <CalendarBackdrop />
-        <p className={s.formsIntro}>All your upcoming academic opportunities in one place.</p>
         <FormsBoard deadlines={forms.items} limit={4} />
       </Section>
 
       {/* Explore Stream + Plan your admission share one screen. */}
       <div className={s.duo}>
-      <Section id="plans" title="Explore stream" divider={false} className={s.duoSec}>
+      <Section id="plans" title="Explore stream" divider={false} className={s.duoSec} header={
+        <HubBanner id="plans" title="Discover Your Path" eyebrow={{ label: "Explore" }} icons={["compass", "cap"]}
+          steps={["Your Dreams", "Your Direction", "Your Future"]}
+          text="Explore streams. Discover colleges. Shape your future." />
+      }>
         <div className={grid.plans}>
           {STREAMS.map((st) => <StudyPlanCard key={st.key} stream={st.key} label={st.label} collegeCount={st.collegeCount} />)}
         </div>
       </Section>
 
-      <Section id="tools" title="Plan your admission" divider={false} className={s.duoSec}>
+      <Section id="tools" title="Plan your admission" divider={false} className={s.duoSec} header={
+        <HubBanner id="tools" title="Plan your admission" eyebrow={{ label: "Plan" }} icons={["target", "trophy"]}
+          steps={["Predict", "Compare", "Apply"]}
+          text="Check your chances, compare colleges and apply with one form." />
+      }>
         <div className={grid.grid5}>
           <ToolCard href="/predictor" title="College predictor" description="See where your rank gets you, by category." icon="target" tone="blue" />
           <ToolCard href="/predictor?mode=rank" title="Rank predictor" description="Turn JEE Main marks into an expected rank." icon="calculator" tone="green" />
@@ -83,15 +101,21 @@ export default async function HomePage() {
       </Section>
       </div>
 
-      <Section id="courses" title="College forms with coupons" action={<Button href="/colleges" iconRight="arrowRight">All colleges</Button>}>
+      <Section id="courses" title="College forms with coupons" header={
+        <HubBanner id="courses" title="College forms with coupons" eyebrow={{ label: "Exclusive coupons" }} icons={["ticket", "percent"]}
+          steps={["Pick a college", "Choose a course", "Apply with coupon"]}
+          text="Only the courses a coupon covers get the discount." />
+      }>
         {/* E<p className={tickets.intro}>Choose a course on the ticket. Only courses the coupon covers get the discount.</p> */}
         <CouponTickets colleges={COUPON_COLLEGES} />
       </Section>
 
-      <Section id="universities" eyebrow="NIRF leaders by stream" title="Top universities in India" action={<Button href="/rankings" iconRight="arrowRight">Full rankings</Button>}>
-        <Rail label="Top universities" itemMinWidth={230}>
-          {home.featured.map((c) => <UniversityCard key={c.slug} college={c} monogram={<Monogram text={c.short} size="xl" />} />)}
-        </Rail>
+      <Section id="universities" title="Top universities in India" header={
+        <HubBanner id="universities" title="Top universities in India" eyebrow={{ label: "NIRF leaders by stream" }} icons={["award", "cap"]}
+          steps={["Filter", "Shortlist", "Compare"]}
+          text="Filter by stream, state, city, NIRF rank and course, then compare side by side." />
+      }>
+        <UniversityExplorer colleges={allColleges} />
       </Section>
 
       <Section id="top" eyebrow="Ranked by NIRF" title="Course-wise top colleges">

@@ -1,0 +1,105 @@
+"use client";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import { Icon, type IconName } from "@/components/ui";
+import s from "./HubBanner.module.css";
+
+/** Brand trio used for the step dots, the title highlight and the border ring. */
+const TONES = ["#2563eb", "#7c3aed", "#ff7a45"] as const;
+
+export interface HubBannerProps {
+  /** Section id: the title gets `${id}-title` so the Section's aria-labelledby resolves. */
+  id: string;
+  title: string;
+  /** Small badge above the title. `live` adds a pulsing dot. */
+  eyebrow?: { label: string; live?: boolean };
+  /** Short phrases shown as linked step chips, e.g. ["Predict", "Compare", "Apply"]. */
+  steps?: string[];
+  text?: string;
+  /** Two decorative icons floated in the empty space at the left and right (wide screens only). */
+  icons?: [IconName, IconName];
+  children?: ReactNode;
+}
+
+/**
+ * End-to-end heading card: animated gradient ring, drifting glow, a spotlight that follows the
+ * pointer, gradient last word, step chips and a gem divider. Content renders on the server and is
+ * visible without JavaScript; motion is dropped under prefers-reduced-motion.
+ */
+export function HubBanner({ id, title, eyebrow, steps, text, icons, children }: HubBannerProps) {
+  const ref = useRef<HTMLElement>(null);
+  const frame = useRef(0);
+  const [reveal, setReveal] = useState<"wait" | "play">();
+
+  // Stagger the content in the first time the card scrolls into view.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !("IntersectionObserver" in window)) return;
+    const box = el.getBoundingClientRect();
+    if (box.top < window.innerHeight && box.bottom > 0) return; // already on screen: no flash
+    setReveal("wait");
+    const io = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) return;
+      setReveal("play");
+      io.disconnect();
+    }, { threshold: 0.3 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+
+  const onMove = (e: PointerEvent<HTMLElement>) => {
+    if (e.pointerType === "touch") return;
+    const el = e.currentTarget;
+    const { clientX, clientY } = e;
+    cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(() => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty("--mx", `${clientX - r.left}px`);
+      el.style.setProperty("--my", `${clientY - r.top}px`);
+    });
+  };
+
+  const cut = title.lastIndexOf(" ");
+  const head = cut > 0 ? title.slice(0, cut + 1) : "";
+  const tail = cut > 0 ? title.slice(cut + 1) : title;
+
+  return (
+    <header ref={ref} className={s.hub} data-reveal={reveal} onPointerMove={onMove}>
+      <span className={s.glow} aria-hidden />
+      <span className={s.tex} aria-hidden />
+
+      {icons && (
+        <>
+          <span className={s.orb} data-side="left" aria-hidden><Icon name={icons[0]} size={22} /></span>
+          <span className={s.orb} data-side="right" aria-hidden><Icon name={icons[1]} size={22} /></span>
+        </>
+      )}
+
+      {eyebrow && (
+        <span className={s.eyebrow} data-live={eyebrow.live ? "" : undefined}>
+          <span className={s.eyeDot} aria-hidden />
+          {eyebrow.label}
+        </span>
+      )}
+
+      <h2 id={`${id}-title`} className={s.title}>
+        {head}<em>{tail}</em>
+      </h2>
+
+      {steps && steps.length > 0 && (
+        <ol className={s.steps}>
+          {steps.map((step, i) => (
+            <li key={step} style={{ "--c": TONES[i % TONES.length], "--p": TONES[(i + TONES.length - 1) % TONES.length] } as CSSProperties}>
+              <span className={s.step}><span className={s.stepDot} aria-hidden />{step}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+
+      {steps && text && <span className={s.rule} aria-hidden><i /></span>}
+      {text && <p className={s.text}>{text}</p>}
+      {children}
+    </header>
+  );
+}

@@ -80,8 +80,16 @@ section.duoSec { padding-block: 20px; }
 /* The trail only lines up with a 5-across grid. */
 @media (max-width: 1100px) { .trail { display: none; } }
 
-/* Subtitle under "Opportunity Hub" (pulled up towards the heading). */
-.formsIntro { margin: -12px 0 22px; text-align: center; color: var(--mute); font-size: 15px; }
-/* "Opportunity Hub": larger, bold and tightly set, so it stands out over the calendar backdrop. */
-.formsSection h2[id="deadlines-title"] { font-size: clamp(32px, 4vw, 48px); font-weight: 700; letter-spacing: -.03em; line-height: 1.1; color: var(--paper); }
-.formsSection .formsIntro { font-size: clamp(15px, 1.4vw, 18px); color: var(--soft); }
+/* "Opportunity Hub" banner: an end-to-end card over the calendar backdrop. Frosted white with a soft brand
+   glow in the corners and a thin gradient rule along the top; the status counts use the board's group colours. */
+/* Banner card itself lives in components/home/HubBanner.module.css; only the status pills are here. */
+.hubStats { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.hubStats li {
+  display: inline-flex; align-items: baseline; gap: 5px; padding: 3px 11px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 500; background: var(--g-bg); color: var(--g-fg); border: 1px solid var(--g-bd);
+}
+.hubStats b { font-size: 14px; font-weight: 700; }
+.hubStats [data-tone="closing"] { --g-bg: #fff1e6; --g-fg: #c2410c; --g-bd: #fed7aa; }
+.hubStats [data-tone="upcoming"] { --g-bg: #e8f7ef; --g-fg: #047857; --g-bd: #a7f3d0; }
+.hubStats [data-tone="closed"] { --g-bg: #fdecec; --g-fg: #b91c1c; --g-bd: #fecaca; }
+@media (max-width: 520px) { .hubStats li { padding: 3px 9px; font-size: 12px; } }

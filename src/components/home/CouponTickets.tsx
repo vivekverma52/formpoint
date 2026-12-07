@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import { useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { Icon } from "@/components/ui";
 import { ApplyButton } from "@/components/shortlist/Apply";
 import type { CouponCollege } from "@/lib/data/sample";
@@ -16,16 +16,35 @@ const INITIAL = 6;
  */
 export function CouponTickets({ colleges }: { colleges: CouponCollege[] }) {
   const [all, setAll] = useState(false);
+  const gridRef = useRef<HTMLDivElement>(null);
   const shown = all ? colleges : colleges.slice(0, INITIAL);
+
+  function toggle() {
+    if (!all) return setAll(true);
+    setAll(false);
+    // "View less" shrinks the list and would leave the reader far below it, so bring the coupon
+    // section (banner + first tickets) back into view, just under the sticky header.
+    requestAnimationFrame(() => {
+      const grid = gridRef.current;
+      if (!grid) return;
+      const target = grid.closest("section") ?? grid;
+      const header = document.querySelector("header")?.getBoundingClientRect().height ?? 0;
+      const top = target.getBoundingClientRect().top + window.scrollY - header;
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
+    });
+  }
+
   return (
     <>
-      <div className={s.grid}>
+      <div ref={gridRef} className={s.grid}>
         {shown.map((c, i) => <Ticket key={c.slug} college={c} accent={ACCENTS[i % ACCENTS.length] ?? "#2563eb"} />)}
       </div>
       {colleges.length > INITIAL && (
         <div className={s.more}>
-          <button type="button" className={s.moreBtn} onClick={() => setAll((v) => !v)} aria-expanded={all}>
-            {all ? "Show fewer" : `Show all ${colleges.length} colleges`}
+          <button type="button" className={s.moreBtn} onClick={toggle} aria-expanded={all}>
+            {all ? "View less" : "View all"}
+            <Icon name="chevronDown" size={16} />
           </button>
         </div>
       )}

@@ -27,11 +27,28 @@
 }
 .plan:hover { transform: translateY(-2px); border-color: var(--line-2); box-shadow: 0 10px 24px -14px rgb(0 0 0 / .25); }
 .plan:focus-within { border-color: var(--line-2); }
+/* Same macOS Dock-style app icon as IconTile (components/ui/Card.module.css). */
 .planIcon {
-  width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; margin-bottom: 6px;
-  background: var(--_c); color: #fff; box-shadow: 0 8px 18px -10px var(--_c);
+  width: 44px; height: 44px; border-radius: 11px; display: grid; place-items: center; margin-bottom: 6px;
+  color: #fff;
+  background:
+    radial-gradient(130% 75% at 50% -8%, rgb(255 255 255 / .42), rgb(255 255 255 / 0) 62%),
+    linear-gradient(180deg, color-mix(in srgb, var(--_c) 78%, #fff), var(--_c) 52%, color-mix(in srgb, var(--_c) 80%, #000));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / .5), inset 0 -1px 1px rgb(0 0 0 / .18), inset 0 0 0 .5px rgb(0 0 0 / .14),
+    0 1px 2px rgb(0 0 0 / .14), 0 8px 14px -6px color-mix(in srgb, var(--_c) 60%, transparent);
+  transform-origin: 50% 100%;
+  transition: transform .35s cubic-bezier(.34, 1.56, .64, 1), box-shadow .35s ease;
 }
-.planIcon svg { width: 20px; height: 20px; } /* same icon size as IconTile */
+@supports (corner-shape: squircle) { .planIcon { border-radius: 32%; corner-shape: squircle; } }
+.planIcon svg { width: 22px; height: 22px; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .25)); }
+.plan:hover .planIcon {
+  transform: translateY(-3px) scale(1.12);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / .5), inset 0 -1px 1px rgb(0 0 0 / .18), inset 0 0 0 .5px rgb(0 0 0 / .14),
+    0 2px 3px rgb(0 0 0 / .12), 0 16px 22px -8px color-mix(in srgb, var(--_c) 65%, transparent);
+}
+@media (prefers-reduced-motion: reduce) { .planIcon { transition: box-shadow .2s; } .plan:hover .planIcon { transform: none; } }
 .plan h3 { font-size: 17px; line-height: 1.25; color: var(--paper); }
 /* Stretched link: the whole card is clickable; the course chips sit above it. */
 .planLink::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
@@ -96,7 +113,8 @@
 .toolGo { margin-top: auto; font-size: 13px; color: var(--_c); display: flex; gap: 6px; align-items: center; font-weight: 500; }
 
 /* university */
-.uni { border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); box-shadow: var(--card-shadow); display: flex; flex-direction: column; overflow: hidden; }
+.uni { border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); box-shadow: var(--card-shadow); display: flex; flex-direction: column; overflow: hidden; transition: border-color .2s; }
+.uni:hover { border-color: var(--line-2); } /* no lift: the rail clips anything above it; the logo magnifies instead */
 .uniTop { padding: 22px 16px 16px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; flex: 1; }
 .uniTop h3 { font-size: 16px; line-height: 1.3; }
 .uniTop .mute { font-size: 12px; }
@@ -113,26 +131,19 @@
 @media (max-width: 620px) { .grid5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 520px) { .grid4 { grid-template-columns: 1fr; } }
 
-/* Dock-style hover (like the macOS Dock), on the whole card: the hovered card rises and grows from its
-   bottom edge with a springy overshoot, and the cards either side lift a little. */
+/* Hover: only the hovered card lifts straight up (no zoom, no bounce); the cards beside it stay put,
+   so the row never looks staggered. */
 .plan, .tool {
   position: relative;
-  transform-origin: 50% 100%;
-  transition: transform .4s cubic-bezier(.34, 1.56, .64, 1), box-shadow .3s var(--ease), border-color .2s var(--ease);
+  transition: transform .25s var(--ease), box-shadow .25s var(--ease), border-color .2s var(--ease);
 }
 .plan:hover, .tool:hover {
-  z-index: 2;
-  transform: translateY(-14px) scale(1.06);
-  box-shadow: 0 24px 40px -20px rgb(0 0 0 / .3);
-}
-.plan:hover + .plan, .plan:has(+ .plan:hover),
-.tool:hover + .tool, .tool:has(+ .tool:hover) {
   z-index: 1;
-  transform: translateY(-6px) scale(1.02);
+  transform: translateY(-6px);
+  border-color: var(--line-2);
+  box-shadow: 0 16px 32px -18px rgb(0 0 0 / .3);
 }
 @media (prefers-reduced-motion: reduce) {
   .plan, .tool { transition: box-shadow .2s, border-color .2s; }
-  .plan:hover, .tool:hover,
-  .plan:hover + .plan, .plan:has(+ .plan:hover),
-  .tool:hover + .tool, .tool:has(+ .tool:hover) { transform: none; }
+  .plan:hover, .tool:hover { transform: none; }
 }

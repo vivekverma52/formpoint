@@ -22,21 +22,23 @@ export interface SectionProps {
   divider?: boolean;
   /** Centre the eyebrow and title (default: every section heading is centred; the action stays at the right). */
   center?: boolean;
+  /** Replaces the default heading block. Must contain the heading, with id `${id}-title`. */
+  header?: ReactNode;
   className?: string;
 }
 
 /** Page section with an eyebrow, title and optional right-side action. */
-export function Section({ id, eyebrow, eyebrowTone, title, as: H = "h2", action, children, divider = true, center = true, className }: SectionProps) {
+export function Section({ id, eyebrow, eyebrowTone, title, as: H = "h2", action, children, divider = true, center = true, header, className }: SectionProps) {
   return (
     <section id={id} className={cx(s.section, divider && s.divider, center && s.center, className)} aria-labelledby={id ? `${id}-title` : undefined}>
       <Container>
-        <div className={s.head}>
+        {header ?? <div className={s.head}>
           <div>
             {eyebrow && <div className={cx("eyebrow", eyebrowTone && eyebrowTone !== "neutral" && `tone-${eyebrowTone}`)}>{eyebrow}</div>}
             <H id={id ? `${id}-title` : undefined} className={s.title}>{title}</H>
           </div>
           {action && <div className={s.action}>{action}</div>}
-        </div>
+        </div>}
         {children}
       </Container>
     </section>

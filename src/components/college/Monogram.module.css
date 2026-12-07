@@ -4,5 +4,34 @@
   background: repeating-linear-gradient(135deg, var(--panel-2) 0 6px, var(--panel) 6px 12px);
 }
 .xs { width: 30px; height: 30px; font-size: 9px; border-radius: 7px; }
+.sm { width: 40px; height: 40px; font-size: 10.5px; border-radius: 10px; }
 .md { width: 52px; height: 52px; font-size: 13px; border-radius: 12px; }
 .xl { width: 84px; height: 84px; font-size: 20px; border-radius: 18px; }
+
+/* With a stream: the same macOS Dock-style app icon as IconTile, in the stream colour
+   (same set as the stream cards). Magnifies when its card is hovered. */
+.mono[data-stream] {
+  --_t: #52525b;
+  border: 0; color: #fff; text-shadow: 0 1px 1px rgb(0 0 0 / .25);
+  background:
+    radial-gradient(130% 75% at 50% -8%, rgb(255 255 255 / .42), rgb(255 255 255 / 0) 62%),
+    linear-gradient(180deg, color-mix(in srgb, var(--_t) 78%, #fff), var(--_t) 52%, color-mix(in srgb, var(--_t) 80%, #000));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / .5), inset 0 -1px 1px rgb(0 0 0 / .18), inset 0 0 0 .5px rgb(0 0 0 / .14),
+    0 1px 2px rgb(0 0 0 / .14), 0 10px 18px -8px color-mix(in srgb, var(--_t) 60%, transparent);
+  transform-origin: 50% 100%;
+  transition: transform .35s cubic-bezier(.34, 1.56, .64, 1), box-shadow .35s ease;
+}
+.mono[data-stream="engineering"] { --_t: #2563eb; }
+.mono[data-stream="management"] { --_t: #047857; }
+.mono[data-stream="medical"] { --_t: #e11d48; }
+.mono[data-stream="law"] { --_t: #b45309; }
+.mono[data-stream="commerce"] { --_t: #7c3aed; }
+@supports (corner-shape: squircle) { .mono[data-stream] { border-radius: 32%; corner-shape: squircle; } }
+:hover > .mono[data-stream] {
+  transform: translateY(-3px) scale(1.08);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / .5), inset 0 -1px 1px rgb(0 0 0 / .18), inset 0 0 0 .5px rgb(0 0 0 / .14),
+    0 2px 3px rgb(0 0 0 / .12), 0 18px 24px -10px color-mix(in srgb, var(--_t) 65%, transparent);
+}
+@media (prefers-reduced-motion: reduce) { .mono[data-stream] { transition: box-shadow .2s; } :hover > .mono[data-stream] { transform: none; } }

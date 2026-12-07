@@ -22,14 +22,30 @@
 .interactive:hover { border-color: color-mix(in srgb, var(--_c) 45%, var(--line-2)); }
 .interactive:focus-within { border-color: var(--blue); }
 
-/* Icon tile: one pattern site-wide, matching the stream cards: solid colour, white icon, soft coloured shadow.
-   Fixed shades (same set as the stream icons) so a white icon stays readable in both themes. */
+/* Icon tile: one pattern site-wide (stream cards use the same look): a macOS Dock-style app icon.
+   Fixed shades so the white icon stays readable in both themes. On hover of its card it magnifies like the Dock. */
 .tile {
   --_t: #52525b;
-  width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; flex: none;
-  color: #fff; background: var(--_t); box-shadow: 0 8px 18px -10px var(--_t);
+  width: 44px; height: 44px; border-radius: 11px; display: grid; place-items: center; flex: none;
+  color: #fff;
+  background:
+    radial-gradient(130% 75% at 50% -8%, rgb(255 255 255 / .42), rgb(255 255 255 / 0) 62%),
+    linear-gradient(180deg, color-mix(in srgb, var(--_t) 78%, #fff), var(--_t) 52%, color-mix(in srgb, var(--_t) 80%, #000));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / .5), inset 0 -1px 1px rgb(0 0 0 / .18), inset 0 0 0 .5px rgb(0 0 0 / .14),
+    0 1px 2px rgb(0 0 0 / .14), 0 8px 14px -6px color-mix(in srgb, var(--_t) 60%, transparent);
+  transform-origin: 50% 100%;
+  transition: transform .35s cubic-bezier(.34, 1.56, .64, 1), box-shadow .35s ease;
 }
-.tile svg { width: 20px; height: 20px; }
+@supports (corner-shape: squircle) { .tile { border-radius: 32%; corner-shape: squircle; } }
+.tile svg { width: 22px; height: 22px; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .25)); }
+:hover > .tile {
+  transform: translateY(-3px) scale(1.12);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / .5), inset 0 -1px 1px rgb(0 0 0 / .18), inset 0 0 0 .5px rgb(0 0 0 / .14),
+    0 2px 3px rgb(0 0 0 / .12), 0 16px 22px -8px color-mix(in srgb, var(--_t) 65%, transparent);
+}
+@media (prefers-reduced-motion: reduce) { .tile { transition: box-shadow .2s; } :hover > .tile { transform: none; } }
 .tile.blue { --_t: #2563eb; }
 .tile.green { --_t: #047857; }
 .tile.red { --_t: #e11d48; }

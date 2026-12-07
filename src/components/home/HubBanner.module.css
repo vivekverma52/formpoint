@@ -1,0 +1,159 @@
+/* End-to-end heading card (Opportunity Hub, Discover Your Path, Plan your admission).
+   Light surface, brand trio blue -> violet -> orange used only as accents. */
+@property --hub-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+
+.hub {
+  --mx: 50%; --my: -40%;
+  position: relative; overflow: hidden; isolation: isolate;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
+  margin-bottom: 18px; padding: 14px clamp(16px, 3vw, 32px) 16px;
+  border: 1px solid var(--line); border-radius: 20px;
+  background:
+    radial-gradient(55% 150% at 0% 0%, rgb(37 99 235 / .08), transparent 70%),
+    radial-gradient(55% 150% at 100% 100%, rgb(255 122 69 / .10), transparent 70%),
+    color-mix(in srgb, var(--panel) 90%, transparent);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  box-shadow:
+    0 1px 2px rgb(15 23 42 / .04),
+    0 26px 48px -34px rgb(37 99 235 / .55),
+    0 20px 40px -34px rgb(255 122 69 / .5);
+}
+
+/* Border beam: two comets in the brand colours run round the edge. */
+.hub::before {
+  content: ""; position: absolute; inset: -1px; z-index: 2; pointer-events: none;
+  padding: 1.5px; border-radius: inherit;
+  background: conic-gradient(from var(--hub-a),
+    transparent 0deg 120deg, #2563eb 150deg, #7c3aed 166deg, #ff7a45 180deg, transparent 180deg 300deg,
+    #ff7a45 330deg, #7c3aed 346deg, #2563eb 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: .75; transition: opacity .3s;
+  animation: hubSpin 9s linear infinite;
+}
+.hub:hover::before { opacity: 1; }
+@keyframes hubSpin { to { --hub-a: 360deg; } }
+
+/* Spotlight that follows the pointer (position set from HubBanner.tsx). */
+.hub::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(340px circle at var(--mx) var(--my), rgb(124 58 237 / .10), transparent 70%);
+  opacity: 0; transition: opacity .35s;
+}
+.hub:hover::after { opacity: 1; }
+
+/* Two soft glows drifting slowly behind the text. */
+.glow { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.glow::before, .glow::after {
+  content: ""; position: absolute; width: min(42%, 460px); aspect-ratio: 1; border-radius: 50%;
+  filter: blur(46px); opacity: .9;
+}
+.glow::before { left: 6%; top: -150%; background: radial-gradient(circle, rgb(37 99 235 / .20), transparent 65%); animation: drift 15s ease-in-out infinite alternate; }
+.glow::after { right: 6%; bottom: -160%; background: radial-gradient(circle, rgb(255 122 69 / .22), transparent 65%); animation: drift 17s ease-in-out infinite alternate-reverse; }
+@keyframes drift { to { transform: translate(22%, 18%) scale(1.15); } }
+
+/* Fine dot texture, only towards the edges so the text stays clean. */
+.tex {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--mute) 42%, transparent) 1px, transparent 1.4px);
+  background-size: 16px 16px;
+  -webkit-mask-image: radial-gradient(ellipse 62% 95% at 50% 50%, transparent 45%, #000 100%);
+  mask-image: radial-gradient(ellipse 62% 95% at 50% 50%, transparent 45%, #000 100%);
+}
+
+/* Floating icon tiles in the empty side space (same solid tile + white icon as the rest of the site). */
+.orb {
+  --t: #2563eb;
+  position: absolute; top: 50%; z-index: 1; display: grid; place-items: center;
+  width: 52px; height: 52px; border-radius: 13px; color: #fff;
+  background:
+    radial-gradient(130% 75% at 50% -8%, rgb(255 255 255 / .42), rgb(255 255 255 / 0) 62%),
+    linear-gradient(180deg, color-mix(in srgb, var(--t) 78%, #fff), var(--t) 52%, color-mix(in srgb, var(--t) 80%, #000));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / .5), inset 0 -1px 1px rgb(0 0 0 / .18), inset 0 0 0 .5px rgb(0 0 0 / .14),
+    0 0 0 6px color-mix(in srgb, var(--t) 12%, transparent), 0 16px 26px -14px color-mix(in srgb, var(--t) 80%, transparent);
+  translate: 0 -50%;
+  animation: bob 6s ease-in-out infinite;
+}
+.orb::after {
+  content: ""; position: absolute; top: -5px; right: -5px; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--t); box-shadow: 0 0 0 3px var(--panel);
+}
+.orb[data-side="left"] { left: clamp(20px, 6%, 88px); rotate: -8deg; }
+.orb[data-side="right"] { --t: #ff7a45; right: clamp(20px, 6%, 88px); rotate: 8deg; animation-delay: -3s; }
+.orb[data-side="right"]::after { right: auto; left: -5px; }
+@supports (corner-shape: squircle) { .orb { border-radius: 32%; corner-shape: squircle; } }
+.orb svg { filter: drop-shadow(0 1px 1px rgb(0 0 0 / .25)); }
+@keyframes bob { 50% { transform: translateY(-7px); } }
+
+/* Eyebrow badge. */
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 7px; padding: 3px 11px 3px 9px; border-radius: 999px;
+  font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--soft);
+  background: color-mix(in srgb, var(--panel) 80%, transparent); border: 1px solid var(--line);
+}
+.eyeDot { width: 7px; height: 7px; border-radius: 50%; background: linear-gradient(135deg, #2563eb, #7c3aed, #ff7a45); }
+.eyebrow[data-live] .eyeDot { background: #10b981; animation: ping 1.8s ease-out infinite; }
+@keyframes ping { from { box-shadow: 0 0 0 0 rgb(16 185 129 / .55); } to { box-shadow: 0 0 0 7px rgb(16 185 129 / 0); } }
+
+/* Title: the last word carries a slow gradient sheen. */
+.title { margin: 0; font-size: clamp(24px, 2.8vw, 34px); font-weight: 700; letter-spacing: -.03em; line-height: 1.12; color: var(--paper); }
+.title em {
+  font-style: normal; padding-right: .04em;
+  background: linear-gradient(90deg, #2563eb, #7c3aed, #ff7a45, #7c3aed, #2563eb) 0 50% / 300% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: sheen 12s linear infinite;
+}
+@keyframes sheen { to { background-position: 150% 50%; } }
+
+/* Step chips joined by flowing connectors. */
+.steps { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; row-gap: 6px; }
+.steps li { display: inline-flex; align-items: center; }
+.steps li + li::before {
+  content: ""; width: clamp(14px, 2.2vw, 30px); height: 2px; margin-inline: 6px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--p), var(--c), var(--p)) 0 0 / 200% 100%;
+  animation: flow 2.4s linear infinite;
+}
+@keyframes flow { to { background-position: -200% 0; } }
+.step {
+  display: inline-flex; align-items: center; gap: 7px; padding: 4px 13px 4px 9px; border-radius: 999px;
+  font-size: clamp(13.5px, 1.25vw, 15.5px); font-weight: 600; color: var(--paper);
+  background: color-mix(in srgb, var(--panel) 85%, transparent);
+  border: 1px solid color-mix(in srgb, var(--c) 30%, var(--line));
+  box-shadow: 0 8px 16px -12px color-mix(in srgb, var(--c) 70%, transparent);
+}
+.stepDot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 18%, transparent); }
+
+/* Gem divider. */
+.rule {
+  position: relative; display: block; width: min(100%, 560px); height: 1px; margin: 5px 0 1px;
+  background: linear-gradient(90deg, transparent, var(--line-2) 22%, var(--line-2) 78%, transparent);
+}
+.rule i {
+  position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; translate: -50% -50%; rotate: 45deg; border-radius: 2px;
+  background: linear-gradient(135deg, #2563eb, #7c3aed, #ff7a45); box-shadow: 0 0 0 4px var(--panel);
+}
+
+.text { margin: 0; max-width: 68ch; font-size: clamp(13.5px, 1.2vw, 15.5px); color: var(--soft); text-wrap: balance; }
+
+/* First scroll into view: content rises in, one line after another. */
+.hub[data-reveal="wait"] > :not(.glow, .tex, .orb) { opacity: 0; }
+.hub[data-reveal="play"] > :not(.glow, .tex, .orb) { animation: rise .6s cubic-bezier(.2, .7, .2, 1) .36s both; }
+.hub[data-reveal="play"] > .eyebrow { animation-delay: 0s; }
+.hub[data-reveal="play"] > .title { animation-delay: .08s; }
+.hub[data-reveal="play"] > .steps { animation-delay: .16s; }
+.hub[data-reveal="play"] > .rule { animation-delay: .22s; }
+.hub[data-reveal="play"] > .text { animation-delay: .28s; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+
+@media (max-width: 900px) { .orb { display: none; } }
+@media (max-width: 520px) {
+  .hub { border-radius: 16px; padding-inline: 14px; }
+  .steps li + li::before { width: 10px; margin-inline: 4px; }
+  .step { padding: 3px 10px 3px 8px; gap: 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hub::before, .glow::before, .glow::after, .orb, .title em, .steps li + li::before, .eyebrow[data-live] .eyeDot { animation: none; }
+  .hub[data-reveal] > * { animation: none !important; opacity: 1 !important; }
+}
