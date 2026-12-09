@@ -19,7 +19,7 @@ export function RankTable({ colleges }: { colleges: College[] }) {
         <div className={s.row} role="row" key={c.slug}>
           <div className={s.rk} role="cell">#{i + 1}</div>
           <div className={s.col} role="cell">
-            <Monogram text={c.short} />
+            <Monogram text={c.short} logo={c.logo} />
             <div className={s.colText}><Link href={`/college/${c.slug}`}>{c.fullName}</Link><span>{c.city}, {c.state}</span></div>
           </div>
           <div className={s.acts} role="cell">

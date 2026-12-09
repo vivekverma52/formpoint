@@ -43,12 +43,38 @@
 }
 .extra { font-size: 12px; font-weight: 600; color: var(--blue); padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--blue) 10%, var(--panel)); }
 
-/* Row 2: filter bar. */
+/* Row 2: filter bar on a grid, so every row runs edge to edge and lines up with the search box.
+   Wide: 9 filters in one row + search below. Laptop: 5 + 4 and search in the last cell.
+   Tablet: 3 x 3 + search. Phone: 2 columns, More filters and search full width. */
 .bar {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px;
-  border: 1px solid var(--line); border-radius: 14px; background: var(--panel); box-shadow: var(--card-shadow);
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 8px; padding: 10px;
+  border: 1px solid color-mix(in srgb, #7c3aed 14%, var(--line)); border-radius: 14px;
+  /* Same soft corner glows as the banner cards: blue top-left, orange bottom-right, faint violet wash. */
+  background:
+    radial-gradient(55% 160% at 0% 0%, rgb(37 99 235 / .10), transparent 70%),
+    radial-gradient(55% 160% at 100% 100%, rgb(255 122 69 / .11), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, #7c3aed 5%, var(--panel)), color-mix(in srgb, #2563eb 2%, var(--panel)));
+  box-shadow: 0 1px 2px rgb(15 23 42 / .04), 0 18px 36px -28px rgb(37 99 235 / .5), 0 14px 30px -26px rgb(255 122 69 / .45);
+}
+/* White controls lift slightly off the tinted bar. */
+.bar .trigger, .bar .moreBtn, .bar > .search { box-shadow: 0 1px 2px rgb(15 23 42 / .06); }
+.bar > .search, .bar > .moreBtn { grid-column: 1 / -1; }
+@media (min-width: 560px) {
+  .bar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bar > .moreBtn { grid-column: auto; }
+}
+@media (min-width: 960px) {
+  .bar { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .bar > .search { grid-column: auto; }
+}
+@media (min-width: 1200px) {
+  .bar { grid-template-columns: repeat(9, minmax(max-content, 1fr)); }
+  .bar > .search { grid-column: 1 / -1; }
 }
 .menu { position: relative; }
+.bar > .menu { min-width: 0; }
+.bar .trigger, .bar .moreBtn { width: 100%; min-width: 0; }
+.bar .chev { margin-left: auto; } /* label left, arrow right, like a form select */
 .trigger, .moreBtn {
   display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 12px; border-radius: 10px;
   border: 1px solid var(--line); background: var(--panel); color: var(--paper); font-size: 13.5px; font-weight: 500;
@@ -59,14 +85,16 @@
 .trigger[aria-expanded="true"], .moreBtn[aria-expanded="true"] { border-color: color-mix(in srgb, #2563eb 55%, var(--line)); box-shadow: 0 0 0 3px rgb(37 99 235 / .12); }
 .trigger[data-on] { border-color: color-mix(in srgb, #2563eb 45%, var(--line)); background: color-mix(in srgb, #2563eb 6%, var(--panel)); }
 .trigger[data-on] > svg:first-child { color: var(--blue); }
-.trigValue { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--blue); font-weight: 600; }
-.trigValue::before { content: ":"; margin-right: 4px; color: var(--mute); font-weight: 400; }
+.trigLabel { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trigger[data-on] .trigLabel { color: var(--blue); font-weight: 600; }
+/* A chosen filter shows a dot; its value is in the chip row below, so the bar never changes width. */
+.onDot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #2563eb; box-shadow: 0 0 0 3px rgb(37 99 235 / .15); }
 .chev { color: var(--mute); transition: rotate .2s; }
 [aria-expanded="true"] > .chev { rotate: 180deg; }
 .badge { display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; font-size: 11px; font-weight: 700; color: #fff; background: #2563eb; }
 
 .search {
-  display: flex; align-items: center; gap: 7px; height: 38px; padding: 0 12px; min-width: 200px; flex: 1 1 220px; /* fills what is left of its line */
+  display: flex; align-items: center; gap: 7px; height: 38px; padding: 0 12px; min-width: 0;
   border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--mute);
 }
 .search:focus-within { border-color: color-mix(in srgb, #2563eb 55%, var(--line)); box-shadow: 0 0 0 3px rgb(37 99 235 / .12); }
@@ -117,7 +145,7 @@
   scrollbar-width: thin;
 }
 .tableWrap:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-.table { width: 100%; min-width: 760px; border-collapse: separate; border-spacing: 0; font-size: 14px; }
+.table { width: 100%; min-width: 900px; /* room for the Ranking column */ border-collapse: separate; border-spacing: 0; font-size: 14px; }
 .table thead th {
   position: sticky; top: 0; z-index: 2; padding: 10px 14px; text-align: left; white-space: nowrap;
   font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--mute);
@@ -200,8 +228,9 @@
 .pager button:disabled { opacity: .4; cursor: default; }
 .gap { padding: 0 4px; color: var(--mute); }
 
+.note { margin: 0; font-size: 12px; color: var(--faint); text-align: center; }
+
 @media (max-width: 860px) {
-  .search { flex: 1 1 100%; }
   .vs { width: 100%; }
 }
 @media (max-width: 720px) {

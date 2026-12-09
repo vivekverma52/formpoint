@@ -2,11 +2,13 @@
 import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Button, Chip, Icon, useToast, type IconName } from "@/components/ui";
+import { AgencyRank } from "@/components/college/AgencyRank";
 import { Monogram } from "@/components/college/Monogram";
 import { MAX_COMPARE, toggleCompare, useCompare } from "@/components/shortlist/stores";
 import { COURSES, STREAMS } from "@/lib/data/sample";
 import { FEE_BANDS, PACKAGE_STEPS, RATING_STEPS } from "@/lib/filters";
 import { inr, programmeFor } from "@/lib/format";
+import { headlineRank } from "@/lib/rankings";
 import type { College, CourseKey, FeeBand, Ownership, Stream } from "@/lib/types";
 import s from "./UniversityExplorer.module.css";
 
@@ -113,7 +115,7 @@ export function UniversityExplorer({ colleges }: { colleges: College[] }) {
   if (f.stream) active.push({ key: "stream", label: STREAMS.find((x) => x.key === f.stream)?.label ?? f.stream, clear: { stream: undefined } });
   if (f.state) active.push({ key: "state", label: f.state, clear: { state: undefined, city: undefined } });
   if (f.city) active.push({ key: "city", label: f.city, clear: { city: undefined } });
-  if (f.rank) active.push({ key: "rank", label: `NIRF #${f.rank}`, clear: { rank: undefined } });
+  if (f.rank) active.push({ key: "rank", label: `Rank #${f.rank}`, clear: { rank: undefined } });
   if (f.course) active.push({ key: "course", label: f.course, clear: { course: undefined } });
   if (f.ownership) active.push({ key: "own", label: f.ownership, clear: { ownership: undefined } });
   if (f.fee) active.push({ key: "fee", label: FEE_BANDS.find((b) => b.id === f.fee)?.label ?? f.fee, clear: { fee: undefined } });
@@ -160,8 +162,8 @@ export function UniversityExplorer({ colleges }: { colleges: College[] }) {
           options={states.map((x) => ({ value: x, label: x, count: countWith({ state: x, city: undefined }) }))} />
         <FilterMenu label="City" icon="pin" value={f.city} onChange={(v) => set({ city: v })}
           options={cities.map((x) => ({ value: x, label: x, count: countWith({ city: x }) }))} />
-        <FilterMenu label="NIRF rank" icon="trophy" value={f.rank ? String(f.rank) : undefined} onChange={(v) => set({ rank: v ? Number(v) : undefined })}
-          options={ranks.map((n) => ({ value: String(n), label: `NIRF #${n}`, count: countWith({ rank: n }) }))} />
+        <FilterMenu label="Rank" icon="trophy" value={f.rank ? String(f.rank) : undefined} onChange={(v) => set({ rank: v ? Number(v) : undefined })}
+          options={ranks.map((n) => ({ value: String(n), label: `Rank #${n}`, count: countWith({ rank: n }) }))} />
         <FilterMenu label="Course" icon="cap" value={f.course} onChange={(v) => set({ course: v as CourseKey | undefined })}
           options={courses.map((k) => ({ value: k.key, label: k.key, count: countWith({ course: k.key }) }))} />
         <FilterMenu label="Ownership" icon="building" value={f.ownership} onChange={(v) => set({ ownership: v as Ownership | undefined })}
@@ -203,12 +205,13 @@ export function UniversityExplorer({ colleges }: { colleges: College[] }) {
       <div ref={wrap} className={s.tableWrap} role="region" aria-label="Colleges table" tabIndex={0}>
         <table className={s.table}>
           <caption className="sr-only">
-            {streamLabel ?? "All streams"} colleges, sorted by {sort.col === "nirf" ? "NIRF rank" : sort.col}. Page {cur} of {pages}.
+            {streamLabel ?? "All streams"} colleges, sorted by {sort.col === "nirf" ? "rank" : sort.col}. Page {cur} of {pages}.
           </caption>
           <thead>
             <tr>
-              <SortTh col="nirf" sort={sort} onSort={sortBy}>NIRF</SortTh>
+              <SortTh col="nirf" sort={sort} onSort={sortBy}>Rank</SortTh>
               <th scope="col">College</th>
+              <th scope="col">Ranking</th>
               {!f.stream && <th scope="col">Stream</th>}
               <SortTh col="fee" sort={sort} onSort={sortBy}>Fees / yr</SortTh>
               <SortTh col="rating" sort={sort} onSort={sortBy}>Rating</SortTh>
@@ -223,13 +226,14 @@ export function UniversityExplorer({ colleges }: { colleges: College[] }) {
                   <td><span className={s.rank} data-top={c.nirf <= 3 ? c.nirf : undefined}>#{c.nirf}</span></td>
                   <th scope="row">
                     <span className={s.inst}>
-                      <Monogram text={c.short} size="sm" stream={c.stream} />
+                      <Monogram text={c.short} size="sm" stream={c.stream} logo={c.logo} />
                       <span className={s.instText}>
                         <Link href={`/college/${c.slug}`}>{c.name}</Link>
                         <span>{c.city}, {c.state} · {c.ownership}</span>
                       </span>
                     </span>
                   </th>
+                  <td><AgencyRank data={headlineRank(c)} /></td>
                   {!f.stream && <td><span className={s.stream} data-stream={c.stream.toLowerCase()}>{c.stream}</span></td>}
                   <td className={s.num}>{inr(programmeFor(c, f.course).feePerYear)}</td>
                   <td className={s.num}><span className={s.star} aria-hidden>★</span> {c.rating.toFixed(1)}</td>
@@ -276,6 +280,7 @@ export function UniversityExplorer({ colleges }: { colleges: College[] }) {
           ) : <span />}
         </div>
       )}
+      {/* {rows.length > 0 && <p className={s.note}>Ranks other than NIRF are sample values for this preview.</p>} */}
     </div>
   );
 }
@@ -315,7 +320,7 @@ function QuickCompare({ colleges, picked, onToggle }: { colleges: College[]; pic
           {i === 1 && <span className={s.vsMark} aria-hidden>VS</span>}
           {c ? (
             <span className={s.slot}>
-              <Monogram text={c.short} size="xs" stream={c.stream} />
+              <Monogram text={c.short} size="xs" stream={c.stream} logo={c.logo} />
               <span className={s.slotName}>{c.name}</span>
               <button type="button" className={s.slotX} onClick={() => onToggle(c)} aria-label={`Remove ${c.name} from compare`}><Icon name="close" size={12} /></button>
             </span>
@@ -375,13 +380,13 @@ function FilterMenu({ label, value, options, onChange, icon, variant, align = "s
 
   return (
     <div ref={root} className={s.menu} data-variant={variant}>
-      <button ref={btn} type="button" className={s.trigger} data-on={current ? "" : undefined}
+      <button ref={btn} type="button" className={s.trigger} data-on={current ? "" : undefined} title={current ? `${label}: ${current.label}` : undefined}
         aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? `${id}-list` : undefined}
         onClick={() => (open ? setOpen(false) : show())}
         onKeyDown={(e) => { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); show(); } }}>
         {icon && <Icon name={icon} size={15} />}
-        <span>{label}</span>
-        {current && <span className={s.trigValue}>{current.label}</span>}
+        <span className={s.trigLabel}>{label}</span>
+        {current && <><span className={s.onDot} aria-hidden /><span className="sr-only">: {current.label}</span></>}
         <Icon name="chevronDown" size={14} className={s.chev} />
       </button>
       {open && (

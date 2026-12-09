@@ -1,7 +1,12 @@
 .hero {
   position: relative; overflow: hidden; border-bottom: 1px solid var(--line);
   margin-inline: calc(-1 * var(--gl)) calc(-1 * var(--gr)); padding-inline: var(--gl) var(--gr);
-  background: var(--ink); /* plain: no blue wash at the top */
+  /* Same light ground as the banner cards (HubBanner): white panel, a soft blue wash on the left,
+     a soft peach wash on the right. */
+  background:
+    radial-gradient(52% 80% at 0% 30%, rgb(37 99 235 / .16), transparent 72%),
+    radial-gradient(52% 80% at 100% 75%, rgb(255 122 69 / .19), transparent 72%),
+    var(--panel);
   /* Fills the first screen below the sticky header: headline block centred, news cards along the bottom. */
   display: flex; flex-direction: column; min-height: calc(100vh - var(--header-h)); min-height: calc(100svh - var(--header-h));
 }
@@ -39,16 +44,14 @@
   .heroIn { gap: 16px; }
   .h1 { font-size: clamp(40px, 5.8vw, 70px); }
 }
-.note { font-size: 12px; color: var(--faint); margin-top: 12px; }
 
 /* Forms section: a faint month calendar behind it (CalendarBackdrop); the cards keep their normal background. */
 section.formsSection { position: relative; isolation: isolate; overflow: hidden; }
 
-/* Explore stream + Plan your admission: one screen tall, soft blue-grey ground with a faint dot grid,
-   white cards, and a dotted trail with a coloured ring under each tool. */
+/* Explore stream + Plan your admission: plain ground with a faint dot grid, white cards,
+   and a dotted trail with a coloured ring under each tool. */
 .duo {
   position: relative; isolation: isolate; overflow: hidden;
-  min-height: calc(100svh - var(--header-h)); display: flex; flex-direction: column; justify-content: center; padding-block: 8px 28px;
   background: var(--ink); /* plain off-white page colour (#f7f7f8 in light), no blue tint */
 }
 /* Dot grid, strongest at the top and fading out downwards. */
@@ -58,7 +61,9 @@ section.formsSection { position: relative; isolation: isolate; overflow: hidden;
   background-size: 24px 24px;
   -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 55%); mask-image: linear-gradient(180deg, #000 0%, transparent 55%);
 }
-section.duoSec { padding-block: 20px; }
+/* Same space above the banner and below the cards in both sections, matching every other home section
+   (40px each side, so 80px between Explore stream and Plan your admission). */
+section.duoSec { padding-block: 40px; }
 
 /* White cards on the tinted ground (stream cards carry data-stream, tool cards data-tone). */
 .duo [data-stream], .duo a[data-tone] {

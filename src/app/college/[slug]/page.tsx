@@ -98,7 +98,7 @@ export default async function CollegePage({ params }: Props) {
           </div>
           <SideBox title="More colleges nearby">
             <ul className={s.near}>
-              {near.map((x) => <li key={x.slug}><Link href={`/college/${x.slug}`}><Monogram text={x.short} size="xs" /><span>{x.name}, {x.city}</span></Link></li>)}
+              {near.map((x) => <li key={x.slug}><Link href={`/college/${x.slug}`}><Monogram text={x.short} size="xs" logo={x.logo} /><span>{x.name}, {x.city}</span></Link></li>)}
             </ul>
           </SideBox>
           <SideBox title="Latest updates" icon="bell">

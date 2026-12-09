@@ -1,9 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Badge, IconTile, Icon, LiveBadge, type IconName } from "@/components/ui";
-import { DaysLeft } from "@/components/ui/DaysLeft";
+import { DaysLeft, ExamWhen } from "@/components/ui/DaysLeft";
 import { collegesHref } from "@/lib/filters";
-import { count, dateShort, daysUntil } from "@/lib/format";
+import { count, dateShort, daysFrom, daysUntil, examStatus } from "@/lib/format";
 import type { College, Course, Deadline, Exam, NewsItem, Scholarship, Stream, Tone } from "@/lib/types";
 import s from "./HomeCards.module.css";
 
@@ -55,22 +55,30 @@ export function DeadlineCard({ deadline: d, urgentWithinDays = 45 }: { deadline:
   );
 }
 
+/**
+ * Entrance exam: a date badge tinted by timing (orange within 60 days, green later, grey once held),
+ * name and conducting body on one line each, then a timing pill and how many colleges accept it.
+ * Every card has the same lines, so a row of cards lines up exactly.
+ */
 export function ExamCard({ exam: e }: { exam: Exam }) {
   const d = new Date(`${e.date}T00:00:00+05:30`);
-  const days = daysUntil(e.date);
-  const soon = days <= 60;
+  const days = daysFrom(e.date);
   return (
-    <Link href={`/predictor?exam=${encodeURIComponent(e.key)}`} className={s.exam}>
-      <time dateTime={e.date} className={s.examDate} data-soon={soon || undefined}>
+    <Link href={`/predictor?exam=${encodeURIComponent(e.key)}`} className={s.exam} data-status={examStatus(days)}
+      aria-label={`${e.fullName}, ${dateShort(e.date)}. View colleges and cutoffs`}>
+      <time dateTime={e.date} className={s.examDate}>
         <b className="num">{String(d.getDate()).padStart(2, "0")}</b>
         <span>{d.toLocaleString("en-IN", { month: "short", timeZone: "Asia/Kolkata" })}</span>
       </time>
       <span className={s.examText}>
-        <h3>{e.fullName}</h3>
-        <p>{e.conductedBy} · <span className={soon ? "tone-red" : undefined}>in <DaysLeft date={e.date} serverDays={days} /> days</span></p>
-        <p>View colleges & cutoffs</p>
+        <h3 title={e.fullName}>{e.fullName}</h3>
+        <span className={s.examBy} title={e.conductedBy}>{e.conductedBy}</span>
+        <span className={s.examFoot}>
+          <ExamWhen date={e.date} serverDays={days} className={s.examWhen} />
+          <span className={s.examAccept}><b className="num">{count(e.acceptedBy)}</b> {e.acceptedBy === 1 ? "college" : "colleges"}</span>
+        </span>
       </span>
-      <Icon name="arrowRight" className={s.arrow} />
+      <Icon name="arrowRight" className={s.examArrow} />
     </Link>
   );
 }

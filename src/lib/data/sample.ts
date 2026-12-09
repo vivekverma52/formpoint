@@ -54,8 +54,33 @@ const raw: Raw[] = [
   { slug: "srcc", name: "SRCC Delhi", fullName: "Shri Ram College of Commerce, University of Delhi", short: "SRCC", city: "New Delhi", state: "Delhi", established: 1926, ownership: "Government", stream: "Commerce", nirf: 9, rating: 4.5, ratingCount: 870, highestLpa: 39, averageLpa: 10.5, placedPct: 95, prog: [["Commerce", 30000]], cutoff: { exam: "CUET UG", close: 99.7, unit: "pct" }, recruiters: ["Bain", "EY", "Deloitte", "Goldman Sachs", "KPMG", "Kotak"] },
 ];
 
+/** Colleges with an official logo in public/logos (taken from each institute's Wikipedia page). */
+const WITH_LOGO = new Set([
+  "iit-madras",
+  "iit-delhi",
+  "iit-bombay",
+  "iit-kanpur",
+  "iit-kharagpur",
+  "nit-trichy",
+  "iiit-hyderabad",
+  "dtu",
+  "bits-pilani",
+  "vit-vellore",
+  "jadavpur",
+  "chandigarh-university",
+  "iim-ahmedabad",
+  "iim-bangalore",
+  "fms-delhi",
+  "aiims-delhi",
+  "cmc-vellore",
+  "nlsiu",
+  "christ",
+  "srcc",
+]);
+
 export const COLLEGES: College[] = raw.map(({ prog, ...c }) => ({
   ...c,
+  ...(WITH_LOGO.has(c.slug) ? { logo: `/logos/${c.slug}.png` } : {}),
   programmes: programmes(prog),
   updatedAt: "2026-09-30",
   source: "Sample data",

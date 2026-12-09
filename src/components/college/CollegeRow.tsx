@@ -23,7 +23,7 @@ export function CollegeRow({ college: c, position, course }: CollegeRowProps) {
   return (
     <article className={s.row} data-sponsored={c.sponsored || undefined} aria-labelledby={`c-${c.slug}`}>
       <div className={s.rank} aria-label={`Position ${position}`}>#{position}</div>
-      <Monogram text={c.short} />
+      <Monogram text={c.short} logo={c.logo} />
       <div className={s.main}>
         <h3 id={`c-${c.slug}`} className={s.title}><Link href={`/college/${c.slug}`}>{c.fullName}</Link></h3>
         <p className={s.loc}>{c.city}, {c.state}</p>

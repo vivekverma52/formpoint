@@ -14,7 +14,7 @@ type Row = { label: string; render: (c: College) => ReactNode; score?: (c: Colle
 const ROWS: Row[] = [
   { label: "Ownership", render: (c) => c.ownership },
   { label: "Established", render: (c) => <span className="num">{c.established}</span> },
-  { label: "NIRF rank", render: (c) => <span className="num">#{c.nirf} {c.stream}</span>, score: (c) => c.nirf, lowerIsBetter: true },
+  { label: "Rank", render: (c) => <span className="num">#{c.nirf} {c.stream}</span>, score: (c) => c.nirf, lowerIsBetter: true },
   { label: "Fees from / yr", render: (c) => <span className="num">{lakh(Math.min(...c.programmes.map((p) => p.feePerYear)))}</span>, score: (c) => Math.min(...c.programmes.map((p) => p.feePerYear)), lowerIsBetter: true },
   { label: "Average package", render: (c) => <span className="num">{lpa(c.averageLpa)}</span>, score: (c) => c.averageLpa },
   { label: "Highest package", render: (c) => <span className="num">{lpa(c.highestLpa)}</span>, score: (c) => c.highestLpa },
@@ -45,7 +45,7 @@ export function CompareView({ colleges }: { colleges: College[] }) {
           if (c) {
             return (
               <div key={c.slug} className={`${s.slot} ${s.slotFull}`}>
-                <div className={s.slotTop}><Monogram text={c.short} /><IconButton icon="close" size="sm" label={`Remove ${c.name}`} onClick={() => toggleCompare(c.slug)} /></div>
+                <div className={s.slotTop}><Monogram text={c.short} logo={c.logo} /><IconButton icon="close" size="sm" label={`Remove ${c.name}`} onClick={() => toggleCompare(c.slug)} /></div>
                 <h3><Link href={`/college/${c.slug}`}>{c.fullName}</Link></h3>
                 <span className="mute">{c.city}, {c.state}</span>
                 <ApplyButton size="sm" targets={[{ slug: c.slug, name: c.name }]}>Apply</ApplyButton>

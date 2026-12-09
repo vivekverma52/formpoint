@@ -22,7 +22,7 @@ export interface HubBannerProps {
 
 /**
  * End-to-end heading card: animated gradient ring, drifting glow, a spotlight that follows the
- * pointer, gradient last word, step chips and a gem divider. Content renders on the server and is
+ * pointer, a badge above a gradient-last-word title, then step chips and a line of text. Content renders on the server and is
  * visible without JavaScript; motion is dropped under prefers-reduced-motion.
  */
 export function HubBanner({ id, title, eyebrow, steps, text, icons, children }: HubBannerProps) {
@@ -76,16 +76,18 @@ export function HubBanner({ id, title, eyebrow, steps, text, icons, children }: 
         </>
       )}
 
-      {eyebrow && (
-        <span className={s.eyebrow} data-live={eyebrow.live ? "" : undefined}>
-          <span className={s.eyeDot} aria-hidden />
-          {eyebrow.label}
-        </span>
-      )}
-
-      <h2 id={`${id}-title`} className={s.title}>
-        {head}<em>{tail}</em>
-      </h2>
+      {/* Badge on its own line, close above the title. */}
+      <div className={s.head}>
+        {eyebrow && (
+          <span className={s.eyebrow} data-live={eyebrow.live ? "" : undefined}>
+            <span className={s.eyeDot} aria-hidden />
+            {eyebrow.label}
+          </span>
+        )}
+        <h2 id={`${id}-title`} className={s.title}>
+          {head}<em>{tail}</em>
+        </h2>
+      </div>
 
       {steps && steps.length > 0 && (
         <ol className={s.steps}>
@@ -97,7 +99,6 @@ export function HubBanner({ id, title, eyebrow, steps, text, icons, children }: 
         </ol>
       )}
 
-      {steps && text && <span className={s.rule} aria-hidden><i /></span>}
       {text && <p className={s.text}>{text}</p>}
       {children}
     </header>

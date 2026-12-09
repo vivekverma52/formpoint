@@ -18,7 +18,7 @@ export const FEE_BANDS: { id: FeeBand; label: string; test: (fee: number) => boo
 export const PACKAGE_STEPS = [30, 20, 10] as const;
 export const RATING_STEPS = [4.5, 4, 3.5] as const;
 export const SORTS: { id: SortKey; label: string }[] = [
-  { id: "rank", label: "NIRF rank" },
+  { id: "rank", label: "Rank" },
   { id: "roi", label: "Fastest fee payback" },
   { id: "rating", label: "Rating" },
   { id: "package", label: "Average package" },

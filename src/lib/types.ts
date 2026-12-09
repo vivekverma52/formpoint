@@ -30,6 +30,8 @@ export interface College {
   established: number;
   ownership: Ownership;
   stream: Stream;
+  /** Official logo (public path). Without one, a monogram of `short` is shown. */
+  logo?: string;
   nirf: number;
   rating: number;
   ratingCount: number;

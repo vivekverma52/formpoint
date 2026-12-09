@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Button, Chip, IconButton, useToast } from "@/components/ui";
 import { MAX_COMPARE, toggleCompare, toggleShortlist, useCompare, useShortlist } from "./stores";
 import s from "./ShortlistControls.module.css";
@@ -41,7 +42,9 @@ export function CompareButton({ slug, name, size = "sm" }: Target & { size?: "sm
 /** Sticky bottom tray; hidden when empty or on the compare page itself. */
 export function CompareTray({ names }: { names: Record<string, string> }) {
   const list = useCompare();
-  if (!list.length) return null;
+  const pathname = usePathname();
+  // The compare page already shows (and lets you remove) the picked colleges, so no tray there.
+  if (!list.length || pathname === "/compare" || pathname?.startsWith("/compare/")) return null;
   return (
     <div className={s.tray} role="region" aria-label="Colleges selected for comparison">
       <div className={s.inner}>

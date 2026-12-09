@@ -1,0 +1,21 @@
+/* Agency tag + "#1 out of 308 in India 2026" (wraps to two lines in narrow cells). */
+.wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+.mark {
+  --_a: #1e3a8a;
+  flex: none; display: grid; place-items: center; width: 58px; min-height: 30px; padding: 3px 4px; border-radius: 7px;
+  font-size: 9.5px; font-weight: 800; line-height: 1.05; letter-spacing: .04em; text-transform: uppercase; text-align: center;
+  color: var(--_a);
+  background: color-mix(in srgb, var(--_a) 9%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--_a) 28%, var(--line));
+}
+.mark[data-agency="nirf"] { --_a: #1e3a8a; }       /* navy */
+.mark[data-agency="indiatoday"] { --_a: #dc2626; } /* red */
+.mark[data-agency="theweek"] { --_a: #0f766e; }    /* teal */
+.mark[data-agency="outlook"] { --_a: #c2410c; }    /* orange */
+/* Dark theme: lighter text on the tint so it stays readable. */
+:root[data-theme="dark"] .mark { color: color-mix(in srgb, var(--_a) 55%, #fff); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mark { color: color-mix(in srgb, var(--_a) 55%, #fff); } }
+
+.text { font-size: 13.5px; line-height: 1.35; color: var(--soft); max-width: 17ch; }
+.text b { font-weight: 700; color: var(--paper); font-variant-numeric: tabular-nums; }

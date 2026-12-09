@@ -19,7 +19,7 @@ export function CollegeHero({ college: c }: { college: College }) {
     <section className={s.hero}>
       <div>
         <div className={s.id}>
-          <Monogram text={c.short} size="xl" />
+          <Monogram text={c.short} size="xl" logo={c.logo} />
           <div className={s.idText}>
             <h1>{c.fullName}</h1>
             <p className={s.loc}><Icon name="pin" /> {c.city}, {c.state}, India</p>

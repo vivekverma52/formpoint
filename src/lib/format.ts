@@ -18,7 +18,21 @@ export const dateShort = (iso: string) =>
 
 /** Whole days from now until an ISO date (IST), never negative. */
 export function daysUntil(iso: string, now: number = Date.now()) {
-  return Math.max(0, Math.ceil((new Date(`${iso}T00:00:00+05:30`).getTime() - now) / 864e5));
+  return Math.max(0, daysFrom(iso, now));
+}
+
+/** Like daysUntil but signed: 0 = today (IST), negative = that many days ago. */
+export function daysFrom(iso: string, now: number = Date.now()) {
+  return Math.ceil((new Date(`${iso}T00:00:00+05:30`).getTime() - now) / 864e5) || 0; // `|| 0` turns -0 into 0
+}
+
+export type ExamStatus = "done" | "today" | "soon" | "later";
+/** Exam timing bucket: today, within 60 days, later, or already held. */
+export function examStatus(days: number): ExamStatus {
+  return days < 0 ? "done" : days === 0 ? "today" : days <= 60 ? "soon" : "later";
+}
+export function examWhenLabel(days: number): string {
+  return days < 0 ? "Exam over" : days === 0 ? "Today" : days === 1 ? "Tomorrow" : `in ${days} days`;
 }
 
 export function programmeFor(c: College, course?: CourseKey): Programme {
