@@ -59,12 +59,12 @@
 /* ---------- Wordmark area ---------- */
 .mark { flex: none; position: relative; z-index: 0; }
 
-/* Desktop / laptop: the card is one screen tall (minus the sticky header and the outer gaps).
-   The wordmark area takes the leftover height; it sits at the bottom when there is room, and when there
-   isn't, "safe" alignment keeps the top of the letters and the card edge crops the bottoms. */
+/* Desktop / laptop: the card is never taller than one screen (minus the sticky header and the outer gaps).
+   It is as tall as its content plus the whole wordmark when that fits; when it doesn't, only the wordmark
+   area shrinks, and "safe" alignment keeps the top of the letters so the card edge crops the bottoms. */
 @media (min-width: 900px) and (min-height: 560px) {
-  .card { height: calc(100svh - var(--header-h, 0px) - var(--ft-pad) - 12px); min-height: 520px; }
-  .mark { flex: 1 1 0; min-height: 72px; display: flex; flex-direction: column; justify-content: safe flex-end; overflow: hidden; }
+  .card { max-height: calc(100svh - var(--header-h, 0px) - var(--ft-pad) - 12px); }
+  .mark { flex: 0 1 auto; min-height: 72px; display: flex; flex-direction: column; justify-content: safe flex-end; overflow: hidden; }
 }
 
 /* ---------- Striped wordmark ----------
