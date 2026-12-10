@@ -38,12 +38,16 @@
 
 /* Official logo: white tile (logos are drawn for white), hairline edge, soft shadow. Same box as the monogram. */
 .mono.logo {
-  padding: 12%; background: #fff; border: 1px solid var(--line);
+  padding: 5px; background: #fff; border: 1px solid var(--line); /* fixed padding: a % would be of the parent width */
   box-shadow: 0 1px 2px rgb(15 23 42 / .06), 0 8px 16px -10px rgb(15 23 42 / .3);
   transform-origin: 50% 100%;
   transition: transform .35s cubic-bezier(.34, 1.56, .64, 1), box-shadow .35s ease;
 }
 .mono.xs.logo { padding: 3px; }
+.mono.md.logo { padding: 7px; }
+.mono.xl.logo { padding: 12px; }
+/* One definite cell, so the image fits the inner box whatever its aspect ratio. */
+.mono.logo { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
 .mono.logo img { width: 100%; height: 100%; object-fit: contain; }
 @supports (corner-shape: squircle) { .mono.logo { border-radius: 32%; corner-shape: squircle; } }
 :hover > .mono.logo { transform: translateY(-2px) scale(1.06); box-shadow: 0 2px 3px rgb(15 23 42 / .08), 0 14px 22px -10px rgb(15 23 42 / .35); }

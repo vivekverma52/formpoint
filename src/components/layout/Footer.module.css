@@ -1,32 +1,90 @@
-.footer { border-top: 1px solid var(--line); margin-top: 40px; overflow: hidden; }
+/* Footer card: soft pastel top, link grid, copyright row, striped wordmark across the bottom.
+   On desktop the card is exactly one screen tall (below the sticky header); spacing tightens on short
+   screens and the wordmark takes whatever height is left. */
+.footer { --ft-pad: clamp(8px, 1.4vw, 16px); margin-top: 48px; padding: 0 var(--ft-pad) var(--ft-pad); }
 
-/* ---------- Links ---------- */
-.top { max-width: var(--container); margin-inline: auto; display: flex; flex-wrap: wrap; gap: 32px 48px; padding-block: 40px 28px; }
-.brand { flex: 1 1 260px; max-width: 320px; display: flex; flex-direction: column; gap: 12px; }
-.brand p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--mute); }
-.copy { margin-top: auto; padding-top: 24px; font-size: 12px; color: var(--mute); }
-.grid { flex: 999 1 560px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 24px; }
-.h { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--paper); font-family: var(--f-body); letter-spacing: 0; }
-.grid ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 7px; }
-.grid a { font-size: 13px; color: var(--mute); }
-.grid a:hover { color: var(--blue); }
+.card {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; flex-direction: column;
+  border: 1px solid var(--line); border-radius: clamp(20px, 2.4vw, 32px);
+  background:
+    radial-gradient(60% 55% at 12% 0%, rgb(147 197 253 / .22), transparent 70%),
+    radial-gradient(55% 50% at 92% 8%, rgb(240 171 252 / .18), transparent 70%),
+    var(--panel);
+  box-shadow: 0 1px 2px rgb(15 23 42 / .04), 0 30px 60px -40px rgb(124 58 237 / .45);
+}
+.inner {
+  position: relative; z-index: 1; flex: none; width: 100%; max-width: var(--container); margin-inline: auto;
+  padding: clamp(24px, 4.2vh, 48px) 24px 0;
+}
+
+/* ---------- Brand row ---------- */
+.brandRow {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 32px;
+  padding-bottom: clamp(18px, 3.2vh, 32px);
+}
+.brand { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; min-width: 0; }
+.brand p { margin: 0; max-width: 48ch; font-size: 13.5px; line-height: 1.55; color: var(--soft); }
+.social { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; }
+.social a {
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px;
+  border: 1px solid var(--line-2); color: var(--paper);
+  background: color-mix(in srgb, var(--panel) 70%, transparent);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  box-shadow: 0 1px 2px rgb(15 23 42 / .06);
+  transition: transform .2s, border-color .2s, color .2s, box-shadow .2s;
+}
+.social a:hover { transform: translateY(-2px); border-color: color-mix(in srgb, #7c3aed 40%, var(--line-2)); color: #7c3aed; box-shadow: 0 8px 16px -10px rgb(124 58 237 / .6); }
+.social a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+/* ---------- Links: 2 columns on phones, 4 x 2 on tablets/laptops, one row of 8 on wide screens ---------- */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(18px, 3vh, 28px) 20px; }
+@media (min-width: 700px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .grid { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+.h { margin: 0 0 clamp(8px, 1.4vh, 12px); font-size: 13.5px; font-weight: 600; color: var(--paper); font-family: var(--f-body); letter-spacing: 0; }
+.grid ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: clamp(5px, .9vh, 8px); }
+.grid a { font-size: 13px; color: var(--soft); transition: color .15s; }
+.grid a:hover { color: #7c3aed; }
 .grid a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
-@media (max-width: 860px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .brand { max-width: none; } .copy { margin-top: 8px; padding-top: 0; } }
+
+/* ---------- Copyright row ---------- */
+.bottom {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px;
+  margin-top: clamp(18px, 3.4vh, 36px); padding: clamp(12px, 1.8vh, 16px) 0;
+  border-top: 1px solid color-mix(in srgb, var(--paper) 16%, transparent);
+  font-size: 12.5px; color: var(--soft);
+}
+.heart { color: #e11d48; }
+
+/* ---------- Wordmark area ---------- */
+.mark { flex: none; position: relative; z-index: 0; }
+
+/* Desktop / laptop: the card is one screen tall (minus the sticky header and the outer gaps).
+   The wordmark area takes the leftover height; it sits at the bottom when there is room, and when there
+   isn't, "safe" alignment keeps the top of the letters and the card edge crops the bottoms. */
+@media (min-width: 900px) and (min-height: 560px) {
+  .card { height: calc(100svh - var(--header-h, 0px) - var(--ft-pad) - 12px); min-height: 520px; }
+  .mark { flex: 1 1 0; min-height: 72px; display: flex; flex-direction: column; justify-content: safe flex-end; overflow: hidden; }
+}
 
 /* ---------- Striped wordmark ----------
-   Huge "FormPoint" filled with fine black horizontal lines (--paper: black in light theme, near-white in dark) (1px every 3px, via background-clip: text),
-   strongest at the top and fading out downward; the bottom of the letters is cropped by the footer edge.
+   Huge "FormPoint" filled with fine horizontal lines in --paper (black in light theme, near-white in dark),
+   1px every 3px via background-clip: text, strongest at the top and fading downward. Edge to edge
+   (FooterWordmark sets the size), with the letter bottoms cropped by the card edge.
 */
 .wordmark {
+  flex: none; padding-top: 12px;
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  /* font-size + text-indent are set by FooterWordmark so the F and t touch the page edges; 21vw is the pre-measure fallback.
+  /* font-size + text-indent are set by FooterWordmark so the F and t touch the edges; 21vw is the pre-measure fallback.
      No letter-spacing: canvas measures without it. */
   font-weight: 700; font-size: 21vw; line-height: .9; letter-spacing: 0;
   text-align: left; white-space: nowrap; overflow: hidden; user-select: none; pointer-events: none;
-  padding-top: 16px; margin-bottom: -.1em; /* crop just the letter bottoms */
+  margin-bottom: -.1em; /* crop just the letter bottoms */
   color: transparent;
   background: repeating-linear-gradient(to bottom, var(--paper) 0 1px, transparent 1px 3px);
   -webkit-background-clip: text; background-clip: text;
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / .55) 45%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / .55) 45%, transparent 100%);
 }
+
+@media (prefers-reduced-motion: reduce) { .social a { transition: none; } }

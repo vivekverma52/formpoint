@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { Icon } from "@/components/ui";
 import { COURSES, EXAMS, STREAMS } from "@/lib/data/sample";
 import { collegesHref } from "@/lib/filters";
 import { seoSlug } from "@/lib/seo-paths";
+import { SITE } from "@/lib/site";
 import { FooterWordmark } from "./FooterWordmark";
 import { Logo } from "./Header";
 import s from "./Footer.module.css";
@@ -9,8 +11,8 @@ import s from "./Footer.module.css";
 type Col = { title: string; links: { href: string; label: string }[] };
 
 /**
- * Footer in two parts: a compact link grid (also an internal-linking hub for crawlers: every link is a real,
- * indexable URL) and a large striped "FormPoint" wordmark across the bottom (decorative).
+ * Footer card: brand + social on the left, a link grid on the right (also an internal-linking hub for
+ * crawlers: every link is a real, indexable URL), a copyright row, and the large striped "FormPoint" wordmark.
  */
 export function Footer() {
   const cols: Col[] = [
@@ -50,23 +52,44 @@ export function Footer() {
 
   return (
     <footer className={s.footer}>
-      <div className={s.top}>
-        <div className={s.brand}>
-          <Logo />
-          <p>One platform for every stream: find colleges, track exam forms and apply with one profile.</p>
-          <span className={s.copy}>© {new Date().getFullYear()} FormPoint. All rights reserved. Figures shown are sample data.</span>
+      <div className={s.card}>
+        <div className={s.inner}>
+          {/* Brand and social on one line, so the links can sit in a single row on wide screens. */}
+          <div className={s.brandRow}>
+            <div className={s.brand}>
+              <Logo />
+              {/* <p>One platform for every stream: find colleges, track exam forms and apply with one profile.</p> */}
+            </div>
+            <ul className={s.social} aria-label="FormPoint on social media">
+              {SITE.social.map((so) => (
+                <li key={so.label}>
+                  <a href={so.href} target="_blank" rel="noopener noreferrer" aria-label={`FormPoint on ${so.label}`} title={so.label}>
+                    <Icon name={so.icon} size={16} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className={s.grid}>
+            {cols.map((c) => (
+              <nav key={c.title} aria-label={c.title}>
+                <h2 className={s.h}>{c.title}</h2>
+                <ul>{c.links.map((l) => <li key={l.href + l.label}><Link href={l.href}>{l.label}</Link></li>)}</ul>
+              </nav>
+            ))}
+          </div>
+
+          <div className={s.bottom}>
+            <span>© {new Date().getFullYear()} FormPoint. All rights reserved. Figures shown are sample data.</span>
+            <span>Made with <span className={s.heart} aria-label="love">♥</span> for students across India</span>
+          </div>
         </div>
-        <div className={s.grid}>
-          {cols.map((c) => (
-            <nav key={c.title} aria-label={c.title}>
-              <h2 className={s.h}>{c.title}</h2>
-              <ul>{c.links.map((l) => <li key={l.href + l.label}><Link href={l.href}>{l.label}</Link></li>)}</ul>
-            </nav>
-          ))}
-        </div>
+
+        {/* Large striped wordmark, edge to edge. It fills the height left over, so the whole footer fits one
+            screen: tall screens show all of it, short ones crop the letter bottoms (decorative). */}
+        <div className={s.mark}><FooterWordmark /></div>
       </div>
-      {/* Decorative wordmark: fine horizontal stripes fading downward. */}
-      <FooterWordmark />
     </footer>
   );
 }

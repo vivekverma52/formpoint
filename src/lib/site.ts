@@ -5,6 +5,13 @@ export const SITE = {
   tagline: "Find, compare and apply to colleges with one form.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.formpoint.in",
   locale: "en_IN",
+  /** Footer social links. TODO: these handles are placeholders; replace with FormPoint's real profile URLs. */
+  social: [
+    { label: "X", icon: "x", href: "https://x.com/formpoint" },
+    { label: "Instagram", icon: "instagram", href: "https://www.instagram.com/formpoint" },
+    { label: "LinkedIn", icon: "linkedin", href: "https://www.linkedin.com/company/formpoint" },
+    { label: "YouTube", icon: "youtube", href: "https://www.youtube.com/@formpoint" },
+  ],
 } as const;
 
 export const absoluteUrl = (path: string) => new URL(path, SITE.url).toString();
