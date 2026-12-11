@@ -1,12 +1,13 @@
 /**
  * College directory: live data from autofill-service (GET /colleges, /colleges/{id}, /ref/states).
- * All 88,135 AICTE-listed institutions, but with no course/fee/ranking data yet (college.course is empty
- * per the LLD), so this is a separate, honest "directory" view rather than the sample-data listing pages.
+ * All 88,135 AICTE-listed institutions. Rankings/placements (content-backbone Phase 5) are also keyed
+ * by this same real institution id, unlike the curated sample-data pages in src/lib/api.ts whose slugs
+ * (iit-bombay etc.) don't map to a real institution anywhere.
  */
 import "server-only";
 import { cache } from "react";
 import { ApiError, backendFetch } from "./backend/services";
-import type { CollegeDetail, CollegeSearchResult, CollegeSummary, CourseDetail, OfferSummary, RefOption } from "./backend/types";
+import type { CollegeDetail, CollegeSearchResult, CollegeSummary, CourseDetail, OfferSummary, PlacementSummary, RankingSummary, RefOption } from "./backend/types";
 
 export const DIRECTORY_PAGE_SIZE = 20;
 const MAX_PAGE = 250; // offset guard; the API caps limit at 100, not offset, but nobody pages this deep
@@ -162,6 +163,26 @@ export const getCollegeCourses = cache(async (id: string): Promise<CourseDetail[
 export const getCollegeOffers = cache(async (id: string): Promise<OfferSummary[]> => {
   try {
     const rows = await backendFetch<OfferSummary[]>("autofill", `/colleges/${encodeURIComponent(id)}/offers`, { next: { revalidate: 3600, tags: [`directory:${id}`] } });
+    return Array.isArray(rows) ? rows : [];
+  } catch {
+    return [];
+  }
+});
+
+/** GET /colleges/{id}/rankings (content-backbone Phase 5, NAAC/NBA/NIRF). Empty until the institution has a recorded rank, or isn't published yet. */
+export const getCollegeRankings = cache(async (id: string): Promise<RankingSummary[]> => {
+  try {
+    const rows = await backendFetch<RankingSummary[]>("autofill", `/colleges/${encodeURIComponent(id)}/rankings`, { next: { revalidate: 3600, tags: [`directory:${id}`] } });
+    return Array.isArray(rows) ? rows : [];
+  } catch {
+    return [];
+  }
+});
+
+/** GET /colleges/{id}/placements (content-backbone Phase 5, from the mandatory-disclosure PDF extractor). Empty until one's been extracted. */
+export const getCollegePlacements = cache(async (id: string): Promise<PlacementSummary[]> => {
+  try {
+    const rows = await backendFetch<PlacementSummary[]>("autofill", `/colleges/${encodeURIComponent(id)}/placements`, { next: { revalidate: 3600, tags: [`directory:${id}`] } });
     return Array.isArray(rows) ? rows : [];
   } catch {
     return [];

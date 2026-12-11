@@ -4,6 +4,7 @@ import { Icon, ThemeToggle } from "@/components/ui";
 import { ApplyButton } from "@/components/shortlist/Apply";
 import { ShortlistCount } from "@/components/shortlist/ShortlistControls";
 import { getCollegeIndex } from "@/lib/api";
+import { getNavCategories } from "@/lib/content";
 import { AccountButton } from "./AccountButton";
 import { CategoryNav } from "./CategoryNav";
 import { MegaMenu } from "./MegaMenu";
@@ -26,7 +27,7 @@ export function Logo() {
 }
 
 export async function Header() {
-  const index = await getCollegeIndex();
+  const [index, categories] = await Promise.all([getCollegeIndex(), getNavCategories()]);
   return (
     <>
       <header className={s.header}>
@@ -41,7 +42,7 @@ export async function Header() {
           <span className={s.divider} aria-hidden />
           <AccountButton className={s.login} />
         </div>
-        <CategoryNav>
+        <CategoryNav categories={categories}>
           <Link href="/rankings"><Icon name="trophy" size={16} style={{ "--ic": "var(--amber)" } as CSSProperties} />Rankings</Link>
           <Link href="/predictor"><Icon name="target" size={16} style={{ "--ic": "#ec4899" } as CSSProperties} />Predictor</Link>
           <Link href="/compare"><Icon name="compare" size={16} style={{ "--ic": "#14b8a6" } as CSSProperties} />Compare</Link>

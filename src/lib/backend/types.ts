@@ -102,6 +102,43 @@ export interface OfferSummary {
   id: string; name: string; appliesTo: "REGISTRATION_FEE" | "FIRST_YEAR_FEE" | string;
   discountType: "PERCENT" | "FLAT" | string; discountValue: number; maxDiscountPaise: number | null; validTo: string | null;
 }
+/** GET /colleges/{id}/rankings → RankingSummary[] (NAAC/NBA/NIRF rank history; 404 if the institution isn't published). */
+export interface RankingSummary {
+  id: string; body: "NAAC" | "NBA" | "NIRF" | string; gradeOrRank: string | null;
+  score: number | null; category: string | null; year: number; validTill: string | null; sourceUrl: string;
+}
+/** GET /colleges/{id}/placements → PlacementSummary[] (from the mandatory-disclosure PDF extractor; 404 if the institution isn't published). */
+export interface PlacementSummary {
+  id: string; courseId: string | null; academicYear: string; studentsPlaced: number | null;
+  medianSalaryPaise: number | null; highestSalaryPaise: number | null; sourceUrl: string | null; verified: boolean;
+}
+
+// ---- autofill-service: content CMS (Phase 4 superadmin, LIVE) ----
+export interface HomeConfig { tickerText: string | null; tickerCtaLabel: string | null; heroLine1: string | null; heroLine2: string | null }
+export interface HomeSection { id: string; key: string; title: string; visible: boolean; sortOrder: number }
+export interface FeaturedConfig { collegeSlugs: string[]; courseTabKeys: string[] }
+export interface FeaturedTool { id: string; title: string; description: string | null; href: string; icon: string | null; tone: string | null; sortOrder: number; active: boolean }
+/** GET /content/news, GET /content/news/{slug} → NewsArticle. */
+export interface NewsArticle { id: string; slug: string; category: string | null; title: string; body: string | null; live: boolean; published: boolean; publishedAt: string | null }
+export interface ContentExamTeaser { id: string; key: string; fullName: string; conductedBy: string | null; examDate: string | null; unit: string | null; acceptedBy: string | null; active: boolean; sortOrder: number }
+export interface ContentDeadline { id: string; title: string; byText: string | null; deadlineDate: string | null; exam: string | null; active: boolean; sortOrder: number }
+export interface ContentScholarshipTeaser { id: string; name: string; byText: string | null; amount: string | null; per: string | null; eligibility: string | null; active: boolean; sortOrder: number }
+/** GET /content/home → the full homepage CMS bundle. */
+export interface HomeContentBundle {
+  config: HomeConfig; sections: HomeSection[]; featured: FeaturedConfig; tools: FeaturedTool[];
+  exams: ContentExamTeaser[]; deadlines: ContentDeadline[]; scholarships: ContentScholarshipTeaser[];
+}
+/** GET /content/categories → nav category list. */
+export interface ContentCategory { id: string; slug: string; label: string; description: string | null; active: boolean; sortOrder: number }
+/** GET /content/categories/{id}/items, grouped by listKey (counselling/colleges/courses/forms). */
+export interface ContentCategoryItem { id: string; listKey: string; label: string; note: string | null; href: string | null; sortOrder: number }
+
+// ---- autofill-service: government scholarship catalog (Phase 5, LIVE) ----
+/** GET /scholarships → ACTIVE rows only, public, no auth. */
+export interface GovtScholarship {
+  id: string; name: string; schemeLevel: "CENTRAL" | "STATE" | string; stateCode: string | null;
+  eligibilityText: string | null; benefitText: string | null; officialUrl: string | null; status: string;
+}
 
 // ---- autofill-service: exam catalog (LIVE) ----
 export type CycleStatus = "UPCOMING" | "OPEN" | "CLOSED";

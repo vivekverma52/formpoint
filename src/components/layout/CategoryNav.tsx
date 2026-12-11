@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Icon, type IconName } from "@/components/ui";
-import { CATEGORIES, CATEGORY_SECTIONS, itemHref } from "@/lib/data/categories";
+import { CATEGORY_SECTIONS, itemHref, type Category } from "@/lib/data/categories";
 import { cx } from "@/lib/cx";
 import s from "./CategoryNav.module.css";
 
@@ -20,10 +20,12 @@ const TABS: { key: SectionKey; label: string; icon: IconName; color: string }[] 
 /**
  * Header row of four buttons (Forms, Counselling, College, Course). Clicking one opens a panel:
  * the categories on the left, and the chosen category's items for that button on the right.
+ * `categories` comes from the server (CMS-backed, sample as fallback — see getNavCategories):
+ * a client component can't call server-only data functions itself.
  */
-export function CategoryNav({ children }: { children?: ReactNode }) {
+export function CategoryNav({ categories, children }: { categories: Category[]; children?: ReactNode }) {
   const [tab, setTab] = useState<SectionKey | null>(null);
-  const [catSlug, setCatSlug] = useState(CATEGORIES[0]?.slug ?? "");
+  const [catSlug, setCatSlug] = useState(categories[0]?.slug ?? "");
   const [edges, setEdges] = useState({ start: false, end: false });
   const root = useRef<HTMLDivElement>(null);
   const row = useRef<HTMLElement>(null);
@@ -61,7 +63,7 @@ export function CategoryNav({ children }: { children?: ReactNode }) {
   const scroll = (dir: 1 | -1) => row.current?.scrollBy({ left: dir * row.current.clientWidth * 0.6, behavior: "smooth" });
 
   const sec = CATEGORY_SECTIONS.find((x) => x.key === tab);
-  const cat = CATEGORIES.find((c) => c.slug === catSlug) ?? CATEGORIES[0];
+  const cat = categories.find((c) => c.slug === catSlug) ?? categories[0];
 
   return (
     <div ref={root} className={s.root}>
@@ -94,7 +96,7 @@ export function CategoryNav({ children }: { children?: ReactNode }) {
         {sec && cat && (
           <div className={s.inner}>
             <ul className={s.cats} aria-label="Categories">
-              {CATEGORIES.map((c) => (
+              {categories.map((c) => (
                 <li key={c.slug}>
                   <button
                     type="button"

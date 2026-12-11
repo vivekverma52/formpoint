@@ -14,15 +14,44 @@ import { CouponTickets } from "@/components/home/CouponTickets";
 import tickets from "@/components/home/CouponTickets.module.css";
 import { getCollegeIndex, getHome, getTopColleges } from "@/lib/api";
 import { getFormItems } from "@/lib/exams";
-import { COUPON_COLLEGES, COURSES, STREAMS } from "@/lib/data/sample";
+import { getHomeContent, getNewsList } from "@/lib/content";
+import { COLLEGES, COUPON_COLLEGES, COURSES, STREAMS } from "@/lib/data/sample";
 import { collegesHref } from "@/lib/filters";
+import type { College, CutoffUnit, Exam, ExamKey, NewsItem, Scholarship } from "@/lib/types";
+import type { ContentExamTeaser, ContentScholarshipTeaser, NewsArticle } from "@/lib/backend/types";
 import s from "./home.module.css";
 
 /** Home is ISR: rebuilt at most hourly, or on demand via revalidateTag from the CMS. */
 export const revalidate = 3600;
 
+const toExam = (t: ContentExamTeaser): Exam => ({
+  key: t.key as ExamKey, fullName: t.fullName, conductedBy: t.conductedBy ?? "",
+  date: t.examDate ?? "", unit: (t.unit as CutoffUnit) ?? "rank", acceptedBy: Number(t.acceptedBy) || 0,
+});
+const toScholarship = (t: ContentScholarshipTeaser): Scholarship => ({
+  name: t.name, by: t.byText ?? "", amount: t.amount ?? "", per: t.per ?? "", eligibility: t.eligibility ?? "",
+});
+const toNewsItem = (n: NewsArticle): NewsItem => ({
+  slug: n.slug, category: n.category ?? "News", title: n.title, date: n.publishedAt ? n.publishedAt.slice(0, 10) : "", live: n.live,
+});
+
 export default async function HomePage() {
-  const [home, index, forms] = await Promise.all([getHome(), getCollegeIndex(), getFormItems()]);
+  const [home, index, forms, cms, liveNews] = await Promise.all([getHome(), getCollegeIndex(), getFormItems(), getHomeContent(), getNewsList(10)]);
+
+  // CMS-driven where OPS has set it; sample data fills anything OPS hasn't populated yet.
+  const ticker = cms?.config.tickerText || "Admissions 2027 are open. Apply to several colleges with one form and track every application in one place.";
+  const heroLine1 = cms?.config.heroLine1 || "One Platform . Every Stream";
+  const heroLine2 = cms?.config.heroLine2 || "A Future Without Limits";
+  const cmsFeatured = cms?.featured.collegeSlugs.length
+    ? cms.featured.collegeSlugs.map((slug) => COLLEGES.find((c) => c.slug === slug)).filter((c): c is College => Boolean(c))
+    : [];
+  const featured = cmsFeatured.length ? cmsFeatured : home.featured;
+  const activeExams = cms?.exams.filter((e) => e.active) ?? [];
+  const examTeasers = activeExams.length ? activeExams.map(toExam) : home.exams;
+  const activeScholarships = cms?.scholarships.filter((sc) => sc.active) ?? [];
+  const scholarshipTeasers = activeScholarships.length ? activeScholarships.map(toScholarship) : home.scholarships;
+  const newsItems = liveNews.length ? liveNews.map(toNewsItem) : home.news;
+
   const tabs = await Promise.all(
     COURSES.filter((c) => ["B.Tech", "MBA", "MBBS", "BA LLB", "B.Com", "BBA"].includes(c.key)).map(async (c) => ({ key: c.key, colleges: await getTopColleges(c.key) })),
   );
@@ -31,11 +60,11 @@ export default async function HomePage() {
     <>
       <section className={s.hero}>
         <AnnouncementTicker>
-          <span>Admissions 2027 are open. Apply to several colleges with one form and track every application in one place.</span>
-          <ApplyButton variant="ghost" size="sm" className={s.stripCta}>Talk to an advisor free</ApplyButton>
+          <span>{ticker}</span>
+          <ApplyButton variant="ghost" size="sm" className={s.stripCta}>{cms?.config.tickerCtaLabel || "Talk to an advisor free"}</ApplyButton>
         </AnnouncementTicker>
         <Container className={s.heroIn}>
-          <h1 className={s.h1}>One Platform . Every Stream<br /><span>A Future Without Limits</span></h1>
+          <h1 className={s.h1}>{heroLine1}<br /><span>{heroLine2}</span></h1>
           <SearchBox index={index} variant="hero" placeholder="Try “IIT Bombay”, “MBA in Bengaluru” or “Chennai”" />
           <div className={s.heroCtas}>
             <ApplyButton variant="success">Get free counselling</ApplyButton>
@@ -43,7 +72,7 @@ export default async function HomePage() {
         </Container>
         <Container className={s.ticker}>
           <Rail label="Latest admission news" itemMinWidth={260} autoplayMs={4500} showDots>
-            {home.news.map((n) => <NewsCard key={n.slug} item={n} />)}
+            {newsItems.map((n) => <NewsCard key={n.slug} item={n} />)}
           </Rail>
         </Container>
       </section>
@@ -90,7 +119,7 @@ export default async function HomePage() {
 
       <Section id="universities" eyebrow="NIRF leaders by stream" title="Top universities in India" action={<Button href="/rankings" iconRight="arrowRight">Full rankings</Button>}>
         <Rail label="Top universities" itemMinWidth={230}>
-          {home.featured.map((c) => <UniversityCard key={c.slug} college={c} monogram={<Monogram text={c.short} size="xl" />} />)}
+          {featured.map((c) => <UniversityCard key={c.slug} college={c} monogram={<Monogram text={c.short} size="xl" />} />)}
         </Rail>
       </Section>
 
@@ -99,11 +128,11 @@ export default async function HomePage() {
       </Section>
 
       <Section id="exams" eyebrow="Calendar · dates tentative" title="Top entrance exams" action={<Button href="/predictor" iconRight="arrowRight">College predictor</Button>}>
-        <div className={grid.grid4}>{home.exams.map((e) => <ExamCard key={e.key} exam={e} />)}</div>
+        <div className={grid.grid4}>{examTeasers.map((e) => <ExamCard key={e.key} exam={e} />)}</div>
       </Section>
 
-      <Section id="scholarships" eyebrow="Money for college" eyebrowTone="green" title="Scholarships you can apply for">
-        <div className={grid.grid4}>{home.scholarships.map((sc) => <ScholarshipCard key={sc.name} item={sc} />)}</div>
+      <Section id="scholarships" eyebrow="Money for college" eyebrowTone="green" title="Scholarships you can apply for" action={<Button href="/scholarships" iconRight="arrowRight">All scholarships</Button>}>
+        <div className={grid.grid4}>{scholarshipTeasers.map((sc) => <ScholarshipCard key={sc.name} item={sc} />)}</div>
         <p className={s.note}>Amounts and eligibility as last published. Confirm the current rules on the National Scholarship Portal or AICTE before applying.</p>
       </Section>
     </>
