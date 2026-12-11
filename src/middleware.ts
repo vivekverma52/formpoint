@@ -5,7 +5,7 @@ import { ACCESS_COOKIE, REFRESH_COOKIE, refreshTokens, sessionCookies } from "@/
 import type { CourseKey } from "@/lib/types";
 
 /** Pages that need a signed-in user. */
-const PROTECTED = ["/account", "/profile", "/admin", "/applications", "/wallet"];
+const PROTECTED = ["/account", "/profile", "/admin", "/applications", "/wallet", "/college-admin", "/owner-dashboard"];
 /** Pages a signed-in user shouldn't see (they go straight to their account instead). */
 const GUEST_ONLY = ["/login", "/register"];
 
@@ -74,4 +74,4 @@ function canonicalListing(req: NextRequest) {
   return NextResponse.redirect(url, 308);
 }
 
-export const config = { matcher: ["/colleges", "/account/:path*", "/profile/:path*", "/admin/:path*", "/applications/:path*", "/wallet/:path*", "/login", "/register"] };
+export const config = { matcher: ["/colleges", "/account/:path*", "/profile/:path*", "/admin/:path*", "/applications/:path*", "/wallet/:path*", "/college-admin/:path*", "/owner-dashboard/:path*", "/login", "/register"] };

@@ -1,11 +1,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { adminAction } from "./actions";
-import s from "./admin.module.css";
+import { collegeAdminAction } from "./actions";
+import s from "./college-admin.module.css";
 
 type Row = Record<string, unknown>;
 
-/** Formats any API value for a table cell: dates, booleans, arrays and nested objects. */
+/** Formats any API value for a table cell: dates, booleans, arrays and nested objects. Same shape as /admin/ui.tsx's cell(). */
 export function cell(v: unknown): string {
   if (v === null || v === undefined || v === "") return "—";
   if (typeof v === "boolean") return v ? "Yes" : "No";
@@ -20,10 +20,7 @@ export function cell(v: unknown): string {
 
 const label = (k: string) => k.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
 
-/**
- * Table for API rows whose exact fields the docs don't list: columns come from the data itself
- * (union of keys, `id` first, at most `maxCols`), so a different response shape still renders.
- */
+/** Table for API rows: columns come from the data itself (union of keys, id first, at most maxCols). */
 export function DataTable({ rows, actions, link, maxCols = 7, empty = "Nothing here." }: {
   rows: Row[]; actions?: (r: Row) => ReactNode; link?: (r: Row) => string | null; maxCols?: number; empty?: string;
 }) {
@@ -51,7 +48,7 @@ export function DataTable({ rows, actions, link, maxCols = 7, empty = "Nothing h
   );
 }
 
-/** Key/value list for one record (e.g. an account), showing every field returned. */
+/** Key/value list for one record, showing every field returned. */
 export function Facts({ data }: { data: Row }) {
   return (
     <dl className={s.facts}>
@@ -60,7 +57,7 @@ export function Facts({ data }: { data: Row }) {
   );
 }
 
-/** Success/error banner from the ?done= / ?error= the admin action redirects back with. */
+/** Success/error banner from the ?done= / ?error= a mutation redirects back with. */
 export function Flash({ sp }: { sp: Record<string, string | string[] | undefined> }) {
   const done = typeof sp.done === "string" ? sp.done : null;
   const error = typeof sp.error === "string" ? sp.error : null;
@@ -69,12 +66,12 @@ export function Flash({ sp }: { sp: Record<string, string | string[] | undefined
   return null;
 }
 
-/** A one-click admin operation: a tiny form posting to the allow-listed admin action. */
+/** A one-click operation: a tiny form posting to the allow-listed college-admin action. */
 export function OpButton({ op, back, fields = {}, children, tone = "default" }: {
   op: string; back: string; fields?: Record<string, string>; children: ReactNode; tone?: "default" | "danger" | "primary";
 }) {
   return (
-    <form action={adminAction} className={s.opForm}>
+    <form action={collegeAdminAction} className={s.opForm}>
       <input type="hidden" name="op" value={op} />
       <input type="hidden" name="back" value={back} />
       {Object.entries(fields).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
@@ -83,7 +80,7 @@ export function OpButton({ op, back, fields = {}, children, tone = "default" }: 
   );
 }
 
-/** Error state for a failed admin GET. */
+/** Error state for a failed GET. */
 export function LoadError({ message }: { message: string }) {
   return <p className={s.error} role="alert">{message}</p>;
 }

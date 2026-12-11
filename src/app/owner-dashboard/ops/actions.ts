@@ -1,7 +1,11 @@
 "use server";
 /**
- * One server action for every admin mutation. The form names an operation from a fixed allow-list (never a raw
- * path), so the console can only ever call the documented admin endpoints. Result is shown via ?done= / ?error=.
+ * One server action for every ops mutation under /owner-dashboard. Relocated from /admin/actions.ts (Phase 2 —
+ * the two admin surfaces are being consolidated into this one shell; /admin/* now just redirects here, see
+ * src/app/admin/page.tsx and its siblings) with two new operations added: college.approve/college.reject (the
+ * review queue never had a UI anywhere before this) and contract.create (OPS-only, unlocks a college's own
+ * offers/coupons in the college-admin portal). Same allow-list shape as before: a form names an operation,
+ * never a raw path, so this console can only ever call the documented admin endpoints.
  */
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -9,7 +13,7 @@ import { ApiError, backendFetch, type Service } from "@/lib/backend/services";
 import { getAccessToken } from "@/lib/backend/session";
 import { ASSIGNABLE_ROLES } from "@/lib/admin";
 
-type Op = { service: Service; path: (f: (k: string) => string) => string; body?: (f: (k: string) => string) => unknown; method?: "POST" | "DELETE"; done: string; needs: string[] };
+type Op = { service: Service; path: (f: (k: string) => string) => string; body?: (f: (k: string) => string) => unknown; method?: "POST" | "PUT" | "DELETE"; done: string; needs: string[] };
 const enc = encodeURIComponent;
 const ID = /^[A-Za-z0-9-]{1,64}$/;
 
@@ -38,11 +42,42 @@ const OPS: Record<string, Op> = {
     service: "autofill", needs: ["id", "status"], done: "Notice reviewed.",
     path: (f) => `/admin/notices/${enc(f("id"))}/review?status=${enc(f("status"))}${f("note") ? `&note=${enc(f("note"))}` : ""}`,
   },
+  "notice.scrape": { service: "autofill", needs: [], path: () => "/admin/notices/scrape-now", done: "Notice scrape finished." },
   "reward.review": {
     service: "payment", needs: ["id", "status"], done: "Reward claim reviewed.",
     path: (f) => `/admin/reward-claims/${enc(f("id"))}/review?status=${enc(f("status"))}${f("status") === "APPROVED" ? `&points=${enc(f("points"))}` : ""}`,
   },
-  "notice.scrape": { service: "autofill", needs: [], path: () => "/admin/notices/scrape-now", done: "Notice scrape finished." },
+  // New in Phase 2 — the self-registration review queue had no listing endpoint at all until this phase
+  // (CollegeAdminController#listPending), which is what finally makes these two usable from a real UI.
+  "college.approve": { service: "autofill", needs: ["id"], path: (f) => `/admin/colleges/${enc(f("id"))}/approve`, done: "College approved — the registrant now has COLLEGE_ADMIN for it." },
+  "college.reject": { service: "autofill", needs: ["id"], path: (f) => `/admin/colleges/${enc(f("id"))}/reject`, done: "College registration rejected." },
+  // New in Phase 2 — OPS-only, same as the backend enforces independently; unlocks offers/coupons for this institution.
+  "contract.create": {
+    service: "autofill", needs: ["institutionId", "contractNo", "validFrom", "validTo", "commissionModel", "earnEvent", "settlementMode"], done: "Contract created.",
+    path: (f) => `/colleges/${enc(f("institutionId"))}/contracts`,
+    body: (f) => ({
+      contractNo: f("contractNo"), validFrom: f("validFrom"), validTo: f("validTo"),
+      commissionModel: f("commissionModel"), commissionPct: f("commissionPct") ? Number(f("commissionPct")) : null,
+      commissionFlatPaise: f("commissionFlatRupees") ? Math.round(Number(f("commissionFlatRupees")) * 100) : null,
+      earnEvent: f("earnEvent"), reversalWindowDays: f("reversalWindowDays") ? Number(f("reversalWindowDays")) : null,
+      registrationDiscountMaxPct: f("registrationDiscountMaxPct") ? Number(f("registrationDiscountMaxPct")) : null,
+      firstYearDiscountMaxPct: f("firstYearDiscountMaxPct") ? Number(f("firstYearDiscountMaxPct")) : null,
+      settlementMode: f("settlementMode"),
+    }),
+  },
+  // New in Phase 3 — notification templates and payment orders both already had admin-gated backend endpoints
+  // (NotificationAdminController, this phase's own PaymentAdminController) but no frontend anywhere until now.
+  "template.create": {
+    service: "notification", needs: ["code", "channel", "languageCode", "category", "body"], done: "Template created as a new DRAFT version.",
+    path: () => "/admin/notifications/templates",
+    body: (f) => ({
+      code: f("code"), channel: f("channel"), languageCode: f("languageCode"), category: f("category"),
+      subject: f("subject") || null, body: f("body"),
+      variables: f("variables") ? f("variables").split(",").map((v) => v.trim()).filter(Boolean) : [],
+      dltTemplateId: f("dltTemplateId") || null,
+    }),
+  },
+  "template.approve": { service: "notification", needs: ["id"], path: (f) => `/admin/notifications/templates/${enc(f("id"))}/approve`, done: "Template approved — it can now be used for dispatch." },
 };
 
 const STATUS_VALUES: Record<string, string[]> = {
@@ -50,12 +85,13 @@ const STATUS_VALUES: Record<string, string[]> = {
   "reward.review": ["APPROVED", "REJECTED"],
   // Not enumerated in the API doc: our assumption, confirm with the backend team.
   "claim.review": ["APPROVED", "REJECTED"],
-  "disclosure.review": ["APPROVED", "REJECTED"],
+  // Confirmed against DisclosureAdminController#review directly: it 400s on anything else.
+  "disclosure.review": ["APPLIED", "IGNORED"],
 };
 
-export async function adminAction(fd: FormData): Promise<void> {
-  const raw = String(fd.get("back") ?? "/admin");
-  const back = raw.startsWith("/admin") ? (raw.split("?")[0] ?? "/admin") : "/admin";
+export async function opsAction(fd: FormData): Promise<void> {
+  const raw = String(fd.get("back") ?? "/owner-dashboard");
+  const back = raw.startsWith("/owner-dashboard") ? (raw.split("?")[0] ?? "/owner-dashboard") : "/owner-dashboard";
   const go = (k: "done" | "error", msg: string) => redirect(`${back}?${k}=${encodeURIComponent(msg)}`);
   const f = (k: string) => String(fd.get(k) ?? "").trim();
 
@@ -63,10 +99,11 @@ export async function adminAction(fd: FormData): Promise<void> {
   const op = OPS[name];
   if (!op) return go("error", "Unknown action.");
   if (op.needs.some((k) => !f(k))) return go("error", "Please fill in the required fields.");
-  for (const k of ["id", "parentUserId", "studentUserId"]) if (f(k) && !ID.test(f(k))) return go("error", "That ID doesn't look right.");
+  for (const k of ["id", "parentUserId", "studentUserId", "institutionId"]) if (f(k) && !ID.test(f(k))) return go("error", "That ID doesn't look right.");
   if (name.startsWith("account.") && f("role") && !ASSIGNABLE_ROLES.includes(f("role"))) return go("error", "Unknown role.");
   if (STATUS_VALUES[name] && !STATUS_VALUES[name].includes(f("status"))) return go("error", "Unknown status.");
-  if (name === "reward.review" && f("status") === "APPROVED" && !/^[1-9]d{0,6}$/.test(f("points"))) return go("error", "Enter how many points to award.");
+  // Was /^[1-9]d{0,6}$/ — a literal "d", not \d — fixed alongside this file's relocation from /admin.
+  if (name === "reward.review" && f("status") === "APPROVED" && !/^[1-9]\d{0,6}$/.test(f("points"))) return go("error", "Enter how many points to award.");
 
   const token = await getAccessToken({ refresh: true });
   if (!token) redirect(`/login?next=${encodeURIComponent(back)}`);
