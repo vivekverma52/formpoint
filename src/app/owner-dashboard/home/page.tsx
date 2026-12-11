@@ -1,7 +1,6 @@
-import { HomeView } from "@/components/superadmin/content/HomeView";
+import { redirect } from "next/navigation";
 
-export const metadata = { title: "Home CMS" };
-
-export default function HomeCmsPage() {
-  return <HomeView />;
+/** Retired — superseded by the real, backend-wired CMS at /owner-dashboard/ops/content/home. */
+export default function HomeCmsRedirect() {
+  redirect("/owner-dashboard/ops/content/home");
 }

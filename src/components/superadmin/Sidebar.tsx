@@ -15,30 +15,9 @@ const GROUPS: { name: string; links: { href: string; label: string; icon: IconNa
     ],
   },
   {
-    name: "Home",
-    links: [
-      { href: "/owner-dashboard/home", label: "Home CMS", icon: "form", exact: true },
-      { href: "/owner-dashboard/home/featured", label: "Featured", icon: "award" },
-    ],
-  },
-  {
-    name: "Content",
-    links: [
-      { href: "/owner-dashboard/content/news", label: "News", icon: "chat" },
-      { href: "/owner-dashboard/content/exams", label: "Exams", icon: "clock" },
-      { href: "/owner-dashboard/content/scholarships", label: "Scholarships", icon: "trophy" },
-    ],
-  },
-  {
     name: "Commerce",
     links: [
       { href: "/owner-dashboard/commerce/coupons", label: "Coupons", icon: "briefcase" },
-    ],
-  },
-  {
-    name: "Navigation",
-    links: [
-      { href: "/owner-dashboard/navigation/categories", label: "Categories", icon: "filter" },
     ],
   },
   {
@@ -70,9 +49,9 @@ const GROUPS: { name: string; links: { href: string; label: string; icon: IconNa
     ],
   },
   {
-    // Real, backend-wired CMS (Phase 4) -- the "Home"/"Content"/"Navigation" groups above still point at the
-    // original dummy-data pages; these replace them one content type at a time rather than cutting over at once.
-    name: "Content (live)",
+    // Real, backend-wired CMS (Phase 4). The old dummy-data "Home"/"Content"/"Navigation" nav
+    // groups have been retired (their routes now just redirect here for any stale bookmarks/links).
+    name: "Content",
     links: [
       { href: "/owner-dashboard/ops/content", label: "Content overview", icon: "grid", exact: true },
       { href: "/owner-dashboard/ops/content/home", label: "Homepage", icon: "form" },
