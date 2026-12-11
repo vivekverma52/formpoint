@@ -17,7 +17,7 @@ const GROUPS: { name: string; links: { href: string; label: string; icon: IconNa
   {
     name: "Ops",
     links: [
-      { href: "/owner-dashboard/leads", label: "Leads", icon: "bell" },
+      { href: "/owner-dashboard/ops/leads", label: "Leads", icon: "bell" },
       { href: "/owner-dashboard/ops", label: "Ops dashboard", icon: "grid", exact: true },
       { href: "/owner-dashboard/ops/college-approvals", label: "College approvals", icon: "check" },
       { href: "/owner-dashboard/ops/colleges", label: "Colleges & contracts", icon: "cap" },

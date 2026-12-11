@@ -163,6 +163,15 @@ const OPS: Record<string, Op> = {
     method: "PUT",
     body: (f) => ({ jeeCandidates: Number(f("jeeCandidates")) || 0 }),
   },
+  // New in Phase 7 -- leads (crm.contact_capture) triage. Admin-page-only scope: no consumer-
+  // facing capture widget exists yet, so this reviews whatever /visitors/contact-capture
+  // already has, short of full crm.lead promotion (see crm/V4's own doc comment).
+  "lead.update": {
+    service: "autofill", needs: ["id", "status"], done: "Lead updated.",
+    path: (f) => `/admin/visitors/contact-captures/${enc(f("id"))}`,
+    method: "PUT",
+    body: (f) => ({ status: f("status"), note: f("note") || null }),
+  },
 };
 
 const STATUS_VALUES: Record<string, string[]> = {
