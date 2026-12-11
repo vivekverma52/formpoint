@@ -123,6 +123,38 @@ const OPS: Record<string, Op> = {
     body: (f) => ({ slug: f("slug"), label: f("label"), description: f("description") || null, active: f("active") === "on", sortOrder: Number(f("sortOrder")) || 0 }),
   },
   "category.delete": { service: "autofill", needs: ["id"], method: "DELETE", path: (f) => `/admin/content/categories/${enc(f("id"))}`, done: "Category deleted." },
+  // New in Phase 5 — rankings and the government scholarship catalog both already had admin-gated backend
+  // endpoints (CollegeAdminController#recordRanking, ScholarshipAdminController) from the content-backbone
+  // roadmap, but no frontend anywhere until now.
+  "ranking.record": {
+    service: "autofill", needs: ["institutionId", "body", "year", "sourceUrl"], done: "Ranking recorded.",
+    path: (f) => `/admin/colleges/${enc(f("institutionId"))}/rankings`,
+    body: (f) => ({
+      body: f("body"), gradeOrRank: f("gradeOrRank") || null,
+      score: f("score") ? Number(f("score")) : null, category: f("category") || null,
+      year: Number(f("year")), validTill: f("validTill") || null, sourceUrl: f("sourceUrl"),
+    }),
+  },
+  "scholarshipGovt.create": {
+    service: "autofill", needs: ["name", "schemeLevel"], done: "Scholarship scheme created.",
+    path: () => "/admin/scholarships",
+    body: (f) => ({
+      name: f("name"), schemeLevel: f("schemeLevel"), stateCode: f("stateCode") || null,
+      eligibilityText: f("eligibilityText") || null, benefitText: f("benefitText") || null, officialUrl: f("officialUrl") || null,
+    }),
+  },
+  "scholarshipGovt.update": {
+    service: "autofill", needs: ["id", "name", "schemeLevel", "status"], done: "Scholarship scheme updated.",
+    path: (f) => `/admin/scholarships/${enc(f("id"))}`,
+    method: "PUT",
+    body: (f) => ({
+      name: f("name"), schemeLevel: f("schemeLevel"), stateCode: f("stateCode") || null,
+      eligibilityText: f("eligibilityText") || null, benefitText: f("benefitText") || null, officialUrl: f("officialUrl") || null,
+      status: f("status"),
+    }),
+  },
+  "scholarshipGovt.delete": { service: "autofill", needs: ["id"], method: "DELETE", path: (f) => `/admin/scholarships/${enc(f("id"))}`, done: "Scholarship scheme deleted." },
+  "scholarshipGovt.import": { service: "autofill", needs: [], path: () => "/admin/scholarships/import", done: "Pending scholarship schemes imported." },
 };
 
 const STATUS_VALUES: Record<string, string[]> = {

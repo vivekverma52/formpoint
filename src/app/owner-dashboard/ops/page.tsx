@@ -17,7 +17,7 @@ export default async function OpsDashboard() {
     const r = await opsGet<unknown[]>(service, path, token);
     return r.ok && Array.isArray(r.data) ? r.data.length : null;
   };
-  const [pendingColleges, claims, disclosures, notices, deletions, rewards, stuckOrders, draftTemplates] = await Promise.all([
+  const [pendingColleges, claims, disclosures, notices, deletions, rewards, stuckOrders, draftTemplates, pendingScholarships] = await Promise.all([
     count("autofill", "/admin/colleges/pending"),
     count("autofill", "/admin/claims?status=PENDING"),
     count("autofill", "/admin/disclosures?status=PENDING_REVIEW"),
@@ -26,6 +26,7 @@ export default async function OpsDashboard() {
     count("payment", "/admin/reward-claims?status=PENDING_REVIEW"),
     count("payment", "/admin/payment-orders"),
     draftTemplateCount(token),
+    count("autofill", "/admin/scholarships/import/candidates"),
   ]);
   const tiles = [
     { href: "/owner-dashboard/ops/college-approvals", n: pendingColleges, label: "Colleges awaiting approval" },
@@ -36,6 +37,7 @@ export default async function OpsDashboard() {
     { href: "/owner-dashboard/ops/reward-claims", n: rewards, label: "Reward claims to review" },
     { href: "/owner-dashboard/ops/payment-orders", n: stuckOrders, label: "Open payment orders" },
     { href: "/owner-dashboard/ops/notifications/templates", n: draftTemplates, label: "Templates awaiting approval" },
+    { href: "/owner-dashboard/ops/scholarships-govt", n: pendingScholarships, label: "Scholarship schemes awaiting import" },
     { href: "/owner-dashboard/ops/content", n: null, label: "Manage site content" },
   ];
   return (

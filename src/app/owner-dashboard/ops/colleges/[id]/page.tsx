@@ -13,9 +13,10 @@ export default async function CollegeDetailPage({ params, searchParams }: Props)
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const { token } = await ownerSession();
   const back = `/owner-dashboard/ops/colleges/${encodeURIComponent(id)}`;
-  const [detailRes, contractsRes] = await Promise.all([
+  const [detailRes, contractsRes, rankingsRes] = await Promise.all([
     opsGet<Record<string, unknown>>("autofill", `/colleges/${encodeURIComponent(id)}`, token),
     opsGet<Record<string, unknown>[]>("autofill", `/colleges/${encodeURIComponent(id)}/contracts`, token),
+    opsGet<Record<string, unknown>[]>("autofill", `/admin/colleges/${encodeURIComponent(id)}/rankings`, token),
   ]);
   const college = detailRes.ok ? detailRes.data : null;
   const title = String(college?.name ?? "College");
@@ -76,6 +77,33 @@ export default async function CollegeDetailPage({ params, searchParams }: Props)
             </select>
           </label>
           <button type="submit" className={s.btn}>Create contract</button>
+        </form>
+      </section>
+      <section className={s.card}>
+        <h2>Rankings</h2>
+        <p style={{ margin: 0, fontSize: 13, color: "var(--mute)" }}>Quarterly manual entry — never self-service. Re-submitting the same body + year replaces that row instead of adding a duplicate.</p>
+        {!rankingsRes.ok ? <LoadError message={rankingsRes.message} /> : (
+          <DataTable rows={Array.isArray(rankingsRes.data) ? rankingsRes.data : []} empty="No rankings recorded yet." />
+        )}
+        <form action={opsAction} className={s.form}>
+          <input type="hidden" name="op" value="ranking.record" />
+          <input type="hidden" name="back" value={back} />
+          <input type="hidden" name="institutionId" value={id} />
+          <label>Body
+            <select name="body" required defaultValue="">
+              <option value="" disabled>Choose</option>
+              <option value="NAAC">NAAC</option>
+              <option value="NBA">NBA</option>
+              <option value="NIRF">NIRF</option>
+            </select>
+          </label>
+          <label>Grade / rank<input name="gradeOrRank" placeholder="e.g. A++ or 42" /></label>
+          <label>Score<input name="score" type="number" min={0} max={100} step="0.01" /></label>
+          <label>Category<input name="category" placeholder="e.g. Engineering, Overall" /></label>
+          <label>Year<input name="year" type="number" min={2000} max={2100} required /></label>
+          <label>Valid till<input name="validTill" type="date" /></label>
+          <label style={{ flex: "1 1 100%" }}>Source URL<input name="sourceUrl" type="url" required /></label>
+          <button type="submit" className={s.btn}>Save ranking</button>
         </form>
       </section>
     </>

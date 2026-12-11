@@ -64,6 +64,7 @@ const GROUPS: { name: string; links: { href: string; label: string; icon: IconNa
       { href: "/owner-dashboard/ops/coverage-gaps", label: "Coverage gaps", icon: "search" },
       { href: "/owner-dashboard/ops/reward-claims", label: "Reward claims", icon: "rupee" },
       { href: "/owner-dashboard/ops/payment-orders", label: "Payment orders", icon: "briefcase" },
+      { href: "/owner-dashboard/ops/scholarships-govt", label: "Govt. scholarships", icon: "trophy" },
       { href: "/owner-dashboard/ops/notifications/templates", label: "Notification templates", icon: "chat" },
       { href: "/owner-dashboard/ops/notifications/delivery", label: "Delivery log", icon: "clock" },
     ],
