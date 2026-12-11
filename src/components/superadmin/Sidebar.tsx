@@ -15,21 +15,6 @@ const GROUPS: { name: string; links: { href: string; label: string; icon: IconNa
     ],
   },
   {
-    name: "Commerce",
-    links: [
-      { href: "/owner-dashboard/commerce/coupons", label: "Coupons", icon: "briefcase" },
-    ],
-  },
-  {
-    // Rankings retired (see /owner-dashboard/data/rankings) -- real rankings across all six
-    // agencies (NAAC/NBA/NIRF/India Today/The Week/Outlook) are now entered per college, under
-    // "Colleges & contracts" in the Ops group below.
-    name: "Data",
-    links: [
-      { href: "/owner-dashboard/data/predictor", label: "Predictor", icon: "target" },
-    ],
-  },
-  {
     name: "Ops",
     links: [
       { href: "/owner-dashboard/leads", label: "Leads", icon: "bell" },
@@ -63,6 +48,8 @@ const GROUPS: { name: string; links: { href: string; label: string; icon: IconNa
       { href: "/owner-dashboard/ops/content/deadlines", label: "Deadlines", icon: "bell" },
       { href: "/owner-dashboard/ops/content/scholarship-teasers", label: "Scholarship teasers", icon: "trophy" },
       { href: "/owner-dashboard/ops/content/categories", label: "Nav categories", icon: "filter" },
+      { href: "/owner-dashboard/ops/content/predictor", label: "Predictor", icon: "target" },
+      { href: "/owner-dashboard/ops/content/coupons", label: "Coupons", icon: "briefcase" },
     ],
   },
 ];

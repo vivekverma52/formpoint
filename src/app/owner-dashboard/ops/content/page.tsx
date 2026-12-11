@@ -11,6 +11,8 @@ const PAGES = [
   { href: "/owner-dashboard/ops/content/deadlines", label: "Deadlines", desc: "Homepage deadline cards." },
   { href: "/owner-dashboard/ops/content/scholarship-teasers", label: "Scholarship teaser cards", desc: "Homepage scholarship summary cards." },
   { href: "/owner-dashboard/ops/content/categories", label: "Navigation categories", desc: "Category landing pages and their link lists." },
+  { href: "/owner-dashboard/ops/content/predictor", label: "Predictor", desc: "Category relaxation rules and the JEE marks → percentile curve." },
+  { href: "/owner-dashboard/ops/content/coupons", label: "Coupons", desc: "Homepage college forms with coupons marketing cards." },
 ];
 
 /** Phase 4 — everything here replaces what used to be in-memory dummy state on the owner-dashboard shell. */

@@ -155,6 +155,14 @@ const OPS: Record<string, Op> = {
   },
   "scholarshipGovt.delete": { service: "autofill", needs: ["id"], method: "DELETE", path: (f) => `/admin/scholarships/${enc(f("id"))}`, done: "Scholarship scheme deleted." },
   "scholarshipGovt.import": { service: "autofill", needs: [], path: () => "/admin/scholarships/import", done: "Pending scholarship schemes imported." },
+  // New in Phase 7 -- predictor config (category relaxation + JEE curve are whole-list PUTs,
+  // handled separately in ops/content/actions.ts) and the coupons marketing rail.
+  "predictor.update": {
+    service: "autofill", needs: [], done: "Predictor settings saved.",
+    path: () => "/admin/content/predictor",
+    method: "PUT",
+    body: (f) => ({ jeeCandidates: Number(f("jeeCandidates")) || 0 }),
+  },
 };
 
 const STATUS_VALUES: Record<string, string[]> = {

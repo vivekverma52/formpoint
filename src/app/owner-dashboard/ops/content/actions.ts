@@ -79,6 +79,31 @@ export async function replaceScholarshipTeasersAction(fd: FormData): Promise<voi
   return putList(back(fd), "/admin/content/scholarship-teasers", rows);
 }
 
+export async function replaceCategoryRelaxAction(fd: FormData): Promise<void> {
+  const rows = parseRows(fd, "relax", ["category", "rankMult", "relax", "sortOrder"], 20)
+    .filter((r) => r.category)
+    .map((r) => ({ category: r.category, rankMult: Number(r.rankMult) || 0, relax: Number(r.relax) || 0, sortOrder: Number(r.sortOrder) || 0 }));
+  return putList(back(fd), "/admin/content/predictor/category-relax", rows);
+}
+
+export async function replaceJeeCurveAction(fd: FormData): Promise<void> {
+  const rows = parseRows(fd, "point", ["marks", "percentile", "sortOrder"], 30)
+    .filter((r) => r.marks && r.percentile)
+    .map((r) => ({ marks: Number(r.marks) || 0, percentile: Number(r.percentile) || 0, sortOrder: Number(r.sortOrder) || 0 }));
+  return putList(back(fd), "/admin/content/predictor/jee-curve", rows);
+}
+
+export async function replaceCouponCardsAction(fd: FormData): Promise<void> {
+  const toArray = (v: string) => (v ? v.split(",").map((x) => x.trim()).filter(Boolean) : []);
+  const rows = parseRows(fd, "coupon", ["slug", "shortLabel", "name", "city", "logoPath", "courses", "couponCourses", "sortOrder", "active"], 20)
+    .filter((r) => r.slug && r.name)
+    .map((r) => ({
+      slug: r.slug, shortLabel: r.shortLabel || null, name: r.name, city: r.city || null, logoPath: r.logoPath || null,
+      courses: toArray(r.courses ?? ""), couponCourses: toArray(r.couponCourses ?? ""), sortOrder: Number(r.sortOrder) || 0, active: r.active === "on",
+    }));
+  return putList(back(fd), "/admin/content/coupons", rows);
+}
+
 export async function replaceCategoryItemsAction(fd: FormData): Promise<void> {
   const categoryId = String(fd.get("categoryId") ?? "").trim();
   const rows = parseRows(fd, "item", ["listKey", "label", "note", "href", "sortOrder"], 30)
