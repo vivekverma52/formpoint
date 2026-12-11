@@ -21,9 +21,11 @@ const GROUPS: { name: string; links: { href: string; label: string; icon: IconNa
     ],
   },
   {
+    // Rankings retired (see /owner-dashboard/data/rankings) -- real rankings across all six
+    // agencies (NAAC/NBA/NIRF/India Today/The Week/Outlook) are now entered per college, under
+    // "Colleges & contracts" in the Ops group below.
     name: "Data",
     links: [
-      { href: "/owner-dashboard/data/rankings", label: "Rankings", icon: "chart" },
       { href: "/owner-dashboard/data/predictor", label: "Predictor", icon: "target" },
     ],
   },

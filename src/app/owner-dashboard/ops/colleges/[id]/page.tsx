@@ -95,6 +95,9 @@ export default async function CollegeDetailPage({ params, searchParams }: Props)
               <option value="NAAC">NAAC</option>
               <option value="NBA">NBA</option>
               <option value="NIRF">NIRF</option>
+              <option value="INDIA_TODAY">India Today</option>
+              <option value="THE_WEEK">The Week</option>
+              <option value="OUTLOOK">Outlook</option>
             </select>
           </label>
           <label>Grade / rank<input name="gradeOrRank" placeholder="e.g. A++ or 42" /></label>

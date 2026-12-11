@@ -1,7 +1,10 @@
-import { RankingsView } from "@/components/superadmin/content/RankingsView";
+import { redirect } from "next/navigation";
 
-export const metadata = { title: "Rankings" };
-
-export default function RankingsPage() {
-  return <RankingsView />;
+/**
+ * Retired -- this used to be a single cross-college, cross-agency mock table (NIRF/India
+ * Today/The Week/Outlook). Rankings are now entered per college against the real backend
+ * (college.accreditation, all six agencies), on each college's own detail page.
+ */
+export default function RankingsRedirect() {
+  redirect("/owner-dashboard/ops/colleges");
 }
