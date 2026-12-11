@@ -36,6 +36,7 @@ export default async function OpsDashboard() {
     { href: "/owner-dashboard/ops/reward-claims", n: rewards, label: "Reward claims to review" },
     { href: "/owner-dashboard/ops/payment-orders", n: stuckOrders, label: "Open payment orders" },
     { href: "/owner-dashboard/ops/notifications/templates", n: draftTemplates, label: "Templates awaiting approval" },
+    { href: "/owner-dashboard/ops/content", n: null, label: "Manage site content" },
   ];
   return (
     <>
@@ -44,7 +45,7 @@ export default async function OpsDashboard() {
         {tiles.map((t) => (
           <Link key={t.href} href={t.href} className={s.tile}>
             <b>{t.n ?? "—"}</b>
-            <span>{t.label}{t.n === null ? " (couldn't load)" : ""}</span>
+            <span>{t.label}{t.n === null && t.href !== "/owner-dashboard/ops/content" ? " (couldn't load)" : ""}</span>
           </Link>
         ))}
       </div>

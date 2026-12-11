@@ -78,6 +78,51 @@ const OPS: Record<string, Op> = {
     }),
   },
   "template.approve": { service: "notification", needs: ["id"], path: (f) => `/admin/notifications/templates/${enc(f("id"))}/approve`, done: "Template approved — it can now be used for dispatch." },
+  // New in Phase 4 — the CMS layer: home config, news, and nav categories all replace in-memory dummy state
+  // on the owner-dashboard shell with real autofill-service endpoints (content.* schema, ContentAdminController).
+  // Flat single-record ops fit this table directly; the small ordered lists (home sections, featured tools,
+  // teaser cards, category items) are whole-list PUTs handled separately in ops/content/actions.ts.
+  "home.update": {
+    service: "autofill", needs: [], done: "Homepage settings saved.",
+    path: () => "/admin/content/home",
+    method: "PUT",
+    body: (f) => ({ tickerText: f("tickerText") || null, tickerCtaLabel: f("tickerCtaLabel") || null, heroLine1: f("heroLine1") || null, heroLine2: f("heroLine2") || null }),
+  },
+  "featured.update": {
+    service: "autofill", needs: [], done: "Featured settings saved.",
+    path: () => "/admin/content/featured",
+    method: "PUT",
+    body: (f) => ({
+      collegeSlugs: f("collegeSlugs") ? f("collegeSlugs").split(",").map((v) => v.trim()).filter(Boolean) : [],
+      courseTabKeys: f("courseTabKeys") ? f("courseTabKeys").split(",").map((v) => v.trim()).filter(Boolean) : [],
+    }),
+  },
+  "news.create": {
+    service: "autofill", needs: ["slug", "title"], done: "News article created as a draft.",
+    path: () => "/admin/content/news",
+    body: (f) => ({ slug: f("slug"), category: f("category") || null, title: f("title"), body: f("body") || null, live: f("live") === "on" }),
+  },
+  "news.update": {
+    service: "autofill", needs: ["id", "slug", "title"], done: "News article updated.",
+    path: (f) => `/admin/content/news/${enc(f("id"))}`,
+    method: "PUT",
+    body: (f) => ({ slug: f("slug"), category: f("category") || null, title: f("title"), body: f("body") || null, live: f("live") === "on" }),
+  },
+  "news.publish": { service: "autofill", needs: ["id"], path: (f) => `/admin/content/news/${enc(f("id"))}/publish`, done: "Article published." },
+  "news.unpublish": { service: "autofill", needs: ["id"], path: (f) => `/admin/content/news/${enc(f("id"))}/unpublish`, done: "Article unpublished." },
+  "news.delete": { service: "autofill", needs: ["id"], method: "DELETE", path: (f) => `/admin/content/news/${enc(f("id"))}`, done: "Article deleted." },
+  "category.create": {
+    service: "autofill", needs: ["slug", "label"], done: "Category created.",
+    path: () => "/admin/content/categories",
+    body: (f) => ({ slug: f("slug"), label: f("label"), description: f("description") || null, active: f("active") === "on", sortOrder: Number(f("sortOrder")) || 0 }),
+  },
+  "category.update": {
+    service: "autofill", needs: ["id", "slug", "label"], done: "Category updated.",
+    path: (f) => `/admin/content/categories/${enc(f("id"))}`,
+    method: "PUT",
+    body: (f) => ({ slug: f("slug"), label: f("label"), description: f("description") || null, active: f("active") === "on", sortOrder: Number(f("sortOrder")) || 0 }),
+  },
+  "category.delete": { service: "autofill", needs: ["id"], method: "DELETE", path: (f) => `/admin/content/categories/${enc(f("id"))}`, done: "Category deleted." },
 };
 
 const STATUS_VALUES: Record<string, string[]> = {

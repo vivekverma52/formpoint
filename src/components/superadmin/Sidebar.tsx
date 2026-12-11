@@ -68,6 +68,21 @@ const GROUPS: { name: string; links: { href: string; label: string; icon: IconNa
       { href: "/owner-dashboard/ops/notifications/delivery", label: "Delivery log", icon: "clock" },
     ],
   },
+  {
+    // Real, backend-wired CMS (Phase 4) -- the "Home"/"Content"/"Navigation" groups above still point at the
+    // original dummy-data pages; these replace them one content type at a time rather than cutting over at once.
+    name: "Content (live)",
+    links: [
+      { href: "/owner-dashboard/ops/content", label: "Content overview", icon: "grid", exact: true },
+      { href: "/owner-dashboard/ops/content/home", label: "Homepage", icon: "form" },
+      { href: "/owner-dashboard/ops/content/featured", label: "Featured", icon: "award" },
+      { href: "/owner-dashboard/ops/content/news", label: "News", icon: "chat" },
+      { href: "/owner-dashboard/ops/content/exam-teasers", label: "Exam teasers", icon: "clock" },
+      { href: "/owner-dashboard/ops/content/deadlines", label: "Deadlines", icon: "bell" },
+      { href: "/owner-dashboard/ops/content/scholarship-teasers", label: "Scholarship teasers", icon: "trophy" },
+      { href: "/owner-dashboard/ops/content/categories", label: "Nav categories", icon: "filter" },
+    ],
+  },
 ];
 
 export function Sidebar({

@@ -47,6 +47,10 @@
 .form input, .form select { height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--paper); font: inherit; font-size: 14px; }
 .form textarea { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--paper); font: inherit; font-size: 14px; resize: vertical; }
 
+.rows { display: flex; flex-direction: column; gap: 8px; }
+.rowItem { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); }
+.rowItem input, .rowItem select { height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--paper); font: inherit; font-size: 13.5px; min-width: 0; }
+
 .done { margin: 0; padding: 10px 14px; border-radius: 10px; font-size: 14px; background: rgba(17, 128, 76, .1); color: var(--green); }
 .error { margin: 0; padding: 10px 14px; border-radius: 10px; font-size: 14px; background: rgba(207, 47, 47, .1); color: var(--red); }
 
