@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Button, Chip, Icon, useToast, type IconName } from "@/components/ui";
 import { AgencyRank } from "@/components/college/AgencyRank";
 import { Monogram } from "@/components/college/Monogram";
@@ -80,8 +81,17 @@ export function UniversityExplorer({ colleges }: { colleges: College[] }) {
   const wrap = useRef<HTMLDivElement>(null);
   const moreId = useId();
 
-  const set = (patch: Partial<Filters>) => { setF((p) => ({ ...p, ...patch })); setPage(1); };
-  const clearAll = () => { setF({ q: "" }); setPage(1); };
+  const set = (patch: Partial<Filters>) => {
+    setF((p) => ({ ...p, ...patch }));
+    setPage(1);
+    if ("stream" in patch) writeStreamToUrl(patch.stream);
+  };
+  const clearAll = () => { setF({ q: "" }); setPage(1); writeStreamToUrl(undefined); };
+  /** ?stream= in the address (e.g. from the header College menu) sets the Stream filter. */
+  const applyUrlStream = (st: Stream | undefined) => {
+    setF((p) => (p.stream === st ? p : { ...p, stream: st }));
+    setPage(1);
+  };
 
   const pool = colleges;
   /** How many rows a value would give, with every other filter kept. */
@@ -145,7 +155,8 @@ export function UniversityExplorer({ colleges }: { colleges: College[] }) {
   const pickedColleges = picked.map((slug) => bySlug.get(slug)).filter((c): c is College => Boolean(c));
 
   return (
-    <div className={s.explorer}>
+    <div id="all-streams" className={s.explorer}>
+      <Suspense fallback={null}><UrlStream onStream={applyUrlStream} /></Suspense>
       <div className={s.top}>
         {/* The chosen stream is the heading, so the Stream column can hide while it is set. */}
         <div className={s.title} data-stream={f.stream?.toLowerCase()}>
@@ -408,4 +419,34 @@ function FilterMenu({ label, value, options, onChange, icon, variant, align = "s
       )}
     </div>
   );
+}
+
+/** Keeps ?stream= in the address bar in step with the Stream filter (no navigation, no scroll; drops #all-streams so it doesn't re-jump). */
+function writeStreamToUrl(st: Stream | undefined) {
+  const url = new URL(window.location.href);
+  if (st) url.searchParams.set("stream", st);
+  else url.searchParams.delete("stream");
+  window.history.replaceState(null, "", url.pathname + url.search);
+}
+
+/**
+ * Reads ?stream= (e.g. /?stream=Engineering#all-streams from the header College menu) and hands it to the
+ * explorer, now and whenever it changes. Kept in its own Suspense boundary so the table still renders on the server.
+ */
+function UrlStream({ onStream }: { onStream: (st: Stream | undefined) => void }) {
+  const raw = useSearchParams().get("stream");
+  const st = STREAMS.find((x) => x.key === raw)?.key;
+  const cb = useRef(onStream);
+  cb.current = onStream;
+  useEffect(() => {
+    cb.current(st);
+    // Arrived from the header menu (…#all-streams): bring the filtered table into view once it has updated.
+    if (window.location.hash !== "#all-streams") return;
+    const id = requestAnimationFrame(() => {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      document.getElementById("all-streams")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    });
+    return () => cancelAnimationFrame(id);
+  }, [st]);
+  return null;
 }

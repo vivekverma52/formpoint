@@ -1,7 +1,7 @@
 .container { max-width: var(--container); margin-inline: auto; width: 100%; }
 
 /* Every section: the same space above (divider → heading) and below (content → next divider). */
-.section { padding-block: 40px; }
+.section { padding-block: 40px; scroll-margin-top: var(--header-h); } /* #links land below the sticky header */
 .divider { border-top: 1px solid var(--line); }
 .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
 /* Centred heading (site default): title in the middle column, optional action pinned to the right on the same line. */

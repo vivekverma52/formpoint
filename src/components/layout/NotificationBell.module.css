@@ -1,0 +1,36 @@
+.wrap { position: relative; flex: none; }
+.bell {
+  position: relative; width: 38px; height: 38px; display: grid; place-items: center; padding: 0;
+  border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--soft); cursor: pointer;
+}
+.bell:hover, .bell[aria-expanded="true"] { background: var(--panel-2); border-color: var(--line-2); }
+.bell:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.badge {
+  position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box;
+  border-radius: 999px; background: var(--red); color: var(--on-c);
+  font-family: var(--f-mono); font-size: 10px; display: grid; place-items: center; border: 2px solid var(--ink);
+}
+
+.panel {
+  position: absolute; top: calc(100% + 10px); right: 0; z-index: 60; width: min(360px, calc(100vw - 24px));
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg);
+  box-shadow: 0 24px 48px -24px rgb(0 0 0 / .35); overflow: hidden;
+}
+.head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 14px 16px 10px; }
+.head strong { font-size: 15px; }
+.head span { font-size: 12px; color: var(--mute); }
+.empty { margin: 0; padding: 18px 16px 20px; color: var(--mute); font-size: 14px; }
+
+.list { list-style: none; margin: 0; padding: 0 6px; max-height: min(420px, 60vh); overflow-y: auto; }
+.item { display: flex; gap: 10px; padding: 10px; border-radius: 10px; color: var(--paper); }
+.item:hover, .item:focus-visible { background: var(--panel-2); }
+.dot { flex: none; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--blue); }
+.text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.title { font-size: 14px; font-weight: 600; line-height: 1.35; }
+.body { font-size: 13px; color: var(--soft); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.time { font-size: 12px; color: var(--mute); }
+
+.all { display: block; padding: 12px 16px; border-top: 1px solid var(--line); font-size: 14px; font-weight: 600; color: var(--blue); text-align: center; }
+.all:hover { background: var(--panel-2); }
+
+@media (max-width: 520px) { .panel { position: fixed; top: calc(var(--header-h, 64px) + 4px); right: 12px; } }

@@ -1,11 +1,11 @@
 /**
- * Backend service map (see the Platform LLD). Server-only: base URLs never reach the browser.
+ * Backend service map (see the Microservices Reference). Server-only: base URLs never reach the browser.
  *
- *   auth-service      accounts, JWTs, roles, parent links, Google OAuth, password reset
- *   autofill-service  profile, exam catalog, portal mappings, fill sessions, college directory, admin queues
- *   document-service  uploads and resized variants
- *   payment-service       PLANNED: applications, coupons, wallet, checkout, reward claims
- *   notification-service  PLANNED: in-app inbox
+ *   auth-service          accounts, JWTs, roles, parent links, Google OAuth, password reset, account admin
+ *   autofill-service      profile, exams, ref data, college directory + onboarding, scholarships, visitors, admin queues
+ *   document-service      uploads, resized variants, document specs
+ *   payment-service       applications, coupons, wallet, checkout, reward claims, a college's applicants
+ *   notification-service  in-app inbox, preferences, admin templates and delivery log
  */
 import "server-only";
 
@@ -19,32 +19,39 @@ const ENV: Record<Service, string> = {
   notification: "NOTIFICATION_API_URL",
 };
 
-/** Base URL for a service, or null when it isn't configured (e.g. a planned service). */
+/** Base URL for a service, or null when it isn't configured. */
 export function baseUrl(service: Service): string | null {
   const v = process.env[ENV[service]];
   return v ? v.replace(/\/+$/, "") : null;
 }
 
-/** Path prefix → owning service, checked in order. Anything unmatched belongs to autofill-service. */
-const ROUTES: [prefix: string, service: Service][] = [
-  ["/auth/", "auth"],
-  ["/account/", "auth"],
-  ["/account", "auth"],
-  ["/.well-known/", "auth"],
-  ["/admin/accounts", "auth"],
-  ["/admin/deletion-requests", "auth"],
-  ["/admin/parent-links", "auth"],
-  ["/documents", "document"],
-  ["/applications", "payment"],
-  ["/reward-claims", "payment"],
-  ["/admin/reward-claims", "payment"],
-  ["/wallet", "payment"],
-  ["/payments", "payment"],
-  ["/notifications", "notification"],
+/** Whole path segments, so "/documents" doesn't also match "/documentsX". */
+const seg = (prefix: string) => new RegExp(`^${prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(/|$)`);
+
+/** Path → owning service, first match wins. Anything unmatched belongs to autofill-service. */
+const ROUTES: [match: RegExp, service: Service][] = [
+  [seg("/auth"), "auth"],
+  [seg("/account"), "auth"],
+  [seg("/.well-known"), "auth"],
+  [seg("/admin/accounts"), "auth"],
+  [seg("/admin/deletion-requests"), "auth"],
+  [seg("/admin/parent-links"), "auth"],
+  [seg("/documents"), "document"],
+  [seg("/document-specs"), "document"],
+  [seg("/admin/documents"), "document"],
+  [seg("/applications"), "payment"],
+  [seg("/reward-claims"), "payment"],
+  [seg("/admin/reward-claims"), "payment"],
+  [seg("/wallet"), "payment"],
+  [seg("/payments"), "payment"],
+  // A college's applicants come from payment-service; every other /colleges/** path is autofill's.
+  [/^\/colleges\/[^/]+\/applicants$/, "payment"],
+  [seg("/notifications"), "notification"],
+  [seg("/admin/notifications"), "notification"],
 ];
 
 export function serviceFor(path: string): Service {
-  return ROUTES.find(([prefix]) => path === prefix || path.startsWith(prefix))?.[1] ?? "autofill";
+  return ROUTES.find(([re]) => re.test(path))?.[1] ?? "autofill";
 }
 
 /** Error with the backend's HTTP status and a user-safe message. */

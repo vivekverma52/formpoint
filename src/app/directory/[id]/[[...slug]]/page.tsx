@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { Fragment, type ReactNode } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Breadcrumbs, Container } from "@/components/ui";
-import { ADMISSION_PROCESSES, STUDY_MODES, directoryCollegeHref, getCollegeCourses, getCollegeOffers, getDirectoryCollege, isVerified, ownershipLabel, typeLabel } from "@/lib/directory";
-import { rupees } from "@/lib/format";
+import { ADMISSION_PROCESSES, STUDY_MODES, directoryCollegeHref, getCollegeCourses, getCollegeOffers, getCollegePlacements, getCollegeRankings, getDirectoryCollege, isVerified, ownershipLabel, typeLabel, type PlacementRow, type RankingEntry } from "@/lib/directory";
+import { lakh, rupees } from "@/lib/format";
 import type { CourseDetail, OfferSummary } from "@/lib/backend/types";
 
 /** First-year fee for the latest academic year, general category (sum of components). */
@@ -45,7 +45,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function DirectoryCollegePage({ params }: Props) {
   const { id, slug } = await params;
-  const [c, courses, offers] = await Promise.all([getDirectoryCollege(id), getCollegeCourses(id), getCollegeOffers(id)]);
+  const [c, courses, offers, rankings, placements] = await Promise.all([getDirectoryCollege(id), getCollegeCourses(id), getCollegeOffers(id), getCollegeRankings(id), getCollegePlacements(id)]);
   if (!c) notFound();
   const canonical = directoryCollegeHref(c);
   // Old or missing slug → the one canonical URL (also fixes links shared before a rename).
@@ -92,6 +92,8 @@ export default async function DirectoryCollegePage({ params }: Props) {
               ))}
             </dl>
           </section>
+          {rankings.length > 0 && <Rankings rows={rankings} />}
+          {placements.length > 0 && <Placements rows={placements} />}
           {offers.length > 0 && (
             <section className={s.panel} aria-labelledby="offers-title">
               <h2 id="offers-title">Offers through FormPoint</h2>
@@ -108,7 +110,9 @@ export default async function DirectoryCollegePage({ params }: Props) {
           <section className={s.panel} aria-labelledby="courses-title">
             <h2 id="courses-title">Courses, fees and admissions</h2>
             {courses.length === 0 ? (
-              <p>This college hasn&apos;t added its courses and fees yet. Details appear here once the college completes its FormPoint profile.</p>
+              <p>{c.isPartner
+                ? "Courses, fees and online applications for this college are coming to this page soon."
+                : "This college hasn't added its courses and fees yet. Details appear here once the college completes its FormPoint profile."}</p>
             ) : (
               <ul className={s.courseList}>
                 {courses.map((k) => {
@@ -143,5 +147,64 @@ export default async function DirectoryCollegePage({ params }: Props) {
         </aside>
       </div>
     </Container>
+  );
+}
+
+/** NIRF / NAAC / NBA history, newest first within each agency (at most 12 rows). */
+function Rankings({ rows }: { rows: RankingEntry[] }) {
+  return (
+    <section className={s.panel} aria-labelledby="rankings-title">
+      <h2 id="rankings-title">Rankings and accreditation</h2>
+      <div className={s.tableWrap}>
+        <table className={s.dataTable}>
+          <thead><tr><th scope="col">Agency</th><th scope="col">Category</th><th scope="col">Year</th><th scope="col">Rank or grade</th></tr></thead>
+          <tbody>
+            {rows.slice(0, 12).map((r, i) => (
+              <tr key={`${r.agency}-${r.category}-${r.year}-${i}`}>
+                <th scope="row">{r.agency}</th><td>{r.category ?? "—"}</td><td>{r.year ?? "—"}</td><td className={s.strong}>{r.result}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+/** Placement record by year (from the college's mandatory disclosures); columns without data are left out. */
+function Placements({ rows }: { rows: PlacementRow[] }) {
+  const has = (k: keyof PlacementRow) => rows.some((r) => r[k] !== null);
+  const pct = (r: PlacementRow) => (r.placed !== null && r.total ? ` (${Math.round((r.placed / r.total) * 100)}%)` : "");
+  return (
+    <section className={s.panel} aria-labelledby="placements-title">
+      <h2 id="placements-title">Placements</h2>
+      <div className={s.tableWrap}>
+        <table className={s.dataTable}>
+          <thead>
+            <tr>
+              <th scope="col">Year</th>
+              {has("programme") && <th scope="col">Programme</th>}
+              {has("placed") && <th scope="col">Placed</th>}
+              {has("median") && <th scope="col">Median salary</th>}
+              {has("highest") && <th scope="col">Highest</th>}
+              {has("higherStudies") && <th scope="col">Higher studies</th>}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.slice(0, 12).map((r, i) => (
+              <tr key={`${r.year}-${r.programme}-${i}`}>
+                <th scope="row">{r.year ?? "—"}</th>
+                {has("programme") && <td>{r.programme ?? "—"}</td>}
+                {has("placed") && <td>{r.placed !== null ? `${r.placed.toLocaleString("en-IN")}${r.total ? ` of ${r.total.toLocaleString("en-IN")}` : ""}${pct(r)}` : "—"}</td>}
+                {has("median") && <td className={s.strong}>{r.median !== null ? `${lakh(r.median)} / yr` : "—"}</td>}
+                {has("highest") && <td>{r.highest !== null ? `${lakh(r.highest)} / yr` : "—"}</td>}
+                {has("higherStudies") && <td>{r.higherStudies?.toLocaleString("en-IN") ?? "—"}</td>}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>From the college&apos;s mandatory disclosures to AICTE.</p>
+    </section>
   );
 }

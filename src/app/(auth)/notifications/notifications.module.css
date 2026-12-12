@@ -1,0 +1,31 @@
+.page { max-width: 780px; margin: 0 auto; padding: 28px 0 72px; display: flex; flex-direction: column; gap: 18px; }
+.head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.head h1 { margin: 0; font-size: clamp(26px, 3vw, 34px); letter-spacing: -.02em; line-height: 1.1; }
+.head p { margin: 6px 0 0; color: var(--mute); font-size: 15px; }
+
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.tabs { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); }
+.tabs a { padding: 6px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--soft); }
+.tabs a:hover { color: var(--paper); background: var(--panel-2); }
+.tabs a[aria-current="page"] { background: var(--paper); color: var(--ink); }
+
+.empty { margin: 0; padding: 32px 20px; text-align: center; color: var(--mute); background: var(--panel); border: 1px dashed var(--line-2); border-radius: var(--r-lg); }
+
+.list { list-style: none; margin: 0; padding: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--card-shadow); overflow: hidden; }
+.item { display: flex; align-items: flex-start; gap: 12px; padding: 16px 18px; }
+.item + .item { border-top: 1px solid var(--line); }
+.item[data-unread] { background: color-mix(in srgb, var(--blue) 5%, var(--panel)); }
+.dot { flex: none; width: 8px; height: 8px; margin-top: 7px; border-radius: 50%; background: transparent; }
+.item[data-unread] .dot { background: var(--blue); }
+.text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.title { font-size: 15px; font-weight: 600; color: var(--paper); line-height: 1.4; overflow-wrap: anywhere; }
+.title a { color: inherit; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
+.title a:hover { text-decoration-color: currentColor; }
+.body { margin: 0; font-size: 14px; color: var(--soft); line-height: 1.5; overflow-wrap: anywhere; }
+.meta { font-size: 12px; color: var(--mute); }
+.markBtn { flex: none; border: 0; background: none; padding: 4px 0; font: inherit; font-size: 13px; font-weight: 600; color: var(--blue); cursor: pointer; white-space: nowrap; }
+.markBtn:hover { text-decoration: underline; }
+.markBtn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
+
+.pager { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; }
+.pager a { color: var(--blue); }

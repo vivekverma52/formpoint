@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { Figtree } from "next/font/google";
+import { Archivo, Figtree } from "next/font/google";
 import { GeistMono } from "geist/font/mono";
 // Hero headline font (homepage only), kept from the original design.
 import "@fontsource-variable/bricolage-grotesque";
@@ -9,6 +9,7 @@ import { StarDefs, themeInitScript } from "@/components/ui";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Intro, introInitScript } from "@/components/layout/Intro";
+import { VisitorTracker } from "@/components/layout/VisitorTracker";
 import { CompareTray } from "@/components/shortlist/ShortlistControls";
 import { getCollegeIndex } from "@/lib/api";
 import { SITE } from "@/lib/site";
@@ -19,6 +20,9 @@ import { Providers } from "./providers";
  * Self-hosted at build time by next/font: no requests to Google from visitors.
  */
 const body = Figtree({ subsets: ["latin"], variable: "--font-body", display: "swap" });
+/** Footer wordmark only: a grotesque with a width axis, used extra-condensed so the word is as tall as possible
+ *  across the screen width. Not preloaded: it's below the fold, so it shouldn't compete with the page's own files. */
+const wordmark = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-wordmark", display: "swap", preload: false });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -45,7 +49,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const index = await getCollegeIndex();
   const names = Object.fromEntries(index.map((c) => [c.slug, c.name]));
   return (
-    <html lang="en-IN" className={`${body.variable} ${GeistMono.variable}`} suppressHydrationWarning>
+    <html lang="en-IN" className={`${body.variable} ${GeistMono.variable} ${wordmark.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script dangerouslySetInnerHTML={{ __html: introInitScript }} />
@@ -59,6 +63,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <main id="main">{children}</main>
           <Footer />
           <CompareTray names={names} />
+          <VisitorTracker />
         </Providers>
       </body>
     </html>

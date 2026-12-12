@@ -6,14 +6,22 @@
  * the rest point at their section on the category page until those pages exist.
  */
 import { collegesHref } from "../filters";
-import type { CourseKey } from "../types";
+import type { CourseKey, Stream } from "../types";
 import { COLLEGES, COURSES } from "./sample";
 
-export interface CategoryItem { label: string; note?: string; href?: string }
+export interface CategoryItem {
+  label: string;
+  note?: string;
+  href?: string;
+}
 
 export interface Category {
   slug: string;
   label: string;
+  /** One word for the header menu, e.g. "Engineering" (label is the full name, used on the category page). */
+  short: string;
+  /** The college stream this category maps to, for the header College menu (the home "All streams" table filtered by it). */
+  stream?: Stream;
   description: string;
   counselling: CategoryItem[];
   colleges: CategoryItem[];
@@ -46,6 +54,8 @@ export const CATEGORIES: Category[] = [
   {
     slug: "engineering-technology",
     label: "Engineering & Technology",
+    short: "Engineering",
+    stream: "Engineering",
     description: "Engineering entrance exams, counselling rounds, colleges and courses in one place.",
     counselling: [item("JoSAA", "IITs, NITs, IIITs and GFTIs"), item("CSAB", "Special rounds for NITs and GFTIs"), item("MHT CET CAP", "Maharashtra"), item("WBJEE counselling", "West Bengal"), item("KCET counselling", "Karnataka"), item("COMEDK UGET counselling", "Karnataka private colleges")],
     colleges: [college("iit-madras"), college("iit-delhi"), college("iit-bombay"), college("nit-trichy"), college("bits-pilani"), college("iiit-hyderabad")],
@@ -55,6 +65,8 @@ export const CATEGORIES: Category[] = [
   {
     slug: "management-mba",
     label: "Management & MBA",
+    short: "Management",
+    stream: "Management",
     description: "MBA and BBA entrance exams, admission rounds and top business schools.",
     counselling: [item("IIM Common Admission Process", "Participating IIMs"), item("MAH MBA CET CAP", "Maharashtra"), item("TANCET MBA counselling", "Tamil Nadu"), item("CMAT counselling", "AICTE-approved colleges")],
     colleges: [college("iim-ahmedabad"), college("iim-bangalore"), college("fms-delhi")],
@@ -64,6 +76,8 @@ export const CATEGORIES: Category[] = [
   {
     slug: "medicine-healthcare",
     label: "Medicine & Healthcare",
+    short: "Medical",
+    stream: "Medical",
     description: "NEET, medical counselling and colleges for MBBS, nursing and allied health.",
     counselling: [item("MCC NEET UG counselling", "All-India quota seats"), item("MCC NEET PG counselling", "All-India quota seats"), item("State quota counselling", "State medical seats"), item("AACCC counselling", "AYUSH courses")],
     colleges: [college("aiims-delhi"), college("cmc-vellore")],
@@ -73,6 +87,8 @@ export const CATEGORIES: Category[] = [
   {
     slug: "law",
     label: "Law",
+    short: "Law",
+    stream: "Law",
     description: "Law entrance exams, NLU counselling, law schools and courses.",
     counselling: [item("CLAT counselling", "Consortium of NLUs"), item("AILET admissions", "NLU Delhi"), item("MH CET Law CAP", "Maharashtra")],
     colleges: [college("nlsiu")],
@@ -82,6 +98,7 @@ export const CATEGORIES: Category[] = [
   {
     slug: "government-jobs-civil-services",
     label: "Government Jobs & Civil Services",
+    short: "Government",
     description: "Civil services and government recruitment exams, with guidance at each stage.",
     counselling: [item("UPSC civil services guidance", "Prelims, mains and interview"), item("State PSC guidance"), item("SSC exam guidance")],
     colleges: [item("LBSNAA, Mussoorie", "Training academy for civil services"), item("Indian Institute of Public Administration", "New Delhi")],
@@ -91,6 +108,7 @@ export const CATEGORIES: Category[] = [
   {
     slug: "banking-insurance",
     label: "Banking & Insurance",
+    short: "Banking",
     description: "Bank and insurance recruitment exams, training institutes and related courses.",
     counselling: [item("IBPS recruitment guidance", "PO, Clerk and SO"), item("SBI PO interview guidance"), item("RBI Grade B guidance")],
     colleges: [item("NIBM Pune", "National Institute of Bank Management"), item("IIBF Mumbai", "Indian Institute of Banking & Finance"), item("National Insurance Academy", "Pune")],
@@ -100,6 +118,7 @@ export const CATEGORIES: Category[] = [
   {
     slug: "teaching-education",
     label: "Teaching & Education",
+    short: "Teaching",
     description: "Teacher eligibility tests, B.Ed admissions and education colleges.",
     counselling: [item("B.Ed counselling", "State admission rounds"), item("D.El.Ed counselling", "State admission rounds")],
     colleges: [item("Regional Institutes of Education", "NCERT"), item("Jamia Millia Islamia", "Faculty of Education"), item("Banaras Hindu University", "Faculty of Education")],
@@ -109,6 +128,8 @@ export const CATEGORIES: Category[] = [
   {
     slug: "commerce-finance-accounting",
     label: "Commerce, Finance & Accounting",
+    short: "Commerce",
+    stream: "Commerce",
     description: "Commerce colleges, professional courses like CA and CS, and their entrance forms.",
     counselling: [item("DU CSAS (UG)", "Delhi University, via CUET UG"), item("Career guidance for CA, CS and CMA")],
     colleges: [college("srcc"), college("christ")],
@@ -118,6 +139,7 @@ export const CATEGORIES: Category[] = [
   {
     slug: "school-university-entrance",
     label: "School & University Entrance",
+    short: "Entrance",
     description: "School admission tests and central university entrance exams.",
     counselling: [item("DU CSAS (UG)", "Delhi University"), item("Navodaya admissions", "Class 6 and 9"), item("Sainik School admissions", "Class 6 and 9")],
     colleges: [item("Delhi University"), item("Banaras Hindu University"), item("Jawaharlal Nehru University")],
@@ -127,6 +149,7 @@ export const CATEGORIES: Category[] = [
   {
     slug: "railways-psu",
     label: "Railways & PSU",
+    short: "Railways",
     description: "Railway recruitment exams and PSU jobs, including recruitment through GATE.",
     counselling: [item("RRB document verification guidance"), item("PSU recruitment through GATE")],
     colleges: [item("National Academy of Indian Railways", "Vadodara"), item("IRICEN", "Pune")],
@@ -136,6 +159,7 @@ export const CATEGORIES: Category[] = [
   {
     slug: "defence-police",
     label: "Defence & Police",
+    short: "Defence",
     description: "Defence and police entrance exams, SSB guidance and training academies.",
     counselling: [item("SSB interview guidance", "Army and Navy"), item("AFSB interview guidance", "Air Force")],
     colleges: [item("National Defence Academy", "Khadakwasla, Pune"), item("Indian Military Academy", "Dehradun"), item("Officers Training Academy", "Chennai"), item("SVP National Police Academy", "Hyderabad")],

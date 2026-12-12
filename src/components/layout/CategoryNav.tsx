@@ -18,8 +18,9 @@ const TABS: { key: SectionKey; label: string; icon: IconName; color: string }[] 
 ];
 
 /**
- * Header row of four buttons (Forms, Counselling, College, Course). Clicking one opens a panel:
- * the categories on the left, and the chosen category's items for that button on the right.
+ * Header row of four buttons (Forms, Counselling, College, Course). Clicking one opens a panel.
+ * Forms, Counselling, Course: the categories on the left, the chosen category's items on the right.
+ * College: just the streams in one row; each opens the home "All streams" table filtered to that stream.
  */
 export function CategoryNav({ children }: { children?: ReactNode }) {
   const [tab, setTab] = useState<SectionKey | null>(null);
@@ -30,6 +31,11 @@ export function CategoryNav({ children }: { children?: ReactNode }) {
   const pathname = usePathname();
 
   useEffect(() => setTab(null), [pathname]);
+  // Which stream the home "All streams" table is showing (from ?stream=), to highlight its tile in the College menu.
+  const [curStream, setCurStream] = useState<string | null>(null);
+  useEffect(() => {
+    if (tab === "colleges") setCurStream(pathname === "/" ? new URLSearchParams(window.location.search).get("stream") : null);
+  }, [tab, pathname]);
   useEffect(() => {
     if (!tab) return;
     const onDoc = (e: MouseEvent) => { if (!root.current?.contains(e.target as Node)) setTab(null); };
@@ -90,8 +96,43 @@ export function CategoryNav({ children }: { children?: ReactNode }) {
         </div>
       </div>
 
-      <div id="category-panel" className={s.panel} hidden={!sec}>
-        {sec && cat && (
+      <div id="category-panel" className={s.panel} data-kind={sec?.key} hidden={!sec}>
+        {sec && cat && (sec.key === "colleges" ? (
+          /* College: a black strip of white tiles (icon + one word). Each opens the home "All streams" table with its
+             Stream filter set (categories without a college stream open their category page's colleges). */
+          <div className={cx(s.inner, s.innerRow)}>
+            <nav aria-label="Colleges by stream">
+              <ul className={s.tiles}>
+                <li>
+                  <Link href={streamHref()} className={s.tile} style={{ "--ic": "#52525b" } as CSSProperties} onClick={() => setTab(null)}>
+                    <span className={s.tileIcon}><Icon name="grid" size={18} /></span>
+                    <span className={s.tileLabel}>All streams</span>
+                  </Link>
+                </li>
+                {CATEGORIES.map((c) => {
+                  const [icon, color] = TILE_ICON[c.slug] ?? (["cap", "#2563eb"] as const);
+                  const on = !!c.stream && c.stream === curStream;
+                  return (
+                    <li key={c.slug}>
+                      <Link
+                        href={c.stream ? streamHref(c.stream) : `/category/${c.slug}#${sec.id}`}
+                        className={s.tile}
+                        style={{ "--ic": color } as CSSProperties}
+                        title={c.label}
+                        aria-current={on ? "true" : undefined}
+                        onClick={() => setTab(null)}
+                      >
+                        <span className={s.tileIcon}><Icon name={icon} size={18} /></span>
+                        <span className={s.tileLabel}>{c.short}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+          </div>
+        ) : (
+          /* Forms, Counselling, Course: categories on the left, the chosen category's items on the right. */
           <div className={s.inner}>
             <ul className={s.cats} aria-label="Categories">
               {CATEGORIES.map((c) => (
@@ -103,20 +144,14 @@ export function CategoryNav({ children }: { children?: ReactNode }) {
                     onClick={() => setCatSlug(c.slug)}
                     onPointerEnter={(e) => e.pointerType === "mouse" && setCatSlug(c.slug)}
                   >
-                    {c.label}
+                    <span title={c.label}>{c.short}</span>
                     <Icon name="chevronRight" size={14} />
                   </button>
                 </li>
               ))}
             </ul>
             <section className={s.items} aria-labelledby="category-panel-title">
-              <div className={s.head}>
-                <div>
-                  <span className={s.eyebrow}>{sec.title}</span>
-                  <b id="category-panel-title">{cat.label}</b>
-                </div>
-                <Link href={`/category/${cat.slug}#${sec.id}`} className={s.all}>View all <Icon name="arrowRight" size={14} /></Link>
-              </div>
+              <PanelHead cat={cat} sec={sec} />
               <ul className={s.list}>
                 {cat[sec.key].map((it) => (
                   <li key={it.label}>
@@ -129,8 +164,42 @@ export function CategoryNav({ children }: { children?: ReactNode }) {
               </ul>
             </section>
           </div>
-        )}
+        ))}
       </div>
+    </div>
+  );
+}
+
+/** College menu tiles: an icon and its colour per category (the icon sits in a soft box of that colour). */
+const TILE_ICON: Record<string, readonly [IconName, string]> = {
+  "engineering-technology": ["engineering", "#2563eb"],
+  "management-mba": ["management", "#047857"],
+  "medicine-healthcare": ["medical", "#e11d48"],
+  law: ["law", "#475569"],
+  "government-jobs-civil-services": ["landmark", "#4f46e5"],
+  "banking-insurance": ["banknote", "#0f766e"],
+  "teaching-education": ["presentation", "#dc2626"],
+  "commerce-finance-accounting": ["commerce", "#7c3aed"],
+  "school-university-entrance": ["pencil", "#a21caf"],
+  "railways-psu": ["train", "#b45309"],
+  "defence-police": ["shield", "#15803d"],
+};
+
+/** The home page "All streams" table (Top universities), optionally filtered to one stream; lands on the table itself. */
+const streamHref = (stream?: string) => (stream ? `/?stream=${encodeURIComponent(stream)}#all-streams` : "/#all-streams");
+
+type Cat = (typeof CATEGORIES)[number];
+type Sec = (typeof CATEGORY_SECTIONS)[number];
+
+/** Panel heading: section name, the chosen category, and "View all". */
+function PanelHead({ cat, sec }: { cat: Cat; sec: Sec }) {
+  return (
+    <div className={s.head}>
+      <div>
+        <span className={s.eyebrow}>{sec.title}</span>
+        <b id="category-panel-title" title={cat.label}>{cat.short}</b>
+      </div>
+      <Link href={`/category/${cat.slug}#${sec.id}`} className={s.all}>View all <Icon name="arrowRight" size={14} /></Link>
     </div>
   );
 }

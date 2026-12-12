@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { adminGet, adminSession } from "@/lib/admin";
+import { rowsOf } from "./ui";
 import s from "./admin.module.css";
 
 export const metadata = { title: "Dashboard" };
@@ -7,16 +8,21 @@ export const metadata = { title: "Dashboard" };
 /** Review queues at a glance. Counts come from each queue's list endpoint. */
 export default async function AdminDashboard() {
   const { token } = await adminSession();
-  const count = async (service: "auth" | "autofill" | "payment", path: string) => {
-    const r = await adminGet<unknown[]>(service, path, token);
-    return r.ok && Array.isArray(r.data) ? r.data.length : null;
+  const count = async (service: "auth" | "autofill" | "payment" | "notification", path: string, keep?: (r: Record<string, unknown>) => boolean) => {
+    const r = await adminGet<unknown>(service, path, token);
+    if (!r.ok || !(Array.isArray(r.data) || (r.data && typeof r.data === "object"))) return null;
+    const rows = rowsOf(r.data);
+    return keep ? rows.filter(keep).length : rows.length;
   };
-  const [claims, disclosures, notices, deletions, rewards] = await Promise.all([
+  const [claims, disclosures, notices, deletions, rewards, imports, leads, drafts] = await Promise.all([
     count("autofill", "/admin/claims?status=PENDING"),
     count("autofill", "/admin/disclosures?status=PENDING_REVIEW"),
     count("autofill", "/admin/notices?status=PENDING_REVIEW"),
     count("auth", "/admin/deletion-requests"),
     count("payment", "/admin/reward-claims?status=PENDING_REVIEW"),
+    count("autofill", "/admin/scholarships/import/candidates"),
+    count("autofill", "/admin/visitors/contact-captures"),
+    count("notification", "/admin/notifications/templates", (r) => String(r.status ?? "").toUpperCase() === "DRAFT"),
   ]);
   const tiles = [
     { href: "/admin/claims", n: claims, label: "College claims to review" },
@@ -24,6 +30,9 @@ export default async function AdminDashboard() {
     { href: "/admin/notices", n: notices, label: "Exam-date notices to review" },
     { href: "/admin/deletion-requests", n: deletions, label: "Account deletion requests" },
     { href: "/admin/reward-claims", n: rewards, label: "Reward claims to review" },
+    { href: "/admin/scholarships?tab=import", n: imports, label: "Scholarships waiting to import" },
+    { href: "/admin/leads", n: leads, label: "Help requests from visitors" },
+    { href: "/admin/notifications", n: drafts, label: "Template drafts to approve" },
   ];
   return (
     <>

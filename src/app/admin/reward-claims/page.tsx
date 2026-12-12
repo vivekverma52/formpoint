@@ -24,9 +24,12 @@ export default async function RewardClaimsPage({ searchParams }: SP) {
         <DataTable rows={Array.isArray(res.data) ? res.data : []} maxCols={6} empty="No claims waiting for review." actions={(r) => {
           const id = String(r.id ?? r.claimId ?? "");
           if (!id) return null;
+          const docId = typeof r.documentId === "string" ? r.documentId : null;
           // One form, two submit buttons: the clicked button supplies the status; points apply only on approve.
           return (
             <form action={adminAction} className={s.opForm} style={{ display: "inline-flex", gap: 6 }}>
+              {/* GET /admin/documents/{id}/file: the admin-only read that bypasses per-student ownership. */}
+              {docId && <a href={`/api/admin/documents/${encodeURIComponent(docId)}/file`} target="_blank" rel="noopener noreferrer" className={s.op}>View proof</a>}
               <input type="hidden" name="op" value="reward.review" />
               <input type="hidden" name="back" value={back} />
               <input type="hidden" name="id" value={id} />

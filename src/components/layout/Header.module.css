@@ -41,6 +41,14 @@
 
 @media (max-width: 760px) { .search { display: none; } .mSearch { display: grid; margin-left: auto; } }
 @media (max-width: 520px) { .share, .divider { display: none; } .login { padding-inline: 16px; } }
+/* Signed in: "My account" text on wider screens, a round person icon on phones. */
+.login [data-icon] { display: none; }
+@media (max-width: 520px) {
+  .row { gap: 8px; }
+  .login[data-signed-in] { width: 42px; padding: 0; }
+  .login[data-signed-in] [data-label] { display: none; }
+  .login[data-signed-in] [data-icon] { display: block; }
+}
 /* "Login" is a button (it opens the sign-in popup): reset native button styling so it matches the link look. */
 button.login { border: 0; cursor: pointer; font-family: inherit; }
 button.login:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }

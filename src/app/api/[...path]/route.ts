@@ -3,8 +3,9 @@
  * (lib/backend/services.ts) with the access token from the httpOnly cookie as a Bearer header.
  *
  * - One automatic retry after a 401: refresh the session, then resend.
- * - Never proxies /internal/** (network-isolated by design) or the endpoints that issue tokens:
- *   those go through /api/session/* and server actions, which keep tokens in cookies.
+ * - Never proxies /internal/** (network-isolated by design), the Razorpay webhook (Razorpay calls payment-service
+ *   directly) or the endpoints that issue tokens: those go through /api/session/* and server actions, which keep
+ *   tokens in cookies.
  */
 import { NextResponse, type NextRequest } from "next/server";
 import { baseUrl, serviceFor } from "@/lib/backend/services";
@@ -13,7 +14,12 @@ import { refreshTokens } from "@/lib/backend/session-core";
 
 export const dynamic = "force-dynamic";
 
-const BLOCKED = [/^\/internal(\/|$)/, /^\/auth\/(login|register|refresh|logout)$/, /^\/auth\/google\/callback$/];
+const BLOCKED = [
+  /^\/internal(\/|$)/,
+  /^\/payments\/webhook(\/|$)/,
+  /^\/auth\/(login|register|refresh|logout)$/,
+  /^\/auth\/google\/(login|callback)$/,
+];
 /** Response headers worth passing back (files need type + disposition). */
 const PASS_HEADERS = ["content-type", "content-disposition", "content-length", "cache-control", "etag", "last-modified"];
 

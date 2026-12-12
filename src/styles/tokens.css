@@ -24,6 +24,8 @@
   --green: #45d19a;
   --red: #ff7474;
   --amber: #f2c562;
+  /* Footer's striped FormPoint wordmark: the brand trio left to right, same as the banner titles (same in both themes). */
+  --wordmark: linear-gradient(90deg, #2563eb 0%, #7c3aed 50%, #ff7a45 100%);
   --on-c: #07111f;
 
   --f-display: var(--font-body), "Helvetica Neue", Arial, sans-serif;

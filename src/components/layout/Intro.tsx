@@ -23,7 +23,7 @@ export function Intro() {
 
   useEffect(() => {
     if (document.documentElement.classList.contains("no-intro")) { setDone(true); return; }
-    const t = window.setTimeout(() => setDone(true), 7400);
+    const t = window.setTimeout(() => setDone(true), 2700);
     return () => window.clearTimeout(t);
   }, []);
 

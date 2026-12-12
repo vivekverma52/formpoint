@@ -5,7 +5,7 @@ import { ACCESS_COOKIE, REFRESH_COOKIE, refreshTokens, sessionCookies } from "@/
 import type { CourseKey } from "@/lib/types";
 
 /** Pages that need a signed-in user. */
-const PROTECTED = ["/account", "/profile", "/admin", "/applications", "/wallet"];
+const PROTECTED = ["/account", "/profile", "/admin", "/applications", "/wallet", "/notifications"];
 /** Pages a signed-in user shouldn't see (they go straight to their account instead). */
 const GUEST_ONLY = ["/login", "/register"];
 
@@ -15,6 +15,8 @@ export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   if (pathname === "/colleges") return canonicalListing(req);
   if (matches(pathname, PROTECTED)) return requireSession(req);
+  // Google's return page must run even when already signed in: a redirect would carry the #tokens along.
+  if (pathname === "/login/google") return NextResponse.next();
   if (matches(pathname, GUEST_ONLY) && req.cookies.get(REFRESH_COOKIE)) {
     const next = req.nextUrl.searchParams.get("next");
     const url = req.nextUrl.clone();

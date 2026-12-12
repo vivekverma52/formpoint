@@ -24,6 +24,18 @@ export function sessionCookies(t: TokenResponse): CookieSpec[] {
   ];
 }
 
+/** Where to go after Google sign-in: set before leaving for auth-service, read once by POST /api/session. */
+export const GOOGLE_NEXT_COOKIE = "fp_gnext";
+export function googleNextCookie(next: string) {
+  return { value: next, options: { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax" as const, path: "/api/session", maxAge: 600 } };
+}
+
+/** Seconds until a JWT expires, from its exp claim (null if it has none). */
+export function secondsLeft(jwt: string): number | null {
+  const exp = readClaims(jwt)?.exp;
+  return typeof exp === "number" ? Math.floor(exp - Date.now() / 1000) : null;
+}
+
 export function clearedCookies(): CookieSpec[] {
   return [ACCESS_COOKIE, REFRESH_COOKIE].map((name) => ({ name, value: "", options: base(0) }));
 }

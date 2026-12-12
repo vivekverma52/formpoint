@@ -27,6 +27,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl("/forms"), changeFrequency: "daily", priority: 0.8 },
     { url: absoluteUrl("/directory"), changeFrequency: "weekly", priority: 0.7 },
     { url: absoluteUrl("/exams"), changeFrequency: "daily", priority: 0.8 },
+    { url: absoluteUrl("/scholarships"), changeFrequency: "weekly", priority: 0.7 },
     ...CATEGORIES.map((c) => ({ url: absoluteUrl(`/category/${c.slug}`), changeFrequency: "weekly" as const, priority: 0.8 })),
     ...listings,
     ...colleges.map((c) => ({ url: absoluteUrl(`/college/${c.slug}`), lastModified: c.updatedAt, changeFrequency: "weekly" as const, priority: 0.9 })),

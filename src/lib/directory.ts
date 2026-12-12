@@ -148,21 +148,97 @@ export const getStates = cache(async (): Promise<RefOption[]> => {
   }
 });
 
-/** Planned GET /colleges/{id}/courses. Empty until it exists and colleges add courses: the page then hides the section. */
-export const getCollegeCourses = cache(async (id: string): Promise<CourseDetail[]> => {
+/**
+ * A college's courses and fees for its public page. There is no public read yet: GET /colleges/{id}/courses
+ * is COLLEGE_ADMIN-only (Microservices Reference), so a visitor's request is always refused. Returns [] (the
+ * page says the college hasn't added courses) until autofill-service adds a public endpoint; fetch it here then.
+ */
+export const getCollegeCourses = cache(async (_id: string): Promise<CourseDetail[]> => []);
+
+/**
+ * Public discount banners. GET /colleges/{id}/offers is the COLLEGE_ADMIN listing (inactive offers included);
+ * the reference says the public summary is planned at a separate path. [] until it exists.
+ */
+export const getCollegeOffers = cache(async (_id: string): Promise<OfferSummary[]> => []);
+
+/* ---------- Rankings and placements (public: GET /colleges/{id}/rankings, /placements) ----------
+ * ASSUMED SHAPES: the Microservices Reference names the endpoints ("NAAC/NBA/NIRF rank history",
+ * "placement stats") but not their fields; the readers below accept the likely names. Salary fields ending
+ * in "Paise" are paise (the platform rule); a plain salary number is taken as rupees, as AICTE disclosures
+ * report it. Confirm both against the DTOs. */
+
+export interface RankingEntry {
+  agency: string;
+  /** e.g. "Engineering", "Overall", "University". */
+  category: string | null;
+  year: number | null;
+  /** "#12" for a rank, or the grade itself (NAAC "A++", NBA "Accredited"). */
+  result: string;
+}
+
+export interface PlacementRow {
+  year: string | null;
+  programme: string | null;
+  placed: number | null;
+  total: number | null;
+  /** Rupees. */
+  median: number | null;
+  highest: number | null;
+  higherStudies: number | null;
+}
+
+type Json = Record<string, unknown>;
+const txt = (...v: unknown[]) => { for (const x of v) if (typeof x === "string" && x.trim()) return x.trim(); return null; };
+const int = (...v: unknown[]) => { for (const x of v) { const n = typeof x === "string" ? Number(x) : x; if (typeof n === "number" && Number.isFinite(n) && n >= 0) return n; } return null; };
+const rowsOf = (raw: unknown): Json[] => {
+  const list = Array.isArray(raw) ? raw : raw && typeof raw === "object" ? ((raw as Json).items ?? (raw as Json).content ?? (raw as Json).rankings ?? (raw as Json).placements) : null;
+  return Array.isArray(list) ? list.filter((r): r is Json => Boolean(r) && typeof r === "object") : [];
+};
+const rupeesOf = (r: Json, base: string) => {
+  const paise = int(r[`${base}Paise`], r[`${base}SalaryPaise`]);
+  return paise !== null ? paise / 100 : int(r[base], r[`${base}Salary`], r[`${base}Package`]);
+};
+
+export function readRankings(raw: unknown): RankingEntry[] {
+  return rowsOf(raw).flatMap((r) => {
+    const agency = txt(r.agency, r.rankingBody, r.body, r.source, r.framework);
+    const rank = int(r.rank, r.rankValue, r.position);
+    const grade = txt(r.grade, r.band, r.status, r.accreditationStatus, r.score);
+    if (!agency || (rank === null && !grade)) return [];
+    return [{
+      agency: agency.toUpperCase(),
+      category: txt(r.category, r.discipline, r.rankingCategory, r.programme, r.stream),
+      year: int(r.year, r.rankingYear, r.cycleYear),
+      result: rank !== null ? `#${rank}` : grade!,
+    }];
+  }).sort((a, b) => a.agency.localeCompare(b.agency) || (b.year ?? 0) - (a.year ?? 0));
+}
+
+export function readPlacements(raw: unknown): PlacementRow[] {
+  return rowsOf(raw).map((r) => ({
+    year: txt(r.academicYear, r.year, r.batch) ?? (int(r.year) !== null ? String(int(r.year)) : null),
+    programme: txt(r.programme, r.program, r.course, r.courseName, r.level, r.programLevel),
+    placed: int(r.placed, r.studentsPlaced, r.placedCount, r.noPlaced),
+    total: int(r.total, r.graduating, r.studentsGraduated, r.eligible, r.totalStudents, r.graduatedCount),
+    median: rupeesOf(r, "median"),
+    highest: rupeesOf(r, "highest"),
+    higherStudies: int(r.higherStudies, r.studentsHigherStudies, r.higherStudiesCount),
+  })).filter((p) => p.placed !== null || p.median !== null || p.highest !== null)
+    .sort((a, b) => (b.year ?? "").localeCompare(a.year ?? ""));
+}
+
+/** Empty when the college has none (or the endpoint is unreachable): the page then leaves the section out. */
+export const getCollegeRankings = cache(async (id: string): Promise<RankingEntry[]> => {
   try {
-    const rows = await backendFetch<CourseDetail[]>("autofill", `/colleges/${encodeURIComponent(id)}/courses`, { next: { revalidate: 3600, tags: [`directory:${id}`] } });
-    return Array.isArray(rows) ? rows : [];
+    return readRankings(await backendFetch<unknown>("autofill", `/colleges/${encodeURIComponent(id)}/rankings`, { next: { revalidate: 86400, tags: [`directory:${id}`] } }));
   } catch {
     return [];
   }
 });
 
-/** Planned GET /colleges/{id}/offers (public discount banners). Empty until the endpoint exists. */
-export const getCollegeOffers = cache(async (id: string): Promise<OfferSummary[]> => {
+export const getCollegePlacements = cache(async (id: string): Promise<PlacementRow[]> => {
   try {
-    const rows = await backendFetch<OfferSummary[]>("autofill", `/colleges/${encodeURIComponent(id)}/offers`, { next: { revalidate: 3600, tags: [`directory:${id}`] } });
-    return Array.isArray(rows) ? rows : [];
+    return readPlacements(await backendFetch<unknown>("autofill", `/colleges/${encodeURIComponent(id)}/placements`, { next: { revalidate: 86400, tags: [`directory:${id}`] } }));
   } catch {
     return [];
   }

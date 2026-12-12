@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { rupees } from "@/lib/format";
 import { adminAction } from "./actions";
 import s from "./admin.module.css";
 
@@ -18,17 +19,21 @@ export function cell(v: unknown): string {
   return String(v);
 }
 
-const label = (k: string) => k.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+/** The platform keeps money in paise: show `…Paise` numbers as rupees, and drop "Paise" from the label. */
+const money = (k: string, v: unknown) => (k.endsWith("Paise") && typeof v === "number" ? rupees(v) : cell(v));
+const label = (k: string) => k.replace(/Paise$/, "").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
 
 /**
  * Table for API rows whose exact fields the docs don't list: columns come from the data itself
  * (union of keys, `id` first, at most `maxCols`), so a different response shape still renders.
  */
-export function DataTable({ rows, actions, link, maxCols = 7, empty = "Nothing here." }: {
-  rows: Row[]; actions?: (r: Row) => ReactNode; link?: (r: Row) => string | null; maxCols?: number; empty?: string;
+export function DataTable({ rows, actions, link, columns, omit = [], maxCols = 7, empty = "Nothing here." }: {
+  rows: Row[]; actions?: (r: Row) => ReactNode; link?: (r: Row) => string | null;
+  /** Fixed columns in this order (the link goes on the first). Default: derived from the data, `id` first. */
+  columns?: string[]; omit?: string[]; maxCols?: number; empty?: string;
 }) {
   if (!rows.length) return <p className={s.empty}>{empty}</p>;
-  const keys = [...new Set(rows.flatMap((r) => Object.keys(r)))].sort((a, b) => (a === "id" ? -1 : b === "id" ? 1 : 0)).slice(0, maxCols);
+  const keys = columns ?? [...new Set(rows.flatMap((r) => Object.keys(r)))].filter((k) => !omit.includes(k)).sort((a, b) => (a === "id" ? -1 : b === "id" ? 1 : 0)).slice(0, maxCols);
   return (
     <div className={s.tableWrap}>
       <table className={s.table}>
@@ -39,7 +44,7 @@ export function DataTable({ rows, actions, link, maxCols = 7, empty = "Nothing h
             return (
               <tr key={String(r.id ?? i)}>
                 {keys.map((k, j) => (
-                  <td key={k} title={cell(r[k])}>{j === 0 && href ? <Link href={href} className={s.rowLink}>{cell(r[k])}</Link> : cell(r[k])}</td>
+                  <td key={k} title={money(k, r[k])}>{j === 0 && href ? <Link href={href} className={s.rowLink}>{money(k, r[k])}</Link> : money(k, r[k])}</td>
                 ))}
                 {actions && <td className={s.rowActions}>{actions(r)}</td>}
               </tr>
@@ -51,11 +56,35 @@ export function DataTable({ rows, actions, link, maxCols = 7, empty = "Nothing h
   );
 }
 
+/** Rows from a list response: a plain array, or a page object with items/content. Non-objects are dropped. */
+export function rowsOf(data: unknown): Row[] {
+  const list = Array.isArray(data) ? data : data && typeof data === "object" ? ((data as Row).items ?? (data as Row).content ?? (data as Row).data) : null;
+  return Array.isArray(list) ? list.filter((r): r is Row => !!r && typeof r === "object" && !Array.isArray(r)) : [];
+}
+
+/** Columns for rows of unknown shape: `first` (when present) lead, then the rest in data order, minus `omit`. */
+export function columnsOf(rows: Row[], first: string[], omit: string[] = [], max = 7): string[] {
+  const all = [...new Set(rows.flatMap((r) => Object.keys(r)))].filter((k) => !omit.includes(k));
+  return [...first.filter((k) => all.includes(k)), ...all.filter((k) => !first.includes(k))].slice(0, max);
+}
+
+/** Previous / Page n / Next links for lists fetched with limit = page size + 1. */
+export function Pager({ page, hasNext, href }: { page: number; hasNext: boolean; href: (p: number) => string }) {
+  if (page <= 1 && !hasNext) return null;
+  return (
+    <div className={s.toolbar}>
+      {page > 1 && <Link href={href(page - 1)}>← Previous</Link>}
+      <span style={{ color: "var(--mute)", fontSize: 14 }}>Page {page}</span>
+      {hasNext && <Link href={href(page + 1)}>Next →</Link>}
+    </div>
+  );
+}
+
 /** Key/value list for one record (e.g. an account), showing every field returned. */
 export function Facts({ data }: { data: Row }) {
   return (
     <dl className={s.facts}>
-      {Object.entries(data).map(([k, v]) => <div key={k}><dt>{label(k)}</dt><dd>{cell(v)}</dd></div>)}
+      {Object.entries(data).map(([k, v]) => <div key={k}><dt>{label(k)}</dt><dd>{money(k, v)}</dd></div>)}
     </dl>
   );
 }

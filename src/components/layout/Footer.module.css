@@ -1,90 +1,94 @@
-/* Footer card: soft pastel top, link grid, copyright row, striped wordmark across the bottom.
-   On desktop the card is exactly one screen tall (below the sticky header); spacing tightens on short
-   screens and the wordmark takes whatever height is left. */
-.footer { --ft-pad: clamp(8px, 1.4vw, 16px); margin-top: 48px; padding: 0 var(--ft-pad) var(--ft-pad); }
-
-.card {
-  position: relative; isolation: isolate; overflow: hidden;
-  display: flex; flex-direction: column;
-  border: 1px solid var(--line); border-radius: clamp(20px, 2.4vw, 32px);
-  background:
-    radial-gradient(60% 55% at 12% 0%, rgb(147 197 253 / .22), transparent 70%),
-    radial-gradient(55% 50% at 92% 8%, rgb(240 171 252 / .18), transparent 70%),
-    var(--panel);
-  box-shadow: 0 1px 2px rgb(15 23 42 / .04), 0 30px 60px -40px rgb(124 58 237 / .45);
+/* Full-width footer on the page background (no card or band): a hairline on top, brand + five link columns, copyright line, and the
+   striped wordmark across the bottom, cropped partway down so the footer stays short; spacing tightens on short screens. */
+.footer {
+  display: flex; flex-direction: column; overflow: hidden;
+  margin-top: 48px;
+  /* Top hairline in the brand gradient, fading out at both ends. */
+  background: linear-gradient(90deg, transparent, #2563eb 20%, #7c3aed 50%, #ff7a45 80%, transparent) top / 100% 1px no-repeat;
+  /* Full bleed: cancel the body's side gutter so the line and wordmark reach the screen edges. */
+  margin-inline: calc(-1 * var(--gl)) calc(-1 * var(--gr));
 }
 .inner {
-  position: relative; z-index: 1; flex: none; width: 100%; max-width: var(--container); margin-inline: auto;
-  padding: clamp(24px, 4.2vh, 48px) 24px 0;
+  flex: none; width: 100%; max-width: var(--container); margin-inline: auto;
+  padding: clamp(28px, 5vh, 56px) 24px clamp(24px, 5vh, 56px);
 }
 
-/* ---------- Brand row ---------- */
-.brandRow {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 32px;
-  padding-bottom: clamp(18px, 3.2vh, 32px);
+/* ---------- Brand + links: brand on its own row until wide screens, then brand column + 5 link columns ---------- */
+.top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 3.4vh, 32px) 20px; }
+.brand { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; }
+@media (min-width: 720px) { .top { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (min-width: 1100px) {
+  .top { grid-template-columns: minmax(220px, 1.6fr) repeat(5, minmax(0, 1fr)); }
+  .brand { grid-column: auto; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 18px; }
 }
-.brand { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; min-width: 0; }
-.brand p { margin: 0; max-width: 48ch; font-size: 13.5px; line-height: 1.55; color: var(--soft); }
+
 .social { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; }
 .social a {
   display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px;
-  border: 1px solid var(--line-2); color: var(--paper);
-  background: color-mix(in srgb, var(--panel) 70%, transparent);
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  border: 1px solid var(--line-2); color: var(--paper); background: var(--panel);
   box-shadow: 0 1px 2px rgb(15 23 42 / .06);
   transition: transform .2s, border-color .2s, color .2s, box-shadow .2s;
 }
 .social a:hover { transform: translateY(-2px); border-color: color-mix(in srgb, #7c3aed 40%, var(--line-2)); color: #7c3aed; box-shadow: 0 8px 16px -10px rgb(124 58 237 / .6); }
 .social a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
-/* ---------- Links: 2 columns on phones, 4 x 2 on tablets/laptops, one row of 8 on wide screens ---------- */
-.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(18px, 3vh, 28px) 20px; }
-@media (min-width: 700px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (min-width: 1280px) { .grid { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
-.h { margin: 0 0 clamp(8px, 1.4vh, 12px); font-size: 13.5px; font-weight: 600; color: var(--paper); font-family: var(--f-body); letter-spacing: 0; }
-.grid ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: clamp(5px, .9vh, 8px); }
-.grid a { font-size: 13px; color: var(--soft); transition: color .15s; }
-.grid a:hover { color: #7c3aed; }
-.grid a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
+.h { margin: 0 0 clamp(8px, 1.4vh, 12px); font-size: 13.5px; font-weight: 700; color: var(--paper); font-family: var(--f-body); letter-spacing: 0; }
+/* Short brand-gradient bar under each column heading (ties the links to the wordmark below). */
+.h::after { content: ""; display: block; width: 18px; height: 2px; margin-top: 6px; border-radius: 2px; background: var(--wordmark); }
+.top ul:not(.social) { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: clamp(5px, .9vh, 8px); }
+.top nav a { display: inline-block; font-size: 13px; color: var(--soft); transition: color .15s, transform .15s; }
+.top nav a:hover { color: #7c3aed; transform: translateX(2px); }
+.top nav a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
 
-/* ---------- Copyright row ---------- */
+/* ---------- Copyright line ---------- */
 .bottom {
-  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px;
-  margin-top: clamp(18px, 3.4vh, 36px); padding: clamp(12px, 1.8vh, 16px) 0;
-  border-top: 1px solid color-mix(in srgb, var(--paper) 16%, transparent);
+  margin: clamp(20px, 3.6vh, 36px) 0 0; padding: clamp(12px, 1.8vh, 16px) 0;
+  border-top: 1px solid var(--line);
   font-size: 12.5px; color: var(--soft);
 }
-.heart { color: #e11d48; }
 
 /* ---------- Wordmark area ---------- */
-.mark { flex: none; position: relative; z-index: 0; }
-
-/* Desktop / laptop: the card is never taller than one screen (minus the sticky header and the outer gaps).
-   It is as tall as its content plus the whole wordmark when that fits; when it doesn't, only the wordmark
-   area shrinks, and "safe" alignment keeps the top of the letters so the card edge crops the bottoms. */
-@media (min-width: 900px) and (min-height: 560px) {
-  .card { max-height: calc(100svh - var(--header-h, 0px) - var(--ft-pad) - 12px); }
-  .mark { flex: 0 1 auto; min-height: 72px; display: flex; flex-direction: column; justify-content: safe flex-end; overflow: hidden; }
-}
+/* Clips the wordmark's top along the short letters (FooterWordmark pulls the text up), so it has a flat top edge,
+   and its bottom partway down the letters (FooterWordmark's SHOW), where the footer ends. The footer is only as
+   tall as its content: links, copyright, a gap, then the cropped wordmark. */
+.mark { flex: none; overflow: hidden; margin-top: clamp(8px, 2vh, 20px); }
 
 /* ---------- Striped wordmark ----------
-   Huge "FormPoint" filled with fine horizontal lines in --paper (black in light theme, near-white in dark),
-   1px every 3px via background-clip: text, strongest at the top and fading downward. Edge to edge
-   (FooterWordmark sets the size), with the letter bottoms cropped by the card edge.
+   Huge, heavy "FormPoint" in the brand gradient (blue -> violet -> orange, left to right, like the banner titles),
+   cut into fine horizontal lines (two screen pixels on, one off) and fading out towards the bottom, edge to edge
+   (FooterWordmark sets the size). The capitals F and P are scaled
+   to the lowercase height (.cap) and the top is cut flat along the short letters (.mark clips the t's top and the
+   i's dot), so every letter starts on one line, and the box ends at the baseline: the letters show their full height.
 */
 .wordmark {
-  flex: none; padding-top: 12px;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  /* font-size + text-indent are set by FooterWordmark so the F and t touch the edges; 21vw is the pre-measure fallback.
-     No letter-spacing: canvas measures without it. */
-  font-weight: 700; font-size: 21vw; line-height: .9; letter-spacing: 0;
+  flex: none;
+  /* Archivo extra-condensed (from layout.tsx): narrow letters, so the word is much taller for the same width. */
+  font-family: var(--font-wordmark), "Helvetica Neue", Helvetica, Arial, sans-serif; font-stretch: 62.5%;
+  /* font-size + text-indent are set by FooterWordmark so the F and t touch the edges; 19vw is the pre-measure fallback.
+     Normal tracking: the condensed letters have tight spacing already (FooterWordmark accounts for any letter-spacing). */
+  font-weight: 900; font-size: 19vw; line-height: .9; letter-spacing: 0;
   text-align: left; white-space: nowrap; overflow: hidden; user-select: none; pointer-events: none;
-  margin-bottom: -.1em; /* crop just the letter bottoms */
-  color: transparent;
-  background: repeating-linear-gradient(to bottom, var(--paper) 0 1px, transparent 1px 3px);
+  margin-bottom: -.2em; /* pre-measure fallback; FooterWordmark ends the box exactly at the baseline */
+  /* Gradient fill clipped to the letters (solid orange where background-clip: text is unsupported). */
+  color: #ff7a45;
+  background: var(--wordmark);
   -webkit-background-clip: text; background-clip: text;
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / .55) 45%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / .55) 45%, transparent 100%);
+  -webkit-text-fill-color: transparent;
+  /* Lines: --stripe = one screen pixel (set by FooterWordmark; 1px before it runs), two on and one off. */
+  --stripes: repeating-linear-gradient(to bottom, #000 0 calc(var(--stripe, 1px) * 2), transparent calc(var(--stripe, 1px) * 2) calc(var(--stripe, 1px) * 3));
+  /* Fade over the visible part only: from the flat top line (--cut) to nearly nothing at the baseline (--crop from the bottom). */
+  --fade: linear-gradient(to bottom, #000 var(--cut, 0px), rgb(0 0 0 / .7) calc(var(--cut, 0px) + (100% - var(--cut, 0px) - var(--crop, 0px)) * .55), rgb(0 0 0 / .06) calc(100% - var(--crop, 0px)));
+  /* Both masks at once: only where there is a line AND the fade allows it. */
+  -webkit-mask-image: var(--stripes), var(--fade);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--stripes), var(--fade);
+  mask-composite: intersect;
 }
 
-@media (prefers-reduced-motion: reduce) { .social a { transition: none; } }
+/* Capitals F and P at the lowercase height (--cap = short-letter height / cap height, set by FooterWordmark). */
+.cap { font-size: calc(var(--cap, .73) * 1em); }
+
+@media (prefers-reduced-motion: reduce) {
+  .social a, .top nav a { transition: none; }
+  .top nav a:hover { transform: none; }
+}

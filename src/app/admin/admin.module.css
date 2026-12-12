@@ -34,6 +34,7 @@
 .opForm { display: inline-block; }
 .op { height: 32px; padding: 0 12px; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid var(--line-2); background: var(--panel); color: var(--paper); }
 .op:hover { background: var(--panel-2); }
+a.op { display: inline-flex; align-items: center; text-decoration: none; white-space: nowrap; }
 .op[data-tone="primary"] { background: #e8f7ef; border-color: #a7f3d0; color: #047857; }
 .op[data-tone="danger"] { background: #fdecec; border-color: #fecaca; color: #b91c1c; }
 
@@ -55,3 +56,18 @@
 .tile b { font-size: 26px; letter-spacing: -.02em; }
 .tile span { font-size: 14px; color: var(--mute); }
 .forbidden { padding: 48px 0; }
+
+/* Phase 3 forms: long text, full-width fields, notes, a guarded delete. */
+.form label[data-wide] { flex-basis: 100%; }
+.form textarea { min-height: 120px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--paper); font: inherit; font-size: 14px; line-height: 1.5; resize: vertical; }
+.form textarea[data-code] { font-family: var(--f-mono, ui-monospace, monospace); font-size: 13px; min-height: 200px; }
+.form .check { flex: 1 1 100%; flex-direction: row; align-items: center; gap: 8px; font-weight: 500; }
+.form .check input { width: 16px; height: 16px; }
+.note { margin: 0; font-size: 13px; color: var(--mute); }
+.note code { font-size: 12.5px; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; align-items: start; }
+.danger { border-color: rgba(207, 47, 47, .35); }
+.danger .btn { background: #b91c1c; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.tabs a { font-size: 14px; font-weight: 600; color: var(--soft); padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); }
+.tabs a[aria-current="page"] { background: var(--paper); border-color: var(--paper); color: var(--ink); }

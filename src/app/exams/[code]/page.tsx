@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Fragment } from "react";
 import { notFound } from "next/navigation";
 import { Breadcrumbs, Container } from "@/components/ui";
+import { HelpForm } from "@/components/layout/HelpForm";
 import { examName, getExam } from "@/lib/exams";
 import { STATUS_LABEL, formatDate, pretty, tierText } from "../format";
 import s from "../exams.module.css";
@@ -119,6 +120,7 @@ export default async function ExamPage({ params }: Props) {
               {e.examType && <><dt>Type</dt><dd>{pretty(e.examType)}</dd></>}
             </dl>
           </section>
+          <HelpForm context={`exam:${e.code}`} title={`Need help with ${examName(e)}?`} />
         </aside>
       </div>
     </Container>

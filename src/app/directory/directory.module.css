@@ -89,3 +89,11 @@
 .courseList .fee { font-size: 15px; font-weight: 600; color: var(--paper); white-space: nowrap; }
 .open { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #e8f7ef; color: #047857; margin-left: 6px; }
 .courseSide { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+
+/* Rankings and placements tables */
+.tableWrap { overflow-x: auto; margin-inline: -4px; }
+.dataTable { width: 100%; border-collapse: collapse; font-size: 14px; }
+.dataTable th, .dataTable td { padding: 10px 8px; text-align: left; border-top: 1px solid var(--line); white-space: nowrap; color: var(--soft); }
+.dataTable thead th { border-top: 0; padding-top: 0; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--mute); }
+.dataTable tbody th { font-weight: 600; color: var(--paper); }
+.dataTable .strong { font-weight: 700; color: var(--paper); }

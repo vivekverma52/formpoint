@@ -1,5 +1,5 @@
 /* Home "Top universities" explorer. Light surfaces, blue accents (no black fills). */
-.explorer { display: grid; gap: 12px; }
+.explorer { display: grid; gap: 12px; scroll-margin-top: calc(var(--header-h) + 16px); } /* #all-streams lands just below the sticky header */
 
 /* Row 1: stream heading (left) + quick compare (right). */
 .top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }

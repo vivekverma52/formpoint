@@ -4,9 +4,11 @@
  * tokens never reach browser JavaScript. Forms work without JavaScript too (progressive enhancement).
  */
 import { redirect } from "next/navigation";
+import { safeNext } from "@/lib/backend/next-path";
 import { ApiError, backendFetch } from "@/lib/backend/services";
 import { clearSession, getRefreshToken, saveSession } from "@/lib/backend/session";
 import type { RegisterRequest, TokenResponse } from "@/lib/backend/types";
+import { linkVisitor } from "@/lib/visitor-server";
 
 export interface FormState {
   error?: string;
@@ -22,11 +24,6 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE = /^(\+91)?[6-9]\d{9}$/;
 const MIN_PASSWORD = 8;
 
-/** Only same-site paths, so a crafted ?next= can't send people to another website after login. */
-function safeNext(raw: string) {
-  return raw.startsWith("/") && !raw.startsWith("//") && !raw.startsWith("/api/") ? raw : "/";
-}
-
 function unavailable(e: unknown) {
   return e instanceof ApiError && e.status >= 500 ? "Sign-in is temporarily unavailable. Please try again in a moment." : null;
 }
@@ -41,7 +38,9 @@ export async function loginAction(_prev: FormState, fd: FormData): Promise<FormS
   if (Object.keys(fieldErrors).length) return { fieldErrors, values };
 
   try {
-    await saveSession(await backendFetch<TokenResponse>("auth", "/auth/login", { body: { email, password } }));
+    const tokens = await backendFetch<TokenResponse>("auth", "/auth/login", { body: { email, password } });
+    await saveSession(tokens);
+    await linkVisitor(tokens.access_token);
   } catch (e) {
     if (e instanceof ApiError && (e.status === 400 || e.status === 401 || e.status === 404)) return { error: "Email or password is incorrect.", values };
     if (e instanceof ApiError && e.status === 403) return { error: "This account can't sign in right now. Please contact support.", values };
@@ -76,7 +75,9 @@ export async function registerAction(_prev: FormState, fd: FormData): Promise<Fo
 
   try {
     // auth-service returns tokens straight away: no email-verification gate on login.
-    await saveSession(await backendFetch<TokenResponse>("auth", "/auth/register", { body }));
+    const tokens = await backendFetch<TokenResponse>("auth", "/auth/register", { body });
+    await saveSession(tokens);
+    await linkVisitor(tokens.access_token);
   } catch (e) {
     if (e instanceof ApiError && e.status === 409) return { fieldErrors: { email: "An account with this email already exists. Try signing in." }, values };
     if (e instanceof ApiError && e.status === 400) return { error: e.message, values };
