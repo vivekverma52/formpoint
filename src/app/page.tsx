@@ -14,11 +14,11 @@ import { CouponTickets } from "@/components/home/CouponTickets";
 import tickets from "@/components/home/CouponTickets.module.css";
 import { getCollegeIndex, getHome, getTopColleges } from "@/lib/api";
 import { getFormItems } from "@/lib/exams";
-import { getHomeContent, getNewsList } from "@/lib/content";
-import { COLLEGES, COUPON_COLLEGES, COURSES, STREAMS } from "@/lib/data/sample";
+import { getCoupons, getHomeContent, getNewsList } from "@/lib/content";
+import { COLLEGES, COUPON_COLLEGES, COURSES, STREAMS, type CouponCollege } from "@/lib/data/sample";
 import { collegesHref } from "@/lib/filters";
 import type { College, CutoffUnit, Exam, ExamKey, NewsItem, Scholarship } from "@/lib/types";
-import type { ContentExamTeaser, ContentScholarshipTeaser, NewsArticle } from "@/lib/backend/types";
+import type { ContentExamTeaser, ContentScholarshipTeaser, CouponCard, NewsArticle } from "@/lib/backend/types";
 import s from "./home.module.css";
 
 /** Home is ISR: rebuilt at most hourly, or on demand via revalidateTag from the CMS. */
@@ -34,9 +34,16 @@ const toScholarship = (t: ContentScholarshipTeaser): Scholarship => ({
 const toNewsItem = (n: NewsArticle): NewsItem => ({
   slug: n.slug, category: n.category ?? "News", title: n.title, date: n.publishedAt ? n.publishedAt.slice(0, 10) : "", live: n.live,
 });
+const toCouponCollege = (c: CouponCard): CouponCollege => ({
+  slug: c.slug, name: c.name, city: c.city ?? "",
+  short: c.shortLabel || c.name.split(" ").map((w) => w[0]).join("").slice(0, 6).toUpperCase(),
+  logo: c.logoPath || `/logos/${c.slug}.png`,
+  courses: c.courses, couponCourses: c.couponCourses,
+});
 
 export default async function HomePage() {
-  const [home, index, forms, cms, liveNews] = await Promise.all([getHome(), getCollegeIndex(), getFormItems(), getHomeContent(), getNewsList(10)]);
+  const [home, index, forms, cms, liveNews, coupons] = await Promise.all([getHome(), getCollegeIndex(), getFormItems(), getHomeContent(), getNewsList(10), getCoupons()]);
+  const couponColleges = coupons.length ? coupons.map(toCouponCollege) : COUPON_COLLEGES;
 
   // CMS-driven where OPS has set it; sample data fills anything OPS hasn't populated yet.
   const ticker = cms?.config.tickerText || "Admissions 2027 are open. Apply to several colleges with one form and track every application in one place.";
@@ -114,7 +121,7 @@ export default async function HomePage() {
 
       <Section id="courses" title="College forms with coupons" action={<Button href="/colleges" iconRight="arrowRight">All colleges</Button>}>
         {/* E<p className={tickets.intro}>Choose a course on the ticket. Only courses the coupon covers get the discount.</p> */}
-        <CouponTickets colleges={COUPON_COLLEGES} />
+        <CouponTickets colleges={couponColleges} />
       </Section>
 
       <Section id="universities" eyebrow="NIRF leaders by stream" title="Top universities in India" action={<Button href="/rankings" iconRight="arrowRight">Full rankings</Button>}>

@@ -8,7 +8,8 @@ import "server-only";
 import { cache } from "react";
 import { ApiError, backendFetch } from "./backend/services";
 import type {
-  ContentCategory, ContentCategoryItem, GovtScholarship, HomeContentBundle, NewsArticle,
+  ContentCategory, ContentCategoryItem, CouponCard, GovtScholarship, HomeContentBundle, NewsArticle,
+  PredictorConfigBundle, RankedCollege,
 } from "./backend/types";
 import { CATEGORIES, type Category, type CategoryItem } from "./data/categories";
 
@@ -86,6 +87,35 @@ export const getGovtScholarships = cache(async (params: { stateCode?: string; sc
     if (params.schemeLevel) sp.set("schemeLevel", params.schemeLevel);
     sp.set("limit", String(params.limit ?? 50));
     const rows = await backendFetch<GovtScholarship[]>("autofill", `/scholarships?${sp}`, { next: { revalidate: 1800, tags: ["scholarships:govt"] } });
+    return Array.isArray(rows) ? rows : [];
+  } catch {
+    return [];
+  }
+});
+
+/** GET /content/predictor (Phase 7) — null when unreachable or not yet configured; callers fall back to src/lib/predictor.ts's sample constants. */
+export const getPredictorConfig = cache(async (): Promise<PredictorConfigBundle | null> => {
+  try {
+    return await backendFetch<PredictorConfigBundle>("autofill", "/content/predictor", { next: { revalidate: 1800, tags: ["content:predictor"] } });
+  } catch {
+    return null;
+  }
+});
+
+/** GET /content/coupons (Phase 7) — the homepage "college forms with coupons" marketing rail. */
+export const getCoupons = cache(async (): Promise<CouponCard[]> => {
+  try {
+    const rows = await backendFetch<CouponCard[]>("autofill", "/content/coupons", { next: { revalidate: 1800, tags: ["content:coupons"] } });
+    return Array.isArray(rows) ? rows : [];
+  } catch {
+    return [];
+  }
+});
+
+/** GET /colleges/rankings?stream= (Phase 8) — bulk cross-institution rankings; empty until real institutions carry both a ranking and a course in that stream. */
+export const getRankedColleges = cache(async (stream: string, limit = 20): Promise<RankedCollege[]> => {
+  try {
+    const rows = await backendFetch<RankedCollege[]>("autofill", `/colleges/rankings?stream=${encodeURIComponent(stream)}&limit=${limit}`, { next: { revalidate: 1800, tags: [`rankings:${stream}`] } });
     return Array.isArray(rows) ? rows : [];
   } catch {
     return [];

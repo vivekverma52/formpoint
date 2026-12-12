@@ -133,6 +133,19 @@ export interface ContentCategory { id: string; slug: string; label: string; desc
 /** GET /content/categories/{id}/items, grouped by listKey (counselling/colleges/courses/forms). */
 export interface ContentCategoryItem { id: string; listKey: string; label: string; note: string | null; href: string | null; sortOrder: number }
 
+// ---- autofill-service: content CMS, predictor + coupons (Phase 7, LIVE) ----
+export interface PredictorCategoryRelax { id: string; category: string; rankMult: number; relax: number; sortOrder: number }
+export interface PredictorJeeCurvePoint { id: string; marks: number; percentile: number; sortOrder: number }
+/** GET /content/predictor → predictor config bundle. */
+export interface PredictorConfigBundle { jeeCandidates: number; categoryRelax: PredictorCategoryRelax[]; jeeCurve: PredictorJeeCurvePoint[] }
+/** GET /content/coupons → ACTIVE cards only, public, no auth. */
+export interface CouponCard {
+  id: string; slug: string; shortLabel: string | null; name: string; city: string | null; logoPath: string | null;
+  courses: string[]; couponCourses: string[]; sortOrder: number; active: boolean;
+}
+/** GET /colleges/rankings?stream= → bulk, cross-institution rankings view (Phase 8, LIVE). */
+export interface RankedCollege { id: string; slug: string; name: string; city: string | null; ranks: Record<string, string> }
+
 // ---- autofill-service: government scholarship catalog (Phase 5, LIVE) ----
 /** GET /scholarships → ACTIVE rows only, public, no auth. */
 export interface GovtScholarship {
