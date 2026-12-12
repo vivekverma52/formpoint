@@ -11,6 +11,18 @@
 .head p { margin: 0; color: var(--mute); font-size: 15px; }
 
 .form { display: flex; flex-direction: column; gap: 16px; }
+
+.divider { display: flex; align-items: center; gap: 12px; margin: -2px 0; color: var(--mute); font-size: 13px; }
+.divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+.google {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; box-sizing: border-box; padding: 11px 16px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--panel); color: var(--paper);
+  font: inherit; font-weight: 600; font-size: 15px; cursor: pointer; text-decoration: none;
+}
+.google:hover { filter: brightness(1.06); }
+.google:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 @media (max-width: 520px) { .row { grid-template-columns: minmax(0, 1fr); } }
 .rowEnd { display: flex; justify-content: flex-end; margin-top: -6px; }
