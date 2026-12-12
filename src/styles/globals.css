@@ -63,3 +63,21 @@ p { margin: 0; }
   background: var(--blue); color: var(--on-c); padding: 10px 14px; border-radius: var(--r-sm); font-weight: 600;
 }
 .skip-link:focus { top: 12px; }
+
+/* Owner / Super Admin console: hide public site chrome while the shell is mounted. */
+body:has([data-owner-shell]) {
+  padding-left: 0;
+  padding-right: 0;
+  overflow: hidden;
+}
+body:has([data-owner-shell]) > header,
+body:has([data-owner-shell]) footer,
+body:has([data-owner-shell]) [role="region"][aria-label*="comparison"],
+body:has([data-owner-shell]) [class*="Intro_intro"] {
+  display: none !important;
+}
+body:has([data-owner-shell]) #main {
+  min-height: 100dvh;
+  padding: 0;
+  margin: 0;
+}
