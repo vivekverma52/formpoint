@@ -75,6 +75,10 @@ export interface CollegeDetail extends CollegeSummary {
 }
 /** POST /colleges/{id}/claim → ClaimRequestInput. Public: no account needed; lands in the admin claims queue. */
 export interface ClaimRequestInput { claimantName: string; claimantEmail: string; claimantPhone: string; roleAtInstitution: string; message: string }
+/** GET /ref/districts/summary → DistrictOption[]: real districts, only ones with a published institution. */
+export interface DistrictOption { id: string; name: string; collegeCount: number }
+/** GET /ref/streams → StreamOption[]: all of ref.stream. */
+export interface StreamOption { code: string; name: string }
 
 // ---- autofill-service: college search, courses, offers (PLANNED: proposed contract, may still move) ----
 export type StudyMode = "FULL_TIME" | "PART_TIME" | "ONLINE" | "DISTANCE";
