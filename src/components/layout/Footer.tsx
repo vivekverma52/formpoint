@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { COURSES, EXAMS, STREAMS } from "@/lib/data/sample";
 import { collegesHref } from "@/lib/filters";
+import { getExams } from "@/lib/exams";
 import { seoSlug } from "@/lib/seo-paths";
 import { FooterWordmark } from "./FooterWordmark";
 import { Logo } from "./Header";
@@ -12,7 +13,11 @@ type Col = { title: string; links: { href: string; label: string }[] };
  * Footer in two parts: a compact link grid (also an internal-linking hub for crawlers: every link is a real,
  * indexable URL) and a large striped "FormPoint" wordmark across the bottom (decorative).
  */
-export function Footer() {
+export async function Footer() {
+  const realExams = await getExams();
+  const topExamLinks = realExams && realExams.length > 0
+    ? realExams.slice(0, 6).map((e) => ({ href: `/predictor?exam=${encodeURIComponent(e.code)}`, label: e.shortName || e.code }))
+    : EXAMS.slice(0, 6).map((e) => ({ href: `/predictor?exam=${encodeURIComponent(e.key)}`, label: e.key }));
   const cols: Col[] = [
     { title: "Forms", links: [
       { href: "/forms#closing", label: "Closing soon" },
@@ -28,7 +33,7 @@ export function Footer() {
       { href: "/rankings", label: "Rankings" },
       { href: "/compare", label: "Compare colleges" },
     ] },
-    { title: "Top exams", links: EXAMS.slice(0, 6).map((e) => ({ href: `/predictor?exam=${encodeURIComponent(e.key)}`, label: e.key })) },
+    { title: "Top exams", links: topExamLinks },
     { title: "Explore", links: [
       { href: "/directory", label: "College directory" },
       { href: "/colleges", label: "Ranked colleges" },
