@@ -165,6 +165,9 @@ export function CategoryNav({ children }: { children?: ReactNode }) {
             </section>
           </div>
         ))}
+        {/* College: dim the page under the strip, so the strip clearly sits over it (instead of looking like it
+            cuts the content in half). Clicking the dimmed area closes the menu. */}
+        {sec?.key === "colleges" && <div className={s.scrim} aria-hidden onClick={() => setTab(null)} />}
       </div>
     </div>
   );

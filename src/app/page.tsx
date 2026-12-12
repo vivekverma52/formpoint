@@ -1,6 +1,5 @@
 import type { CSSProperties } from "react";
-import Link from "next/link";
-import { Container, Icon, Rail, Section } from "@/components/ui";
+import { Container, Rail, Section } from "@/components/ui";
 import { ApplyButton } from "@/components/shortlist/Apply";
 import { SearchBox } from "@/components/layout/SearchBox";
 import { ExamCard, NewsCard, StudyPlanCard, ToolCard } from "@/components/home/HomeCards";
@@ -118,11 +117,7 @@ export default async function HomePage() {
         <HubBanner id="exams" title="Top entrance exams" eyebrow={{ label: "Calendar · dates tentative" }} icons={["clock", "target"]}
           steps={["Pick an exam", "Check cutoffs", "Find colleges"]} />
       }>
-        <div className={grid.grid4}>{exams.map((e) => <ExamCard key={e.key} exam={e} />)}</div>
-        <div className={tickets.more}>
-          <Link href="/predictor" className={tickets.moreBtn}>College predictor <Icon name="arrowRight" size={16} /></Link>
-        </div>
-      </Section>
+        <div className={grid.grid4}>{exams.map((e) => <ExamCard key={e.key} exam={e} />)}</div>      </Section>
     </>
   );
 }

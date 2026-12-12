@@ -15,3 +15,15 @@
 .cell[data-in="false"] { color: color-mix(in srgb, var(--paper) 3.5%, transparent); }
 .cell:nth-child(7n) { border-right: 0; }
 @media (max-width: 760px) { .cell { font-size: 13vw; } }
+
+/* Slot-machine shuffle: a one-number window over a vertical reel (own date, 5 others, own date).
+   Most of each loop it rests on its date; then it rolls fast and eases to a stop on the same date, and the loop
+   jumps back to the identical first number unseen. --d / --t (set per cell) stagger the cells. */
+.win { display: block; height: 1em; overflow: hidden; font-variant-numeric: tabular-nums; }
+.reel { display: flex; flex-direction: column; animation: shuffle var(--t, 8s) var(--d, 0s) infinite; will-change: transform; }
+.reel > span { display: block; height: 1em; text-align: center; }
+@keyframes shuffle {
+  0%, 84% { transform: translateY(0); animation-timing-function: cubic-bezier(.2, .7, .15, 1); }
+  97%, 100% { transform: translateY(-6em); } /* 6 = reel length - 1 */
+}
+@media (prefers-reduced-motion: reduce) { .reel { animation: none; } }

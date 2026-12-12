@@ -7,14 +7,13 @@ export const introInitScript = `(function(){try{if(matchMedia("(prefers-reduced-
 
 /**
  * Logo intro shown on every full page load: the P, blue bar and point fly in spinning and snap together,
- * then the mark slides left and "FormPoint." is typed out with a blinking caret, and the overlay fades to the page.
+ * then the mark slides left and "FormPoint." is typed out slowly, letter by letter, and the overlay fades to the page.
  * Pure CSS animation; this component only removes the overlay when it finishes.
  */
 const typedName = (
   <>
     {[..."FormPoint"].map((ch, i) => <span key={i} className={s.letter} style={{ "--i": i } as CSSProperties}>{ch}</span>)}
     <i className={`${s.letter} ${s.dot}`} style={{ "--i": 9 } as CSSProperties} />
-    <span className={s.caret} />
   </>
 );
 
@@ -23,7 +22,7 @@ export function Intro() {
 
   useEffect(() => {
     if (document.documentElement.classList.contains("no-intro")) { setDone(true); return; }
-    const t = window.setTimeout(() => setDone(true), 2700);
+    const t = window.setTimeout(() => setDone(true), 3950);
     return () => window.clearTimeout(t);
   }, []);
 
@@ -42,7 +41,7 @@ export function Intro() {
         </svg>
         <span className={s.word} aria-label="FormPoint">
           <span className={s.wordIn}>
-            {/* Invisible copy built from the same pieces reserves the exact final width (letters, dot and caret),
+            {/* Invisible copy built from the same pieces reserves the exact final width (letters and dot),
                 so the mark doesn't drift while typing and nothing gets clipped at the end. */}
             <span className={s.ghost}>{typedName}</span>
             <span className={s.typed}>{typedName}</span>
