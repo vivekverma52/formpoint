@@ -44,6 +44,8 @@ export interface AccountMe {
   lastLoginAt: string | null;
   dateOfBirth: string | null;
   gender: string | null;
+  /** Set only for a Google-signed-in account (Google's own profile picture); null otherwise. */
+  avatarUrl: string | null;
 }
 /** PUT /account/me → UpdateProfileRequest. Partial update: a null field leaves the stored value unchanged. */
 export interface UpdateAccountRequest { displayName: string | null; phone: string | null; preferredLanguage: string | null }

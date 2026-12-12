@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Personal details" };
 export const dynamic = "force-dynamic";
 
 export default async function PersonalPage() {
-  const [{ profile, unavailable }, states, categories] = await Promise.all([loadProfile(), getRef("states"), getRef("categories")]);
+  const [{ profile, unavailable, accountName }, states, categories] = await Promise.all([loadProfile(), getRef("states"), getRef("categories")]);
   return (
     <section className={s.card} aria-labelledby="personal-title">
       <div className={s.cardHead}>
@@ -17,7 +17,7 @@ export default async function PersonalPage() {
       {unavailable
         // Don't render the form: it's a full overwrite, and saving a blank form would erase stored details.
         ? <p className={s.notice} role="status">Your details couldn&apos;t be loaded right now, so editing is paused to avoid overwriting them. Please refresh in a moment.</p>
-        : <PersonalForm p={profile} states={states} categories={categories} />}
+        : <PersonalForm p={profile} states={states} categories={categories} defaultFullName={accountName} />}
     </section>
   );
 }
