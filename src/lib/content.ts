@@ -8,7 +8,7 @@ import "server-only";
 import { cache } from "react";
 import { ApiError, backendFetch } from "./backend/services";
 import type {
-  ContentCategory, ContentCategoryItem, CouponCard, GovtScholarship, HomeContentBundle, NewsArticle,
+  ContentCategory, ContentCategoryItem, GovtScholarship, HomeContentBundle, NewsArticle,
   PredictorConfigBundle, RankedCollege,
 } from "./backend/types";
 import { CATEGORIES, type Category, type CategoryItem } from "./data/categories";
@@ -99,16 +99,6 @@ export const getPredictorConfig = cache(async (): Promise<PredictorConfigBundle 
     return await backendFetch<PredictorConfigBundle>("autofill", "/content/predictor", { next: { revalidate: 1800, tags: ["content:predictor"] } });
   } catch {
     return null;
-  }
-});
-
-/** GET /content/coupons (Phase 7) — the homepage "college forms with coupons" marketing rail. */
-export const getCoupons = cache(async (): Promise<CouponCard[]> => {
-  try {
-    const rows = await backendFetch<CouponCard[]>("autofill", "/content/coupons", { next: { revalidate: 1800, tags: ["content:coupons"] } });
-    return Array.isArray(rows) ? rows : [];
-  } catch {
-    return [];
   }
 });
 

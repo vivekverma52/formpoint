@@ -139,6 +139,8 @@ export interface CouponCollege {
   courses: string[];
   /** The subset of `courses` the coupon discounts. */
   couponCourses: string[];
+  /** Real institution id (college.institution.id) -- set only when this ticket backs a real, live coupon (GET /colleges/partners). When present, "Apply" links straight to that course's real registration flow instead of the sitewide mock dialog. */
+  id?: string;
 }
 
 /** Very wide logos: use the cropped symbol (<slug>-mark.png) so it stays readable in the round frame. */

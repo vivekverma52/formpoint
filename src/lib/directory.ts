@@ -7,7 +7,7 @@
 import "server-only";
 import { cache } from "react";
 import { ApiError, backendFetch } from "./backend/services";
-import type { CollegeDetail, CollegeSearchResult, CollegeSummary, CourseDetail, DistrictOption, OfferSummary, PlacementSummary, RankingSummary, RefOption, StreamOption } from "./backend/types";
+import type { CollegeDetail, CollegeSearchResult, CollegeSummary, CourseDetail, DistrictOption, OfferSummary, PartnerCollegeSummary, PlacementSummary, RankingSummary, RefOption, StreamOption } from "./backend/types";
 
 export const DIRECTORY_PAGE_SIZE = 20;
 const MAX_PAGE = 250; // offset guard; the API caps limit at 100, not offset, but nobody pages this deep
@@ -90,6 +90,16 @@ export function directoryHref(q: Partial<DirectoryQuery>) {
 /** Canonical college URL: id for the API lookup, slug for people and search engines. */
 export const directoryCollegeHref = (c: Pick<CollegeSummary, "id" | "slug">) =>
   `/directory/${encodeURIComponent(c.id)}${c.slug ? `/${encodeURIComponent(c.slug)}` : ""}`;
+
+/** GET /colleges/partners -- public, no auth. The real "is_partner college with a live coupon" rail; empty, never thrown, if autofill-service is unreachable. */
+export const getPartnerColleges = cache(async (limit = 20): Promise<PartnerCollegeSummary[]> => {
+  try {
+    const rows = await backendFetch<PartnerCollegeSummary[]>("autofill", `/colleges/partners?limit=${limit}`, { next: { revalidate: 900, tags: ["colleges:partners"] } });
+    return Array.isArray(rows) ? rows : [];
+  } catch {
+    return [];
+  }
+});
 
 export type DirectoryResult =
   | { ok: true; items: CollegeSearchResult[]; hasNext: boolean; advanced: "applied" | "unavailable" | "unused" }

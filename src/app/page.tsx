@@ -14,11 +14,12 @@ import { CouponTickets } from "@/components/home/CouponTickets";
 import tickets from "@/components/home/CouponTickets.module.css";
 import { getCollegeIndex, getHome, getTopColleges } from "@/lib/api";
 import { getFormItems } from "@/lib/exams";
-import { getCoupons, getHomeContent, getNewsList } from "@/lib/content";
+import { getHomeContent, getNewsList } from "@/lib/content";
+import { getPartnerColleges } from "@/lib/directory";
 import { COLLEGES, COUPON_COLLEGES, COURSES, STREAMS, type CouponCollege } from "@/lib/data/sample";
 import { collegesHref } from "@/lib/filters";
 import type { College, CutoffUnit, Exam, ExamKey, NewsItem, Scholarship } from "@/lib/types";
-import type { ContentExamTeaser, ContentScholarshipTeaser, CouponCard, NewsArticle } from "@/lib/backend/types";
+import type { ContentExamTeaser, ContentScholarshipTeaser, NewsArticle, PartnerCollegeSummary } from "@/lib/backend/types";
 import s from "./home.module.css";
 
 /** Home is ISR: rebuilt at most hourly, or on demand via revalidateTag from the CMS. */
@@ -34,16 +35,20 @@ const toScholarship = (t: ContentScholarshipTeaser): Scholarship => ({
 const toNewsItem = (n: NewsArticle): NewsItem => ({
   slug: n.slug, category: n.category ?? "News", title: n.title, date: n.publishedAt ? n.publishedAt.slice(0, 10) : "", live: n.live,
 });
-const toCouponCollege = (c: CouponCard): CouponCollege => ({
-  slug: c.slug, name: c.name, city: c.city ?? "",
-  short: c.shortLabel || c.name.split(" ").map((w) => w[0]).join("").slice(0, 6).toUpperCase(),
-  logo: c.logoPath || `/logos/${c.slug}.png`,
-  courses: c.courses, couponCourses: c.couponCourses,
-});
+/** A real partner college with at least one live, redeemable coupon -- GET /colleges/partners, not the CMS's cosmetic coupon cards (those carry no real discount or institution id). */
+const toCouponCollege = (c: PartnerCollegeSummary): CouponCollege => {
+  const courseNames = [...new Set(c.coupons.map((cp) => cp.courseName ?? "All courses"))];
+  return {
+    id: c.id, slug: c.slug, name: c.name, city: c.stateName ?? "",
+    short: c.shortName || c.name.split(" ").map((w) => w[0]).join("").slice(0, 6).toUpperCase(),
+    logo: `/logos/${c.slug}.png`,
+    courses: courseNames, couponCourses: courseNames, // every course here already has a live coupon, by construction of GET /colleges/partners
+  };
+};
 
 export default async function HomePage() {
-  const [home, index, forms, cms, liveNews, coupons] = await Promise.all([getHome(), getCollegeIndex(), getFormItems(), getHomeContent(), getNewsList(10), getCoupons()]);
-  const couponColleges = coupons.length ? coupons.map(toCouponCollege) : COUPON_COLLEGES;
+  const [home, index, forms, cms, liveNews, partners] = await Promise.all([getHome(), getCollegeIndex(), getFormItems(), getHomeContent(), getNewsList(10), getPartnerColleges()]);
+  const couponColleges = partners.length ? partners.map(toCouponCollege) : COUPON_COLLEGES;
 
   // CMS-driven where OPS has set it; sample data fills anything OPS hasn't populated yet.
   const ticker = cms?.config.tickerText || "Admissions 2027 are open. Apply to several colleges with one form and track every application in one place.";

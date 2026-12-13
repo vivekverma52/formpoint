@@ -157,6 +157,16 @@ export interface CouponCard {
 /** GET /colleges/rankings?stream= → bulk, cross-institution rankings view (Phase 8, LIVE). */
 export interface RankedCollege { id: string; slug: string; name: string; city: string | null; ranks: Record<string, string> }
 
+/** GET /colleges/partners → is_partner institutions with at least one currently-redeemable coupon, public, no auth. */
+export interface PartnerCollegeSummary {
+  id: string; slug: string; name: string; shortName: string | null; stateName: string | null;
+  coupons: {
+    offerId: string; courseId: string | null; courseName: string | null; offerName: string;
+    appliesTo: string; discountType: "PERCENT" | "FLAT" | string; discountValue: number;
+    maxDiscountPaise: number | null; couponCode: string;
+  }[];
+}
+
 // ---- autofill-service: government scholarship catalog (Phase 5, LIVE) ----
 /** GET /scholarships → ACTIVE rows only, public, no auth. */
 export interface GovtScholarship {
