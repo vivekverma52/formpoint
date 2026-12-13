@@ -179,6 +179,10 @@ export interface UploadResponse { documentId: string; docType: string; mimeType:
 // ---- payment-service: wallet & reward points (PLANNED: proposed contract) ----
 /** GET /wallet. */
 export interface Wallet { pointsBalance: number; pointsValueInrPaise: number }
+/** GET /wallet/transactions → { transactions }. type is POINTS_CREDIT / POINTS_DEBIT…; referenceType says why (PROFILE_COMPLETION, REWARD_CLAIM, APPLICATION…). */
+export interface WalletTransaction { transactionId: string; type: string; referenceType: string | null; points: number; description: string | null; occurredAt: string }
+/** One-time bonus for a complete profile (payment-service PROFILE_COMPLETION credit). */
+export const PROFILE_BONUS_POINTS = 100;
 /** POST /reward-claims: files a claim for review; never auto-credits. */
 export interface RewardClaimRequest { examCycleId: string; documentId: string; fillSessionId: string | null }
 export interface RewardClaimResponse { claimId: string; status: string }
