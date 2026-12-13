@@ -54,8 +54,8 @@ export function AccountButton({ className }: { className?: string }) {
     return (
       <>
         <NotificationBell />
-        {/* Phones show only the ring (Header.module.css), so the signed-in header fits a 360px screen. */}
-        <Link href="/account" className={className} data-signed-in aria-label={label} title={percent === null ? undefined : `Profile ${percent}% complete`}>
+        {/* Icon-only round button: the completion ring (or a person icon until it loads). Name via aria-label/title. */}
+        <Link href="/account" className={className} data-signed-in aria-label={label} title={percent === null ? "My account" : `My account · profile ${percent}% complete`}>
           {percent === null ? (
             <svg data-icon width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
               <circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" />
@@ -65,7 +65,6 @@ export function AccountButton({ className }: { className?: string }) {
               <b>{percent >= 100 ? "✓" : `${percent}%`}</b>
             </span>
           )}
-          <span data-label>My account</span>
         </Link>
       </>
     );
