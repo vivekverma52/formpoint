@@ -2,7 +2,8 @@
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState, type FormEvent } from "react";
 import { useFormStatus } from "react-dom";
-import { Button, Input, Select, useFormToast } from "@/components/ui";
+import { Button, Input, Select, useFormToast, useToast } from "@/components/ui";
+import { PROFILE_UPDATED } from "@/components/layout/AccountButton";
 import type { Address, AddressType, AutofillProfile, Education, EducationLevel, RefOption } from "@/lib/backend/types";
 import { DOC_TYPES, toRefOptions } from "@/lib/backend/types";
 import { BLOOD_GROUP, DOC_LABEL, GENDER, MARITAL_STATUS, MARKS_TYPE, RELIGION, RESULT_STATUS, SESSIONS, withCurrent } from "@/lib/profile-options";
@@ -25,6 +26,8 @@ function Save({ children = "Save" }: { children?: string }) {
 
 function Status({ state, success = "Saved." }: { state: FormState; success?: string }) {
   useFormToast(state, success);
+  // Tell the header ring to re-read the completion percentage.
+  useEffect(() => { if (state.done) window.dispatchEvent(new Event(PROFILE_UPDATED)); }, [state]);
   if (state.error) return <p className={s.alert} role="alert">{state.error}</p>;
   if (state.done) return <p className={s.success} role="status">{success}</p>;
   return null;
@@ -210,6 +213,7 @@ const MAX_MB = 5;
 
 export function DocumentUploader() {
   const router = useRouter();
+  const toast = useToast();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -227,10 +231,13 @@ export function DocumentUploader() {
       if (!res.ok) {
         const body = await res.json().catch(() => null) as { message?: string } | null;
         setMsg({ ok: false, text: body?.message ?? "Upload failed. Please try again." });
+        toast.error(body?.message ?? "Upload failed. Please try again.", { title: "Couldn't upload" });
         return;
       }
       form.reset();
       setMsg({ ok: true, text: "Uploaded." });
+      toast.success("Document uploaded.");
+      window.dispatchEvent(new Event(PROFILE_UPDATED));
       router.refresh();
     } catch {
       setMsg({ ok: false, text: "Upload failed. Check your connection and try again." });

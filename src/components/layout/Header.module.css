@@ -41,13 +41,27 @@
 
 @media (max-width: 760px) { .search { display: none; } .mSearch { display: grid; margin-left: auto; } }
 @media (max-width: 520px) { .share, .divider { display: none; } .login { padding-inline: 16px; } }
-/* Signed in: "My account" text on wider screens, a round person icon on phones. */
+/* Signed in: profile-completion ring + "My account" on wider screens; just the ring (or person icon) on phones. */
 .login [data-icon] { display: none; }
+.login[data-signed-in] { gap: 10px; padding-left: 6px; padding-right: 22px; }
+.login [data-ring] {
+  --p: 0; flex: none; width: 32px; height: 32px; border-radius: 999px; display: grid; place-items: center;
+  background: conic-gradient(#fff calc(var(--p) * 1%), rgb(255 255 255 / .3) 0);
+  transition: --p .6s var(--ease);
+}
+.login [data-ring] b {
+  width: 25px; height: 25px; border-radius: 999px; display: grid; place-items: center;
+  background: #ff7a45; color: #fff; font-size: 9.5px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums;
+}
+.login [data-ring][data-full] b { font-size: 13px; }
+@property --p { syntax: "<number>"; inherits: true; initial-value: 0; }
 @media (max-width: 520px) {
   .row { gap: 8px; }
   .login[data-signed-in] { width: 42px; padding: 0; }
   .login[data-signed-in] [data-label] { display: none; }
   .login[data-signed-in] [data-icon] { display: block; }
+  .login [data-ring] { width: 34px; height: 34px; }
+  .login [data-ring] b { width: 27px; height: 27px; font-size: 10px; }
 }
 /* "Login" is a button (it opens the sign-in popup): reset native button styling so it matches the link look. */
 button.login { border: 0; cursor: pointer; font-family: inherit; }
