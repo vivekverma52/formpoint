@@ -34,6 +34,10 @@ export function Dialog({ open, onClose, title, eyebrow, description, children, s
     }
   }, [open]);
 
+  // Unmounted while open (e.g. sign-in in the header popup navigates away): no "close" event fires,
+  // so release the page scroll lock here, or the next page can't scroll.
+  useEffect(() => () => { document.documentElement.style.overflow = ""; }, []);
+
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
