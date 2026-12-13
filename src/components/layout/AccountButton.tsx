@@ -54,17 +54,16 @@ export function AccountButton({ className }: { className?: string }) {
     return (
       <>
         <NotificationBell />
-        {/* Icon-only round button: the completion ring (or a person icon until it loads). Name via aria-label/title. */}
+        {/* Avatar with an orange completion arc and the % underneath. Name via aria-label/title. */}
         <Link href="/account" className={className} data-signed-in aria-label={label} title={percent === null ? "My account" : `My account · profile ${percent}% complete`}>
-          {percent === null ? (
-            <svg data-icon width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
-              <circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" />
-            </svg>
-          ) : (
-            <span data-ring data-full={percent >= 100 || undefined} style={{ "--p": percent } as React.CSSProperties} aria-hidden>
-              <b>{percent >= 100 ? "✓" : `${percent}%`}</b>
+          <span data-ring data-full={percent !== null && percent >= 100 ? true : undefined} style={{ "--p": percent ?? 0 } as React.CSSProperties} aria-hidden>
+            <span data-face>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                <circle cx="12" cy="7.5" r="4.5" /><path d="M3.5 21c0-4.7 3.8-8 8.5-8s8.5 3.3 8.5 8z" />
+              </svg>
             </span>
-          )}
+          </span>
+          {percent !== null && <span data-pct aria-hidden>{percent}%</span>}
         </Link>
       </>
     );

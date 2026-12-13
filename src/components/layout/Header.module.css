@@ -41,18 +41,29 @@
 
 @media (max-width: 760px) { .search { display: none; } .mSearch { display: grid; margin-left: auto; } }
 @media (max-width: 520px) { .share, .divider { display: none; } .login { padding-inline: 16px; } }
-/* Signed in: a round icon button showing the profile-completion ring (a person icon until it loads). */
-.login[data-signed-in] { width: 42px; padding: 0; }
+/* Signed in: avatar with an orange profile-completion arc, the % sits just below (in the row padding). */
+.login[data-signed-in] {
+  position: relative; width: 42px; padding: 0; background: none; box-shadow: none; overflow: visible; color: var(--paper);
+}
+.login[data-signed-in]:hover { filter: none; }
+.login[data-signed-in]:hover [data-ring] { transform: scale(1.06); }
+.login[data-signed-in]:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 .login [data-ring] {
-  --p: 0; flex: none; width: 34px; height: 34px; border-radius: 999px; display: grid; place-items: center;
-  background: conic-gradient(#fff calc(var(--p) * 1%), rgb(255 255 255 / .3) 0);
-  transition: --p .6s var(--ease);
+  --p: 0; flex: none; width: 42px; height: 42px; border-radius: 999px; display: grid; place-items: center;
+  background: conic-gradient(#ff7a45 calc(var(--p) * 1%), color-mix(in srgb, var(--paper) 10%, transparent) 0);
+  transition: --p .6s var(--ease), transform .15s var(--ease);
 }
-.login [data-ring] b {
-  width: 27px; height: 27px; border-radius: 999px; display: grid; place-items: center;
-  background: #ff7a45; color: #fff; font-size: 10px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums;
+.login [data-ring][data-full] { background: var(--green); }
+.login [data-face] {
+  width: 34px; height: 34px; border-radius: 999px; display: grid; place-items: center; overflow: hidden;
+  background: var(--panel-2); color: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
-.login [data-ring][data-full] b { font-size: 13px; }
+.login [data-pct] {
+  position: absolute; left: 50%; top: calc(100% + 1px); transform: translateX(-50%);
+  font-size: 10.5px; font-weight: 800; line-height: 1; letter-spacing: -.01em; white-space: nowrap;
+  color: var(--paper); font-variant-numeric: tabular-nums; pointer-events: none;
+}
 @property --p { syntax: "<number>"; inherits: true; initial-value: 0; }
 @media (max-width: 520px) {
   .row { gap: 8px; }
