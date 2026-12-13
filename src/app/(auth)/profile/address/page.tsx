@@ -1,3 +1,4 @@
+import { LoadReason } from "../LoadReason";
 import type { Metadata } from "next";
 import { getRef } from "@/lib/profile";
 import { loadProfile } from "../load";
@@ -8,10 +9,10 @@ export const metadata: Metadata = { title: "Address" };
 export const dynamic = "force-dynamic";
 
 export default async function AddressPage() {
-  const [{ profile, unavailable }, states] = await Promise.all([loadProfile(), getRef("states")]);
+  const [{ profile, unavailable, reason }, states] = await Promise.all([loadProfile(), getRef("states")]);
   const permanent = profile?.addresses.find((a) => a.type === "PERMANENT") ?? null;
   const correspondence = profile?.addresses.find((a) => a.type === "CORRESPONDENCE") ?? null;
-  if (unavailable) return <p className={s.notice} role="status">Your addresses couldn&apos;t be loaded right now. Please refresh in a moment.</p>;
+  if (unavailable) return <p className={s.notice} role="status">Your addresses couldn&apos;t be loaded right now. Please refresh in a moment.<LoadReason reason={reason} /></p>;
   return (
     <>
       <section className={s.card} aria-labelledby="perm-title">

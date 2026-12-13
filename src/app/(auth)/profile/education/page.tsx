@@ -1,3 +1,4 @@
+import { LoadReason } from "../LoadReason";
 import type { Metadata } from "next";
 import { getRef } from "@/lib/profile";
 import { EDUCATION_LEVELS } from "@/lib/profile-options";
@@ -9,8 +10,8 @@ export const metadata: Metadata = { title: "Education" };
 export const dynamic = "force-dynamic";
 
 export default async function EducationPage() {
-  const [{ profile, unavailable }, boards] = await Promise.all([loadProfile(), getRef("boards")]);
-  if (unavailable) return <p className={s.notice} role="status">Your education details couldn&apos;t be loaded right now. Please refresh in a moment.</p>;
+  const [{ profile, unavailable, reason }, boards] = await Promise.all([loadProfile(), getRef("boards")]);
+  if (unavailable) return <p className={s.notice} role="status">Your education details couldn&apos;t be loaded right now. Please refresh in a moment.<LoadReason reason={reason} /></p>;
   return (
     <section className={s.card} aria-labelledby="edu-title">
       <div className={s.cardHead}><div><h2 id="edu-title">Education</h2><p>Add each level you&apos;ve completed or are appearing for.</p></div></div>

@@ -1,3 +1,4 @@
+import { LoadReason } from "./LoadReason";
 import Link from "next/link";
 import { completeness } from "@/lib/profile";
 import { loadProfile } from "./load";
@@ -6,12 +7,12 @@ import s from "./profile.module.css";
 export const dynamic = "force-dynamic";
 
 export default async function ProfileOverview() {
-  const { profile, unavailable } = await loadProfile();
+  const { profile, unavailable, reason } = await loadProfile();
   const c = completeness(profile);
   const pct = Math.round((c.done / c.total) * 100);
   return (
     <>
-      {unavailable && <p className={s.notice} role="status">Your profile couldn&apos;t be loaded right now. Please refresh in a moment.</p>}
+      {unavailable && <p className={s.notice} role="status">Your profile couldn&apos;t be loaded right now. Please refresh in a moment.<LoadReason reason={reason} /></p>}
       <section className={s.card} aria-labelledby="progress-title">
         <div className={s.cardHead}>
           <div>

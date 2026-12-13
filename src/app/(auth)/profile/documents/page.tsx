@@ -1,3 +1,4 @@
+import { LoadReason } from "../LoadReason";
 import type { Metadata } from "next";
 import { examName, getExam, getExams } from "@/lib/exams";
 import { DOC_LABEL } from "@/lib/profile-options";
@@ -23,7 +24,7 @@ const specText = (d: DocumentSpec) =>
  */
 export default async function DocumentsPage({ searchParams }: Props) {
   const sp = await searchParams;
-  const [{ profile, unavailable }, exams] = await Promise.all([loadProfile(), getExams()]);
+  const [{ profile, unavailable, reason }, exams] = await Promise.all([loadProfile(), getExams()]);
   const docs = profile?.documents ?? [];
   const code = exams?.some((e) => e.code === sp.exam) ? sp.exam! : null;
   let exam: ExamDetail | null = null;
@@ -39,7 +40,7 @@ export default async function DocumentsPage({ searchParams }: Props) {
     <>
       <section className={s.card} aria-labelledby="docs-title">
         <div className={s.cardHead}><div><h2 id="docs-title">Your documents</h2><p>Upload once; we resize them to each exam&apos;s size and format rules.</p></div></div>
-        {unavailable ? <p className={s.notice} role="status">Your documents couldn&apos;t be loaded right now.</p>
+        {unavailable ? <p className={s.notice} role="status">Your documents couldn&apos;t be loaded right now.<LoadReason reason={reason} /></p>
           : docs.length === 0 ? <p className={s.muted}>No documents uploaded yet. Start with your photo and signature.</p>
           : (
             <ul className={s.list}>
