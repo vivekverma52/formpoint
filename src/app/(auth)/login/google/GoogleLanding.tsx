@@ -20,7 +20,12 @@ export function GoogleLanding() {
 
     const fail = (code: string) => window.location.replace(`/login?error=${code}`);
     const error = hash.get("error") ?? query.get("error");
-    if (error) return fail(error === "access_denied" ? "google_cancelled" : "google_failed");
+    // auth-service sends its own codes (google_denied when the user cancels); Google's raw one is access_denied.
+    if (error) {
+      const code = error === "access_denied" || error === "google_denied" ? "google_cancelled"
+        : ["google_unavailable", "google_blocked"].includes(error) ? error : "google_failed";
+      return fail(code);
+    }
 
     const tokens = Object.fromEntries(hash.entries());
     if (!(tokens.access_token || tokens.accessToken)) return fail("google_failed");

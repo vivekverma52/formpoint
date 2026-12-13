@@ -130,9 +130,11 @@ export interface ExamDetail { summary: ExamSummary; eligibilityJson: string | nu
 // ---- autofill-service: student profile (LIVE) ----
 export type AddressType = "PERMANENT" | "CORRESPONDENCE";
 export type EducationLevel = "CLASS_10" | "CLASS_12" | "DIPLOMA" | "UG" | "PG";
-export interface Address { type?: AddressType; line1: string; line2: string; city: string; districtId: string | null; taluka: string; village: string; stateCode: string; pincode: string }
+/** Saved addresses come back (AddressDto) with the district *name* (`district`), not its id. */
+export interface Address { type?: AddressType; line1: string; line2: string; city: string; districtId: string | null; district?: string | null; taluka: string; village: string; stateCode: string; stateName?: string | null; pincode: string }
 export interface Education {
-  level?: EducationLevel; boardId: string | null; universityName: string; institutionName: string; passingYear: number | null;
+  /** EducationDto returns the board *name* (`boardName`), not its id. */
+  level?: EducationLevel; boardId: string | null; boardName?: string | null; universityName: string; institutionName: string; passingYear: number | null;
   resultStatus: string; marksType: string; marksObtained: number | null; marksMax: number | null; percentage: number | null;
 }
 export interface ProfileDocument { docType: string; documentId: string; status: string }

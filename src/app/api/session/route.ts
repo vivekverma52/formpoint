@@ -31,8 +31,12 @@ const str = (v: unknown) => (typeof v === "string" && v.length > 0 && v.length <
 
 export async function POST(req: NextRequest) {
   // Same-site JSON only: stops another site from signing a visitor in to the attacker's account (login CSRF).
+  // Compare hosts, not req.nextUrl.origin: behind Netlify's proxy that is the function's internal URL, not formpoint.in.
   const origin = req.headers.get("origin");
-  if (!origin || origin !== req.nextUrl.origin || !req.headers.get("content-type")?.includes("application/json")) {
+  const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host");
+  let originHost: string | null = null;
+  try { originHost = origin ? new URL(origin).host : null; } catch { /* malformed Origin: rejected below */ }
+  if (!originHost || !host || originHost !== host || !req.headers.get("content-type")?.includes("application/json")) {
     return NextResponse.json({ message: "Forbidden" }, { status: 403 });
   }
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;

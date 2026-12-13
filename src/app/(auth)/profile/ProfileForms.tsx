@@ -14,6 +14,9 @@ const initial: FormState = {};
 type Opt = { value: string; label: string };
 const pick = (label: string, opts: Opt[]): Opt[] => [{ value: "", label }, ...opts];
 const ref = (list: RefOption[]): Opt[] => list.map((r) => ({ value: r.code, label: r.name }));
+/** The saved option's id: the stored id if we have it, else the option whose name matches the name the backend returned. */
+const idFor = (list: RefOption[], id: string | null | undefined, name: string | null | undefined) =>
+  id || (name ? list.find((r) => r.name.trim().toLowerCase() === name.trim().toLowerCase())?.code : undefined) || null;
 
 function Save({ children = "Save" }: { children?: string }) {
   const { pending } = useFormStatus();
@@ -86,7 +89,7 @@ export function PersonalForm({ p, states, categories }: { p: AutofillProfile | n
 
 // ---------- Address (PUT /autofill-profile/addresses/{type}) ----------
 /** District dropdown, loaded from /ref/districts for the chosen state (public, via the /api proxy). */
-function DistrictSelect({ stateCode, current }: { stateCode: string; current: string | null }) {
+function DistrictSelect({ stateCode, currentId, currentName }: { stateCode: string; currentId: string | null; currentName: string | null }) {
   const [list, setList] = useState<RefOption[] | null>(null);
   useEffect(() => {
     if (!stateCode) { setList([]); return; }
@@ -98,6 +101,7 @@ function DistrictSelect({ stateCode, current }: { stateCode: string; current: st
       .catch(() => { if (live) setList([]); });
     return () => { live = false; };
   }, [stateCode]);
+  const current = idFor(list ?? [], currentId, currentName);
   const opts = withCurrent(ref(list ?? []), current);
   return (
     <Select name="districtId" label="District" disabled={!stateCode || list === null}
@@ -131,7 +135,8 @@ export function AddressForm({ type, a, states, copyFrom }: { type: AddressType; 
         {states.length
           ? <Select name="stateCode" label="State" options={pick("Select", withCurrent(ref(states), stateCode))} value={stateCode} onChange={(e) => setStateCode(e.target.value)} error={f.stateCode} />
           : <Input name="stateCode" label="State code" defaultValue={stateCode} onChange={(e) => setStateCode(e.target.value)} error={f.stateCode} />}
-        <DistrictSelect stateCode={stateCode} current={vals?.districtId ?? null} />
+        <DistrictSelect stateCode={stateCode} currentId={vals?.districtId ?? null}
+          currentName={vals && vals.stateCode === stateCode ? vals.district ?? null : null} />
       </div>
       <div className={s.actions}><Save>Save address</Save></div>
     </form>
@@ -142,14 +147,17 @@ export function AddressForm({ type, a, states, copyFrom }: { type: AddressType; 
 export function EducationForm({ level, board, e, boards }: { level: EducationLevel; board: boolean; e: Education | null; boards: RefOption[] }) {
   const [state, action] = useActionState(saveEducationAction, initial);
   const f = state.fieldErrors ?? {};
+  const boardId = idFor(boards, e?.boardId, e?.boardName);
   return (
     <form action={action} className={s.form} noValidate>
       <input type="hidden" name="level" value={level} />
       <Status state={state} />
       {board
         ? boards.length
-          ? <Select name="boardId" label="Board" options={pick("Select", withCurrent(ref(boards), e?.boardId))} defaultValue={e?.boardId ?? ""} />
-          : <Input name="boardId" label="Board" placeholder="e.g. CBSE" defaultValue={e?.boardId ?? ""} />
+          ? <Select name="boardId" label="Board" options={pick("Select", withCurrent(ref(boards), boardId))} defaultValue={boardId ?? ""} />
+          // Board list unavailable: show the saved board, and send the id we already have (never a typed name).
+          : <><Input label="Board" value={e?.boardName ?? ""} placeholder="Board list unavailable, try again later" disabled readOnly />
+              <input type="hidden" name="boardId" value={boardId ?? ""} /></>
         : <Input name="universityName" label="University" defaultValue={e?.universityName ?? ""} />}
       <Input name="institutionName" label={board ? "School name" : "College / institute name"} defaultValue={e?.institutionName ?? ""} error={f.institutionName} />
       <div className={s.grid3}>
