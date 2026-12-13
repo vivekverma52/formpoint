@@ -30,6 +30,9 @@ export type Role =
   | "COLLEGE_STAFF" | "OPS" | "DATA_TEAM" | "SUPER_ADMIN";
 
 // ---- auth-service account self-service (LIVE; shapes from the live API doc) ----
+/** One `identity.user_role` row as exposed to a client: `AccountProfile#scopedRoles`, or the JWT's own `scopedRoles` claim. */
+export interface RoleAssignment { role: Role | string; scopeType: "GLOBAL" | "INSTITUTION" | string | null; scopeId: string | null }
+
 /** GET /account/me → AccountProfile. */
 export interface AccountMe {
   id: string;
@@ -41,6 +44,8 @@ export interface AccountMe {
   phone: string | null;
   preferredLanguage: string | null;
   roles: string[];
+  /** Additive alongside `roles` (the flat name list): every role this account holds, with its scope. Use this to decide which dashboard(s) to show/link. */
+  scopedRoles?: RoleAssignment[];
   lastLoginAt: string | null;
   dateOfBirth: string | null;
   gender: string | null;
@@ -248,4 +253,69 @@ export interface ApplicationWithQuote { applicationId: string; status: string; q
 export interface ApplicationStatus { applicationId: string; status: string; applicationNo: string | null; submittedAt: string | null; receiptAvailable: boolean }
 export interface CheckoutResponse {
   paymentOrderId: string; amountPaise: number; gateway: "RAZORPAY"; gatewayOrderId: string; gatewayKeyId: string;
+}
+
+// ---- payment-service: college applicants (LIVE; role-gated to COLLEGE_ADMIN scoped to the institution) ----
+export const APPLICATION_STATUSES = [
+  "DRAFT", "SUBMITTED", "FEE_PAID", "UNDER_REVIEW", "OFFERED",
+  "SEAT_CONFIRMED", "ENROLLED", "REJECTED", "WITHDRAWN", "REFUNDED",
+] as const;
+export type ApplicationStatusValue = (typeof APPLICATION_STATUSES)[number];
+/** GET /colleges/{id}/applicants → ApplicantSummary[] (ApplicationController#listApplicants). */
+export interface ApplicantSummary {
+  applicationId: string;
+  studentDisplayName: string;
+  courseName: string;
+  status: ApplicationStatusValue | string;
+  submittedAt: string | null;
+}
+
+// ---- autofill-service: consultant leads (NOT YET BUILT; shaped from the crm.lead / crm.lead_note schema and
+// the task brief — double-check every field name against the real backend once ConsultantController lands) ----
+export const LEAD_STAGES = [
+  "NEW", "CONTACTED", "QUALIFIED", "SHORTLISTED", "APPLIED", "WON", "LOST", "CLOSED_NO_CONSENT",
+] as const;
+export type LeadStage = (typeof LEAD_STAGES)[number];
+/** The subset PUT /consultant/leads/{id}/stage accepts — "NEW"/"CONTACTED"/"CLOSED_NO_CONSENT" are set by the system, not chosen by a consultant. */
+export const ADVANCEABLE_LEAD_STAGES = ["QUALIFIED", "SHORTLISTED", "APPLIED", "WON", "LOST"] as const satisfies readonly LeadStage[];
+
+/** GET /consultant/leads?stage=… → LeadSummary[]. */
+export interface LeadSummary {
+  id: string;
+  stage: LeadStage | string;
+  studentName: string | null;
+  studentEmail: string | null;
+  studentPhone: string | null;
+  courseInterest: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+/** One crm.lead_note row. */
+export interface LeadNote { id: string; body: string; authorId: string | null; createdAt: string }
+/** GET /consultant/leads/{id} → LeadDetail (LeadSummary + lead_note history and the rest of crm.lead). */
+export interface LeadDetail extends LeadSummary {
+  source: string | null;
+  priority: number | null;
+  firstContactAt: string | null;
+  nextActionAt: string | null;
+  closedAt: string | null;
+  lossReason: string | null;
+  notes: LeadNote[];
+}
+/** POST /consultant/leads/{id}/notes. */
+export interface AddLeadNoteRequest { body: string }
+/** PUT /consultant/leads/{id}/stage. */
+export interface UpdateLeadStageRequest { stage: (typeof ADVANCEABLE_LEAD_STAGES)[number] }
+
+// ---- autofill-service: anonymous visitors (LIVE; VisitorController, public — no auth) ----
+/** POST /visitors/contact-capture. At least one of email/phone is required; consentGiven must be true. */
+export interface ContactCaptureRequest {
+  anonymousId: string | null;
+  email: string | null;
+  phone: string | null;
+  name: string | null;
+  courseInterest: string | null;
+  city: string | null;
+  source: string;
+  consentGiven: boolean;
 }

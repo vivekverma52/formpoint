@@ -1,0 +1,29 @@
+.wrap {
+  position: fixed; right: var(--gr); bottom: 16px; z-index: 60;
+  width: min(340px, calc(100vw - 2 * var(--gr)));
+  animation: up .3s var(--ease);
+}
+@keyframes up { from { opacity: 0; transform: translateY(16px); } }
+
+.card {
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg);
+  box-shadow: var(--shadow-pop); padding: 16px; display: flex; flex-direction: column; gap: 10px;
+}
+
+.head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.head h3 { margin: 0; font-size: 15px; font-weight: 700; font-family: var(--f-body); color: var(--paper); }
+.head p { margin: 2px 0 0; font-size: 13px; color: var(--mute); }
+.close { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 999px; color: var(--mute); }
+.close:hover { background: var(--panel-2); color: var(--paper); }
+
+.form { display: flex; flex-direction: column; gap: 8px; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.input, .select {
+  width: 100%; height: 38px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--panel-2); color: var(--paper); font: inherit; font-size: 13.5px;
+}
+.input:focus, .select:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
+.consent { display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; color: var(--mute); line-height: 1.4; }
+.consent input { margin-top: 2px; }
+.error { margin: 0; font-size: 12.5px; color: var(--red); }
+.thanks { margin: 0; font-size: 14px; color: var(--green); font-weight: 600; }
