@@ -1,8 +1,6 @@
-import { adminGet, adminSession } from "@/lib/admin";
-import { adminAction } from "../actions";
-import { DataTable, Flash, LoadError } from "../ui";
-import s from "../admin.module.css";
+import { redirect } from "next/navigation";
 
+<<<<<<< HEAD
 export const metadata = { title: "Reward claims" };
 
 type SP = { searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -42,4 +40,9 @@ export default async function RewardClaimsPage({ searchParams }: SP) {
       )}
     </>
   );
+=======
+/** Retired — moved to /owner-dashboard/ops/reward-claims as part of the Phase 2 admin-surface consolidation. */
+export default function RewardClaimsRedirect() {
+  redirect("/owner-dashboard/ops/reward-claims");
+>>>>>>> 3029c3b7f3a9d37ea824f5ae11a014ce0ab35d0b
 }

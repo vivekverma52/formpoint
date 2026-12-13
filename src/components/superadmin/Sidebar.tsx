@@ -15,43 +15,41 @@ const GROUPS: { name: string; links: { href: string; label: string; icon: IconNa
     ],
   },
   {
-    name: "Home",
-    links: [
-      { href: "/owner-dashboard/home", label: "Home CMS", icon: "form", exact: true },
-      { href: "/owner-dashboard/home/featured", label: "Featured", icon: "award" },
-    ],
-  },
-  {
-    name: "Content",
-    links: [
-      { href: "/owner-dashboard/content/news", label: "News", icon: "chat" },
-      { href: "/owner-dashboard/content/exams", label: "Exams", icon: "clock" },
-      { href: "/owner-dashboard/content/scholarships", label: "Scholarships", icon: "trophy" },
-    ],
-  },
-  {
-    name: "Commerce",
-    links: [
-      { href: "/owner-dashboard/commerce/coupons", label: "Coupons", icon: "briefcase" },
-    ],
-  },
-  {
-    name: "Navigation",
-    links: [
-      { href: "/owner-dashboard/navigation/categories", label: "Categories", icon: "filter" },
-    ],
-  },
-  {
-    name: "Data",
-    links: [
-      { href: "/owner-dashboard/data/rankings", label: "Rankings", icon: "chart" },
-      { href: "/owner-dashboard/data/predictor", label: "Predictor", icon: "target" },
-    ],
-  },
-  {
     name: "Ops",
     links: [
-      { href: "/owner-dashboard/leads", label: "Leads", icon: "bell" },
+      { href: "/owner-dashboard/ops/leads", label: "Leads", icon: "bell" },
+      { href: "/owner-dashboard/ops", label: "Ops dashboard", icon: "grid", exact: true },
+      { href: "/owner-dashboard/ops/college-approvals", label: "College approvals", icon: "check" },
+      { href: "/owner-dashboard/ops/colleges", label: "Colleges & contracts", icon: "cap" },
+      { href: "/owner-dashboard/ops/accounts", label: "Accounts", icon: "management" },
+      { href: "/owner-dashboard/ops/claims", label: "College claims", icon: "gavel" },
+      { href: "/owner-dashboard/ops/disclosures", label: "AICTE disclosures", icon: "info" },
+      { href: "/owner-dashboard/ops/notices", label: "Exam notices", icon: "clock" },
+      { href: "/owner-dashboard/ops/deletion-requests", label: "Deletion requests", icon: "close" },
+      { href: "/owner-dashboard/ops/parent-links", label: "Parent links", icon: "chat" },
+      { href: "/owner-dashboard/ops/coverage-gaps", label: "Coverage gaps", icon: "search" },
+      { href: "/owner-dashboard/ops/reward-claims", label: "Reward claims", icon: "rupee" },
+      { href: "/owner-dashboard/ops/payment-orders", label: "Payment orders", icon: "briefcase" },
+      { href: "/owner-dashboard/ops/scholarships-govt", label: "Govt. scholarships", icon: "trophy" },
+      { href: "/owner-dashboard/ops/notifications/templates", label: "Notification templates", icon: "chat" },
+      { href: "/owner-dashboard/ops/notifications/delivery", label: "Delivery log", icon: "clock" },
+    ],
+  },
+  {
+    // Real, backend-wired CMS (Phase 4). The old dummy-data "Home"/"Content"/"Navigation" nav
+    // groups have been retired (their routes now just redirect here for any stale bookmarks/links).
+    name: "Content",
+    links: [
+      { href: "/owner-dashboard/ops/content", label: "Content overview", icon: "grid", exact: true },
+      { href: "/owner-dashboard/ops/content/home", label: "Homepage", icon: "form" },
+      { href: "/owner-dashboard/ops/content/featured", label: "Featured", icon: "award" },
+      { href: "/owner-dashboard/ops/content/news", label: "News", icon: "chat" },
+      { href: "/owner-dashboard/ops/content/exam-teasers", label: "Exam teasers", icon: "clock" },
+      { href: "/owner-dashboard/ops/content/deadlines", label: "Deadlines", icon: "bell" },
+      { href: "/owner-dashboard/ops/content/scholarship-teasers", label: "Scholarship teasers", icon: "trophy" },
+      { href: "/owner-dashboard/ops/content/categories", label: "Nav categories", icon: "filter" },
+      { href: "/owner-dashboard/ops/content/predictor", label: "Predictor", icon: "target" },
+      { href: "/owner-dashboard/ops/content/coupons", label: "Coupons", icon: "briefcase" },
     ],
   },
 ];

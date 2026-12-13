@@ -27,7 +27,7 @@ function Status({ state, success = "Saved." }: { state: FormState; success?: str
 }
 
 // ---------- Personal (PUT /autofill-profile/core: full overwrite, so every field is always submitted) ----------
-export function PersonalForm({ p, states, categories }: { p: AutofillProfile | null; states: RefOption[]; categories: RefOption[] }) {
+export function PersonalForm({ p, states, categories, defaultFullName }: { p: AutofillProfile | null; states: RefOption[]; categories: RefOption[]; defaultFullName?: string | null }) {
   const [state, action] = useActionState(saveCoreAction, initial);
   const [pwd, setPwd] = useState(Boolean(p?.isPwd));
   const f = state.fieldErrors ?? {};
@@ -35,7 +35,7 @@ export function PersonalForm({ p, states, categories }: { p: AutofillProfile | n
     <form action={action} className={s.form} noValidate>
       <Status state={state} success="Your personal details are saved." />
       <p className={s.legend}>Basic details</p>
-      <Input name="fullName" label="Full name" hint="Exactly as on your Class 10 marksheet." autoComplete="name" defaultValue={p?.fullName ?? ""} error={f.fullName} />
+      <Input name="fullName" label="Full name" hint="Exactly as on your Class 10 marksheet." autoComplete="name" defaultValue={p?.fullName ?? defaultFullName ?? ""} error={f.fullName} />
       <div className={s.grid2}>
         <Input name="fatherName" label="Father's name" defaultValue={p?.fatherName ?? ""} />
         <Input name="motherName" label="Mother's name" defaultValue={p?.motherName ?? ""} />

@@ -19,14 +19,20 @@ export interface VerifyEmailRequest { token: string }
 export interface PasswordResetRequestBody { email: string }
 export interface PasswordResetConfirmBody { token: string; newPassword: string }
 
+/** One scoped role grant — institution-scoped roles (COLLEGE_ADMIN/COLLEGE_STAFF) carry scopeType "INSTITUTION" and the institution's id as scopeId. */
+export interface ScopedRoleClaim { role: string; scopeType: string; scopeId: string }
+
 /** Claims we read from the access token for display only. The services verify it; the frontend never trusts it. */
-export interface TokenClaims { sub: string; exp?: number; email?: string; roles?: string[]; [k: string]: unknown }
+export interface TokenClaims { sub: string; exp?: number; email?: string; roles?: string[]; scopedRoles?: ScopedRoleClaim[]; [k: string]: unknown }
 
 export type Role =
   | "STUDENT" | "PARENT" | "CONSULTANT" | "CONSULTANT_MANAGER" | "COLLEGE_ADMIN"
   | "COLLEGE_STAFF" | "OPS" | "DATA_TEAM" | "SUPER_ADMIN";
 
 // ---- auth-service account self-service (LIVE; shapes from the live API doc) ----
+/** One `identity.user_role` row as exposed to a client: `AccountProfile#scopedRoles`, or the JWT's own `scopedRoles` claim. */
+export interface RoleAssignment { role: Role | string; scopeType: "GLOBAL" | "INSTITUTION" | string | null; scopeId: string | null }
+
 /** GET /account/me → AccountProfile. */
 export interface AccountMe {
   id: string;
@@ -38,9 +44,13 @@ export interface AccountMe {
   phone: string | null;
   preferredLanguage: string | null;
   roles: string[];
+  /** Additive alongside `roles` (the flat name list): every role this account holds, with its scope. Use this to decide which dashboard(s) to show/link. */
+  scopedRoles?: RoleAssignment[];
   lastLoginAt: string | null;
   dateOfBirth: string | null;
   gender: string | null;
+  /** Set only for a Google-signed-in account (Google's own profile picture); null otherwise. */
+  avatarUrl: string | null;
 }
 /** PUT /account/me → UpdateProfileRequest. Partial update: a null field leaves the stored value unchanged. */
 export interface UpdateAccountRequest { displayName: string | null; phone: string | null; preferredLanguage: string | null }
@@ -79,6 +89,10 @@ export interface CollegeDetail extends CollegeSummary {
 }
 /** POST /colleges/{id}/claim → ClaimRequestInput. Public: no account needed; lands in the admin claims queue. */
 export interface ClaimRequestInput { claimantName: string; claimantEmail: string; claimantPhone: string; roleAtInstitution: string; message: string }
+/** GET /ref/districts/summary → DistrictOption[]: real districts, only ones with a published institution. */
+export interface DistrictOption { id: string; name: string; collegeCount: number }
+/** GET /ref/streams → StreamOption[]: all of ref.stream. */
+export interface StreamOption { code: string; name: string }
 
 // ---- autofill-service: college search, courses, offers (PLANNED: proposed contract, may still move) ----
 export type StudyMode = "FULL_TIME" | "PART_TIME" | "ONLINE" | "DISTANCE";
@@ -105,6 +119,66 @@ export interface CourseDetail {
 export interface OfferSummary {
   id: string; name: string; appliesTo: "REGISTRATION_FEE" | "FIRST_YEAR_FEE" | string;
   discountType: "PERCENT" | "FLAT" | string; discountValue: number; maxDiscountPaise: number | null; validTo: string | null;
+}
+/** GET /colleges/{id}/rankings → RankingSummary[] (NAAC/NBA/NIRF rank history; 404 if the institution isn't published). */
+export interface RankingSummary {
+  id: string; body: "NAAC" | "NBA" | "NIRF" | string; gradeOrRank: string | null;
+  score: number | null; category: string | null; year: number; validTill: string | null; sourceUrl: string;
+}
+/** GET /colleges/{id}/placements → PlacementSummary[] (from the mandatory-disclosure PDF extractor; 404 if the institution isn't published). */
+export interface PlacementSummary {
+  id: string; courseId: string | null; academicYear: string; studentsPlaced: number | null;
+  medianSalaryPaise: number | null; highestSalaryPaise: number | null; sourceUrl: string | null; verified: boolean;
+}
+
+// ---- autofill-service: content CMS (Phase 4 superadmin, LIVE) ----
+export interface HomeConfig { tickerText: string | null; tickerCtaLabel: string | null; heroLine1: string | null; heroLine2: string | null }
+export interface HomeSection { id: string; key: string; title: string; visible: boolean; sortOrder: number }
+export interface FeaturedConfig { collegeSlugs: string[]; courseTabKeys: string[] }
+export interface FeaturedTool { id: string; title: string; description: string | null; href: string; icon: string | null; tone: string | null; sortOrder: number; active: boolean }
+/** GET /content/news, GET /content/news/{slug} → NewsArticle. */
+export interface NewsArticle { id: string; slug: string; category: string | null; title: string; body: string | null; live: boolean; published: boolean; publishedAt: string | null }
+export interface ContentExamTeaser { id: string; key: string; fullName: string; conductedBy: string | null; examDate: string | null; unit: string | null; acceptedBy: string | null; active: boolean; sortOrder: number }
+export interface ContentDeadline { id: string; title: string; byText: string | null; deadlineDate: string | null; exam: string | null; active: boolean; sortOrder: number }
+export interface ContentScholarshipTeaser { id: string; name: string; byText: string | null; amount: string | null; per: string | null; eligibility: string | null; active: boolean; sortOrder: number }
+/** GET /content/home → the full homepage CMS bundle. */
+export interface HomeContentBundle {
+  config: HomeConfig; sections: HomeSection[]; featured: FeaturedConfig; tools: FeaturedTool[];
+  exams: ContentExamTeaser[]; deadlines: ContentDeadline[]; scholarships: ContentScholarshipTeaser[];
+}
+/** GET /content/categories → nav category list. */
+export interface ContentCategory { id: string; slug: string; label: string; description: string | null; active: boolean; sortOrder: number }
+/** GET /content/categories/{id}/items, grouped by listKey (counselling/colleges/courses/forms). */
+export interface ContentCategoryItem { id: string; listKey: string; label: string; note: string | null; href: string | null; sortOrder: number }
+
+// ---- autofill-service: content CMS, predictor + coupons (Phase 7, LIVE) ----
+export interface PredictorCategoryRelax { id: string; category: string; rankMult: number; relax: number; sortOrder: number }
+export interface PredictorJeeCurvePoint { id: string; marks: number; percentile: number; sortOrder: number }
+/** GET /content/predictor → predictor config bundle. */
+export interface PredictorConfigBundle { jeeCandidates: number; categoryRelax: PredictorCategoryRelax[]; jeeCurve: PredictorJeeCurvePoint[] }
+/** GET /content/coupons → ACTIVE cards only, public, no auth. */
+export interface CouponCard {
+  id: string; slug: string; shortLabel: string | null; name: string; city: string | null; logoPath: string | null;
+  courses: string[]; couponCourses: string[]; sortOrder: number; active: boolean;
+}
+/** GET /colleges/rankings?stream= → bulk, cross-institution rankings view (Phase 8, LIVE). */
+export interface RankedCollege { id: string; slug: string; name: string; city: string | null; ranks: Record<string, string> }
+
+/** GET /colleges/partners → is_partner institutions with at least one currently-redeemable coupon, public, no auth. */
+export interface PartnerCollegeSummary {
+  id: string; slug: string; name: string; shortName: string | null; stateName: string | null;
+  coupons: {
+    offerId: string; courseId: string | null; courseName: string | null; offerName: string;
+    appliesTo: string; discountType: "PERCENT" | "FLAT" | string; discountValue: number;
+    maxDiscountPaise: number | null; couponCode: string;
+  }[];
+}
+
+// ---- autofill-service: government scholarship catalog (Phase 5, LIVE) ----
+/** GET /scholarships → ACTIVE rows only, public, no auth. */
+export interface GovtScholarship {
+  id: string; name: string; schemeLevel: "CENTRAL" | "STATE" | string; stateCode: string | null;
+  eligibilityText: string | null; benefitText: string | null; officialUrl: string | null; status: string;
 }
 
 // ---- autofill-service: exam catalog (LIVE) ----
@@ -196,4 +270,69 @@ export interface ApplicationWithQuote { applicationId: string; status: string; q
 export interface ApplicationStatus { applicationId: string; status: string; applicationNo: string | null; submittedAt: string | null; receiptAvailable: boolean }
 export interface CheckoutResponse {
   paymentOrderId: string; amountPaise: number; gateway: "RAZORPAY"; gatewayOrderId: string; gatewayKeyId: string;
+}
+
+// ---- payment-service: college applicants (LIVE; role-gated to COLLEGE_ADMIN scoped to the institution) ----
+export const APPLICATION_STATUSES = [
+  "DRAFT", "SUBMITTED", "FEE_PAID", "UNDER_REVIEW", "OFFERED",
+  "SEAT_CONFIRMED", "ENROLLED", "REJECTED", "WITHDRAWN", "REFUNDED",
+] as const;
+export type ApplicationStatusValue = (typeof APPLICATION_STATUSES)[number];
+/** GET /colleges/{id}/applicants → ApplicantSummary[] (ApplicationController#listApplicants). */
+export interface ApplicantSummary {
+  applicationId: string;
+  studentDisplayName: string;
+  courseName: string;
+  status: ApplicationStatusValue | string;
+  submittedAt: string | null;
+}
+
+// ---- autofill-service: consultant leads (NOT YET BUILT; shaped from the crm.lead / crm.lead_note schema and
+// the task brief — double-check every field name against the real backend once ConsultantController lands) ----
+export const LEAD_STAGES = [
+  "NEW", "CONTACTED", "QUALIFIED", "SHORTLISTED", "APPLIED", "WON", "LOST", "CLOSED_NO_CONSENT",
+] as const;
+export type LeadStage = (typeof LEAD_STAGES)[number];
+/** The subset PUT /consultant/leads/{id}/stage accepts — "NEW"/"CONTACTED"/"CLOSED_NO_CONSENT" are set by the system, not chosen by a consultant. */
+export const ADVANCEABLE_LEAD_STAGES = ["QUALIFIED", "SHORTLISTED", "APPLIED", "WON", "LOST"] as const satisfies readonly LeadStage[];
+
+/** GET /consultant/leads?stage=… → LeadSummary[]. */
+export interface LeadSummary {
+  id: string;
+  stage: LeadStage | string;
+  studentName: string | null;
+  studentEmail: string | null;
+  studentPhone: string | null;
+  courseInterest: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+/** One crm.lead_note row. */
+export interface LeadNote { id: string; body: string; authorId: string | null; createdAt: string }
+/** GET /consultant/leads/{id} → LeadDetail (LeadSummary + lead_note history and the rest of crm.lead). */
+export interface LeadDetail extends LeadSummary {
+  source: string | null;
+  priority: number | null;
+  firstContactAt: string | null;
+  nextActionAt: string | null;
+  closedAt: string | null;
+  lossReason: string | null;
+  notes: LeadNote[];
+}
+/** POST /consultant/leads/{id}/notes. */
+export interface AddLeadNoteRequest { body: string }
+/** PUT /consultant/leads/{id}/stage. */
+export interface UpdateLeadStageRequest { stage: (typeof ADVANCEABLE_LEAD_STAGES)[number] }
+
+// ---- autofill-service: anonymous visitors (LIVE; VisitorController, public — no auth) ----
+/** POST /visitors/contact-capture. At least one of email/phone is required; consentGiven must be true. */
+export interface ContactCaptureRequest {
+  anonymousId: string | null;
+  email: string | null;
+  phone: string | null;
+  name: string | null;
+  courseInterest: string | null;
+  city: string | null;
+  source: string;
+  consentGiven: boolean;
 }

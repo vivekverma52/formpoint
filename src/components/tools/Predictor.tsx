@@ -5,8 +5,9 @@ import { useMemo, useState } from "react";
 import { Button, Card, ChanceBadge, EmptyState, Input, Segmented, Select } from "@/components/ui";
 import { SaveButton } from "@/components/shortlist/ShortlistControls";
 import { cutoffLabel } from "@/lib/format";
-import { CATEGORIES, chanceFor, closingFor, jeeMainEstimate } from "@/lib/predictor";
+import { CATEGORIES, CATEGORY_RELAX, chanceFor, closingFor, JEE_CANDIDATES, jeeMainEstimate } from "@/lib/predictor";
 import type { Category, Chance, CutoffUnit, Exam, ExamKey } from "@/lib/types";
+import type { PredictorConfigBundle } from "@/lib/backend/types";
 import s from "./Tools.module.css";
 
 export interface PredictorCollege { slug: string; name: string; fullName: string; nirf: number; cutoff: { exam: ExamKey; close: number; unit: CutoffUnit } }
@@ -15,7 +16,16 @@ const DEFAULTS: Partial<Record<ExamKey, string>> = { "JEE Main": "5200", "JEE Ad
 const ORDER: Record<Chance, number> = { safe: 0, likely: 1, reach: 2 };
 
 /** College + rank predictor. Mode and exam live in the URL so results are linkable. */
-export function Predictor({ exams, colleges }: { exams: Exam[]; colleges: PredictorCollege[] }) {
+export function Predictor({ exams, colleges, predictorConfig }: { exams: Exam[]; colleges: PredictorCollege[]; predictorConfig?: PredictorConfigBundle | null }) {
+  const usingRealConfig = !!predictorConfig && (predictorConfig.categoryRelax.length > 0 || predictorConfig.jeeCurve.length > 0);
+  const relaxTable: Record<Category, [number, number]> = { ...CATEGORY_RELAX };
+  for (const row of predictorConfig?.categoryRelax ?? []) {
+    if (row.category in relaxTable) relaxTable[row.category as Category] = [Number(row.rankMult), Number(row.relax)];
+  }
+  const jeeCurve: [number, number][] | undefined = predictorConfig && predictorConfig.jeeCurve.length > 0
+    ? [...predictorConfig.jeeCurve].sort((a, b) => b.marks - a.marks).map((p) => [p.marks, Number(p.percentile)])
+    : undefined;
+  const jeeCandidates = predictorConfig?.jeeCandidates ?? JEE_CANDIDATES;
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -40,16 +50,16 @@ export function Predictor({ exams, colleges }: { exams: Exam[]; colleges: Predic
     return colleges
       .filter((c) => c.cutoff.exam === exam.key)
       .map((c) => {
-        const closing = closingFor(c.cutoff.close, c.cutoff.unit, category);
+        const closing = closingFor(c.cutoff.close, c.cutoff.unit, category, relaxTable);
         return { c, closing, chance: chanceFor(v, closing, c.cutoff.unit) };
       })
       .sort((a, b) => ORDER[a.chance] - ORDER[b.chance] || a.c.nirf - b.c.nirf);
-  }, [colleges, exam, value, category]);
+  }, [colleges, exam, value, category, relaxTable]);
 
   const tally = (k: Chance) => results.filter((r) => r.chance === k).length;
   const unit = exam?.unit ?? "rank";
   const unitLabel = unit === "pct" ? "Percentile" : unit === "score" ? "Score" : "Category rank";
-  const est = jeeMainEstimate(parseFloat(marks) || 0);
+  const est = jeeMainEstimate(parseFloat(marks) || 0, jeeCurve, jeeCandidates);
 
   return (
     <div className={s.stack}>
@@ -68,7 +78,7 @@ export function Predictor({ exams, colleges }: { exams: Exam[]; colleges: Predic
               <div><span>Percentile</span><b className="num">{est.percentile.toFixed(2)}</b></div>
               <div><span>Expected CRL rank</span><b className="num">{est.rank.toLocaleString("en-IN")}</b></div>
             </div>
-            <p className={s.note}>Assumes about 14 lakh candidates and a sample marks-to-percentile curve. Treat it as a range, not a promise.</p>
+            <p className={s.note}>{usingRealConfig ? "Based on our current candidates estimate and marks-to-percentile curve. Treat it as a range, not a promise." : "Assumes about 14 lakh candidates and a sample marks-to-percentile curve. Treat it as a range, not a promise."}</p>
             <Button variant="primary" iconRight="arrowRight" onClick={() => { setValue(String(est.rank)); setParam({ mode: null, exam: "JEE Main" }); }}>
               Find colleges at this rank
             </Button>

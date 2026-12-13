@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import Link from "next/link";
 import { adminGet, adminSession } from "@/lib/admin";
 import { rowsOf } from "./ui";
@@ -47,4 +48,11 @@ export default async function AdminDashboard() {
       </div>
     </>
   );
+=======
+import { redirect } from "next/navigation";
+
+/** The old /admin console is retired — Phase 2 consolidated all real admin logic into /owner-dashboard/ops. */
+export default function AdminDashboardRedirect() {
+  redirect("/owner-dashboard/ops");
+>>>>>>> 3029c3b7f3a9d37ea824f5ae11a014ce0ab35d0b
 }

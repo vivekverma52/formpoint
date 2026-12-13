@@ -1,11 +1,19 @@
 /**
  * Backend service map (see the Microservices Reference). Server-only: base URLs never reach the browser.
  *
+<<<<<<< HEAD
  *   auth-service          accounts, JWTs, roles, parent links, Google OAuth, password reset, account admin
  *   autofill-service      profile, exams, ref data, college directory + onboarding, scholarships, visitors, admin queues
  *   document-service      uploads, resized variants, document specs
  *   payment-service       applications, coupons, wallet, checkout, reward claims, a college's applicants
  *   notification-service  in-app inbox, preferences, admin templates and delivery log
+=======
+ *   auth-service      accounts, JWTs, roles, parent links, Google OAuth, password reset
+ *   autofill-service  profile, exam catalog, portal mappings, fill sessions, college directory, admin queues
+ *   document-service  uploads and resized variants
+ *   payment-service   applications, coupons, wallet, checkout, reward claims, applicants-per-college
+ *   notification-service  in-app inbox, admin templates + delivery log
+>>>>>>> 3029c3b7f3a9d37ea824f5ae11a014ce0ab35d0b
  */
 import "server-only";
 
@@ -50,8 +58,16 @@ const ROUTES: [match: RegExp, service: Service][] = [
   [seg("/admin/notifications"), "notification"],
 ];
 
+/** /colleges/{id}/applicants is the one path owned by payment-service under an otherwise-autofill prefix (see ApplicationController) — a plain prefix table can't express that, so it's checked before the generic rules. */
+const APPLICANTS_PATH = /^\/colleges\/[^/]+\/applicants(\?.*)?$/;
+
 export function serviceFor(path: string): Service {
+<<<<<<< HEAD
   return ROUTES.find(([re]) => re.test(path))?.[1] ?? "autofill";
+=======
+  if (APPLICANTS_PATH.test(path)) return "payment";
+  return ROUTES.find(([prefix]) => path === prefix || path.startsWith(prefix))?.[1] ?? "autofill";
+>>>>>>> 3029c3b7f3a9d37ea824f5ae11a014ce0ab35d0b
 }
 
 /** Error with the backend's HTTP status and a user-safe message. */
@@ -94,6 +110,30 @@ export async function backendFetch<T>(service: Service, path: string, init: {
     cache: init.cache ?? (init.token ? "no-store" : undefined),
     next: init.next,
     signal: AbortSignal.timeout(10_000),
+  });
+  if (!res.ok) {
+    const { message, body } = await errorMessage(res);
+    throw new ApiError(res.status, message, body);
+  }
+  const text = await res.text();
+  return (text ? JSON.parse(text) : null) as T;
+}
+
+/**
+ * Multipart call (file upload) to a backend service — college media upload is the first caller.
+ * Never sets content-type by hand: fetch derives the correct multipart boundary from a FormData body on its own;
+ * setting it manually is a classic way to silently break the upload. Same error/timeout shape as backendFetch,
+ * just a longer timeout since a real file transfer is slower than a JSON call.
+ */
+export async function backendUpload<T>(service: Service, path: string, form: FormData, token: string | null): Promise<T> {
+  const base = baseUrl(service);
+  if (!base) throw new ApiError(503, `${service} service is not configured`);
+  const res = await fetch(`${base}${path}`, {
+    method: "POST",
+    headers: { accept: "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}) },
+    body: form,
+    cache: "no-store",
+    signal: AbortSignal.timeout(30_000),
   });
   if (!res.ok) {
     const { message, body } = await errorMessage(res);

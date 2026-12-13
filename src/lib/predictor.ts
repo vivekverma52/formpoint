@@ -11,8 +11,8 @@ export const CATEGORY_RELAX: Record<Category, [number, number]> = {
 };
 export const CATEGORIES = Object.keys(CATEGORY_RELAX) as Category[];
 
-export function closingFor(close: number, unit: CutoffUnit, cat: Category): number {
-  const [mult, relax] = CATEGORY_RELAX[cat];
+export function closingFor(close: number, unit: CutoffUnit, cat: Category, relaxTable: Record<Category, [number, number]> = CATEGORY_RELAX): number {
+  const [mult, relax] = relaxTable[cat];
   if (unit === "pct") return +(close - relax).toFixed(1);
   if (unit === "score") return Math.round(close - relax * 12);
   return Math.round(close * mult);
@@ -32,13 +32,13 @@ const JEE_CURVE: [number, number][] = [
 ];
 export const JEE_CANDIDATES = 1_400_000;
 
-export function jeeMainEstimate(marks: number) {
+export function jeeMainEstimate(marks: number, curve: [number, number][] = JEE_CURVE, candidates: number = JEE_CANDIDATES) {
   const m = Math.max(0, Math.min(300, marks));
   let pct = 0;
-  for (let i = 0; i < JEE_CURVE.length - 1; i++) {
-    const [m1, p1] = JEE_CURVE[i]!;
-    const [m2, p2] = JEE_CURVE[i + 1]!;
+  for (let i = 0; i < curve.length - 1; i++) {
+    const [m1, p1] = curve[i]!;
+    const [m2, p2] = curve[i + 1]!;
     if (m <= m1 && m >= m2) { pct = p2 + ((p1 - p2) * (m - m2)) / (m1 - m2); break; }
   }
-  return { percentile: pct, rank: Math.max(1, Math.round(((100 - pct) / 100) * JEE_CANDIDATES)) };
+  return { percentile: pct, rank: Math.max(1, Math.round(((100 - pct) / 100) * candidates)) };
 }

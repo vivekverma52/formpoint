@@ -46,7 +46,10 @@ export default async function AccountPage() {
   return (
     <div className={s.page}>
       <header className={s.top}>
-        <div className={s.avatar} aria-hidden>{(name ?? email ?? "?").trim().charAt(0).toUpperCase()}</div>
+        {me.avatarUrl
+          // eslint-disable-next-line @next/next/no-img-element -- an external Google-hosted URL, not a local/optimizable asset.
+          ? <img src={me.avatarUrl} alt="" className={s.avatar} style={{ objectFit: "cover" }} aria-hidden referrerPolicy="no-referrer" />
+          : <div className={s.avatar} aria-hidden>{(name ?? email ?? "?").trim().charAt(0).toUpperCase()}</div>}
         <div className={s.who}>
           <h1>{name ? `Hi, ${name}` : "My account"}</h1>
           <p>{email}{roles.length ? <> · <span className={s.role}>{roles.join(", ").toLowerCase()}</span></> : null}</p>
