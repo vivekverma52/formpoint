@@ -83,7 +83,7 @@ export function RegisterForm({ next, modal }: { next: string; modal?: ModalMode 
       <Input name="displayName" label="Full name" autoComplete="name" required defaultValue={v.displayName} error={f.displayName} />
       <Input name="email" type="email" label="Email" autoComplete="email" inputMode="email" required defaultValue={v.email} error={f.email} />
       <div className={s.row}>
-        <Input name="phone" type="tel" label="Mobile number (optional)" autoComplete="tel" inputMode="tel" placeholder="98765 43210" defaultValue={v.phone} error={f.phone} />
+        <Input name="phone" type="tel" label="Mobile number" required autoComplete="tel" inputMode="tel" placeholder="98765 43210" defaultValue={v.phone} error={f.phone} />
         <Input name="dateOfBirth" type="date" label="Date of birth" autoComplete="bday" required defaultValue={v.dateOfBirth} error={f.dateOfBirth} />
       </div>
       <Select name="gender" label="Gender (optional)" defaultValue={v.gender ?? ""}

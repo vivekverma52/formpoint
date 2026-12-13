@@ -75,7 +75,7 @@ export function ExamCard({ exam: e }: { exam: Exam }) {
         <span className={s.examBy} title={e.conductedBy}>{e.conductedBy}</span>
         <span className={s.examFoot}>
           <ExamWhen date={e.date} serverDays={days} className={s.examWhen} />
-          <span className={s.examAccept}><b className="num">{count(e.acceptedBy)}</b> {e.acceptedBy === 1 ? "college" : "colleges"}</span>
+          {e.acceptedBy > 0 && <span className={s.examAccept}><b className="num">{count(e.acceptedBy)}</b> {e.acceptedBy === 1 ? "college" : "colleges"}</span>}
         </span>
       </span>
       <Icon name="arrowRight" className={s.examArrow} />

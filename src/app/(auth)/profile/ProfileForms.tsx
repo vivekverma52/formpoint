@@ -4,7 +4,7 @@ import { useActionState, useEffect, useState, type FormEvent } from "react";
 import { useFormStatus } from "react-dom";
 import { Button, Input, Select } from "@/components/ui";
 import type { Address, AddressType, AutofillProfile, Education, EducationLevel, RefOption } from "@/lib/backend/types";
-import { DOC_TYPES } from "@/lib/backend/types";
+import { DOC_TYPES, toRefOptions } from "@/lib/backend/types";
 import { BLOOD_GROUP, DOC_LABEL, GENDER, MARITAL_STATUS, MARKS_TYPE, RELIGION, RESULT_STATUS, SESSIONS, withCurrent } from "@/lib/profile-options";
 import type { FormState } from "../actions";
 import { saveAddressAction, saveCoreAction, saveEducationAction, saveScoreAction } from "./actions";
@@ -94,7 +94,7 @@ function DistrictSelect({ stateCode, current }: { stateCode: string; current: st
     setList(null);
     fetch(`/api/ref/districts?stateCode=${encodeURIComponent(stateCode)}`)
       .then((r) => (r.ok ? r.json() : []))
-      .then((rows: RefOption[]) => { if (live) setList(Array.isArray(rows) ? rows : []); })
+      .then((rows: unknown) => { if (live) setList(toRefOptions(rows)); })
       .catch(() => { if (live) setList([]); });
     return () => { live = false; };
   }, [stateCode]);

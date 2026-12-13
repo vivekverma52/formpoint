@@ -11,9 +11,9 @@ import { CouponTickets } from "@/components/home/CouponTickets";
 import { HubBanner } from "@/components/home/HubBanner";
 import { UniversityExplorer } from "@/components/home/UniversityExplorer";
 import tickets from "@/components/home/CouponTickets.module.css";
-import { getAllColleges, getCollegeIndex, getHome } from "@/lib/api";
+import { getAllColleges, getCollegeIndex, getCouponColleges, getHome } from "@/lib/api";
 import { getFormItems } from "@/lib/exams";
-import { COUPON_COLLEGES, STREAMS } from "@/lib/data/sample";
+import { STREAMS } from "@/lib/data/sample";
 import { daysFrom } from "@/lib/format";
 import s from "./home.module.css";
 
@@ -21,7 +21,7 @@ import s from "./home.module.css";
 export const revalidate = 3600;
 
 export default async function HomePage() {
-  const [home, index, forms, allColleges] = await Promise.all([getHome(), getCollegeIndex(), getFormItems(), getAllColleges()]);
+  const [home, index, forms, allColleges, coupons] = await Promise.all([getHome(), getCollegeIndex(), getFormItems(), getAllColleges(), getCouponColleges()]);
   const hub = groupDeadlines(forms.items);
   // Exams: upcoming first (soonest first), then ones already held (most recent first).
   const exams = home.exams
@@ -103,7 +103,7 @@ export default async function HomePage() {
           steps={["Pick a college", "Choose a course", "Apply with coupon"]} />
       }>
         {/* E<p className={tickets.intro}>Choose a course on the ticket. Only courses the coupon covers get the discount.</p> */}
-        <CouponTickets colleges={COUPON_COLLEGES} />
+        <CouponTickets colleges={coupons} />
       </Section>
 
       <Section id="universities" title="Top universities in India" header={

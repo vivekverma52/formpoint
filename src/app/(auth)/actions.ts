@@ -64,7 +64,9 @@ export async function registerAction(_prev: FormState, fd: FormData): Promise<Fo
   const fieldErrors: Record<string, string> = {};
   if (body.displayName.length < 2) fieldErrors.displayName = "Enter your full name.";
   if (!EMAIL.test(body.email)) fieldErrors.email = "Enter a valid email address.";
-  if (body.phone && !PHONE.test(body.phone)) fieldErrors.phone = "Enter a 10-digit Indian mobile number.";
+  // auth-service requires a phone on register.
+  if (!body.phone) fieldErrors.phone = "Enter your mobile number.";
+  else if (!PHONE.test(body.phone)) fieldErrors.phone = "Enter a 10-digit Indian mobile number.";
   const dob = new Date(`${body.dateOfBirth}T00:00:00Z`);
   if (!body.dateOfBirth || Number.isNaN(dob.getTime())) fieldErrors.dateOfBirth = "Enter your date of birth.";
   else if (dob > new Date()) fieldErrors.dateOfBirth = "Date of birth can't be in the future.";

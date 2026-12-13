@@ -6,11 +6,14 @@
  * Cache tags let the CMS/API trigger `revalidateTag("college:iit-bombay")` on edits.
  */
 import "server-only";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { cache } from "react";
-import { COLLEGES, COURSES, DEADLINES, EXAMS, NEWS, SCHOLARSHIPS } from "./data/sample";
+import { backendFetch } from "./backend/services";
+import { COLLEGES, COUPON_COLLEGES, COURSES, DEADLINES, EXAMS, NEWS, SCHOLARSHIPS, type CouponCollege } from "./data/sample";
 import { FEE_BANDS } from "./filters";
 import { paybackMonths, programmeFor } from "./format";
-import type { College, CollegeFilters, Paged } from "./types";
+import type { College, CollegeFilters, CutoffUnit, Deadline, Exam, ExamKey, NewsItem, Paged, Scholarship } from "./types";
 
 export const PAGE_SIZE = 20;
 
@@ -77,15 +80,101 @@ export const getNearbyColleges = cache(async (c: College, limit = 6) =>
   [...COLLEGES.filter((x) => x.slug !== c.slug && x.state === c.state), ...COLLEGES.filter((x) => x.slug !== c.slug && x.state !== c.state && x.stream === c.stream)].slice(0, limit),
 );
 
-export const getHome = cache(async () => ({
-  featured: ["iit-madras", "iit-bombay", "iit-delhi", "iim-ahmedabad", "aiims-delhi", "nlsiu", "bits-pilani", "iiit-hyderabad"]
-    .map((s) => COLLEGES.find((c) => c.slug === s))
-    .filter((c): c is College => Boolean(c)),
-  exams: [...EXAMS].sort((a, b) => a.date.localeCompare(b.date)),
-  deadlines: DEADLINES,
-  news: NEWS,
-  scholarships: SCHOLARSHIPS,
-}));
+/* ---------- Live content (autofill-service /content/*, public) ----------
+ * Each loader asks the backend first and falls back to the in-repo sample when the service isn't configured
+ * (e.g. on a deploy without AUTOFILL_API_URL), fails, or returns an empty list, so the site never renders blank. */
+
+/** Public GET to autofill-service, cached for `revalidate` seconds. null on any failure. */
+async function live<T>(path: string, tag: string, revalidate = 600): Promise<T | null> {
+  try {
+    return await backendFetch<T>("autofill", path, { next: { revalidate, tags: [tag] } });
+  } catch {
+    return null;
+  }
+}
+/** Active rows of a CMS list, in their sortOrder. */
+const activeSorted = <T extends { active?: boolean; sortOrder?: number }>(rows: T[] | null | undefined) =>
+  (Array.isArray(rows) ? rows : []).filter((r) => r.active !== false).sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+const orSample = <T,>(liveRows: T[], sample: T[]) => (liveRows.length ? liveRows : sample);
+
+/** Backend exam keys are codes ("JEE_MAIN"); the site keys exams by name ("JEE Main"). */
+const EXAM_KEYS = new Set<string>(EXAMS.map((e) => e.key));
+function examKey(code: string | null | undefined, name?: string | null): ExamKey {
+  if (name && EXAM_KEYS.has(name)) return name as ExamKey;
+  const byCode = EXAMS.find((e) => e.key.replace(/\s+/g, "_").toUpperCase() === code?.toUpperCase());
+  return (byCode?.key ?? name ?? code ?? "") as ExamKey;
+}
+const collegesAccepting = (key: string) => COLLEGES.filter((c) => c.cutoff?.exam === key).length;
+
+interface LiveHome {
+  featured?: { collegeSlugs?: string[] };
+  exams?: { key: string; fullName: string; conductedBy: string; examDate: string | null; unit?: string; active?: boolean; sortOrder?: number }[];
+  deadlines?: { title: string; byText: string; deadlineDate: string | null; exam: string; active?: boolean; sortOrder?: number }[];
+  scholarships?: { name: string; byText: string; amount: string; per: string; eligibility: string; active?: boolean; sortOrder?: number }[];
+}
+interface LiveNews { slug: string; category?: string | null; title: string; body?: string | null; live?: boolean; publishedAt?: string | null; createdAt?: string | null }
+
+const toNewsItem = (n: LiveNews): NewsItem => ({
+  slug: n.slug, title: n.title, category: n.category || "News", live: Boolean(n.live),
+  date: (n.publishedAt ?? n.createdAt ?? new Date().toISOString()).slice(0, 10),
+});
+
+export const getHome = cache(async () => {
+  const [h, newsRows] = await Promise.all([
+    live<LiveHome>("/content/home", "content:home"),
+    live<LiveNews[]>("/content/news?limit=12", "content:news"),
+  ]);
+  const featuredSlugs = h?.featured?.collegeSlugs?.length
+    ? h.featured.collegeSlugs
+    : ["iit-madras", "iit-bombay", "iit-delhi", "iim-ahmedabad", "aiims-delhi", "nlsiu", "bits-pilani", "iiit-hyderabad"];
+  const exams: Exam[] = activeSorted(h?.exams)
+    .filter((e) => e.examDate)
+    .map((e) => {
+      const key = examKey(e.key, e.fullName);
+      return { key, fullName: e.fullName, conductedBy: e.conductedBy, date: e.examDate!, unit: (e.unit as CutoffUnit) || "pct", acceptedBy: collegesAccepting(key) };
+    });
+  const deadlines: Deadline[] = activeSorted(h?.deadlines)
+    .filter((d) => d.deadlineDate)
+    .map((d) => ({ title: d.title, by: d.byText, date: d.deadlineDate!, exam: examKey(d.exam) }));
+  const scholarships: Scholarship[] = activeSorted(h?.scholarships)
+    .map((x) => ({ name: x.name, by: x.byText, amount: x.amount, per: x.per, eligibility: x.eligibility }));
+  const news = (Array.isArray(newsRows) ? newsRows : []).filter((n) => n?.slug && n.title).map(toNewsItem);
+  return {
+    featured: featuredSlugs.map((s) => COLLEGES.find((c) => c.slug === s)).filter((c): c is College => Boolean(c)),
+    exams: orSample(exams, [...EXAMS].sort((a, b) => a.date.localeCompare(b.date))),
+    deadlines: orSample(deadlines, DEADLINES),
+    news: orSample(news, NEWS),
+    scholarships: orSample(scholarships, SCHOLARSHIPS),
+  };
+});
+
+/** One news article (GET /content/news/{slug}); falls back to the sample headline (no body). */
+export const getNewsArticle = cache(async (slug: string): Promise<(NewsItem & { body: string | null }) | null> => {
+  const n = await live<LiveNews>(`/content/news/${encodeURIComponent(slug)}`, `news:${slug}`);
+  if (n?.slug && n.title) return { ...toNewsItem(n), body: n.body ?? null };
+  const s = NEWS.find((x) => x.slug === slug);
+  return s ? { ...s, body: null } : null;
+});
+
+/** A local logo for a coupon college: the backend's logoPath when that file ships in /public, else /logos/<slug>.png.
+ *  next/image only takes local paths here (no remote image hosts are configured). */
+function logoFor(slug: string, logoPath?: string | null) {
+  if (logoPath?.startsWith("/") && existsSync(join(process.cwd(), "public", logoPath))) return logoPath;
+  return `/logos/${slug}.png`;
+}
+
+/** Homepage coupon tickets (GET /content/coupons), else the sample list. */
+export const getCouponColleges = cache(async (): Promise<CouponCollege[]> => {
+  type Row = { slug: string; shortLabel: string; name: string; city: string; logoPath?: string | null; courses?: string[]; couponCourses?: string[]; active?: boolean; sortOrder?: number };
+  const rows = activeSorted(await live<Row[]>("/content/coupons", "content:coupons"))
+    .filter((r) => r.slug && r.name)
+    .map((r) => ({
+      slug: r.slug, short: r.shortLabel || r.name, name: r.name, city: r.city,
+      logo: logoFor(r.slug, r.logoPath),
+      courses: r.courses ?? [], couponCourses: r.couponCourses ?? [],
+    }));
+  return orSample(rows, COUPON_COLLEGES);
+});
 
 export const getExams = cache(async () => EXAMS);
 export const getCollegesByExam = cache(async (exam: string) => COLLEGES.filter((c) => c.cutoff?.exam === exam));

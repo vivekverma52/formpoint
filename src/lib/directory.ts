@@ -148,18 +148,25 @@ export const getStates = cache(async (): Promise<RefOption[]> => {
   }
 });
 
-/**
- * A college's courses and fees for its public page. There is no public read yet: GET /colleges/{id}/courses
- * is COLLEGE_ADMIN-only (Microservices Reference), so a visitor's request is always refused. Returns [] (the
- * page says the college hasn't added courses) until autofill-service adds a public endpoint; fetch it here then.
- */
-export const getCollegeCourses = cache(async (_id: string): Promise<CourseDetail[]> => []);
+/** A college's courses and fees for its public page (GET /colleges/{id}/courses/public). [] on failure. */
+export const getCollegeCourses = cache(async (id: string): Promise<CourseDetail[]> => {
+  try {
+    const rows = await backendFetch<CourseDetail[]>("autofill", `/colleges/${encodeURIComponent(id)}/courses/public`, { next: { revalidate: 600, tags: [`college:${id}`] } });
+    return Array.isArray(rows) ? rows : [];
+  } catch {
+    return [];
+  }
+});
 
-/**
- * Public discount banners. GET /colleges/{id}/offers is the COLLEGE_ADMIN listing (inactive offers included);
- * the reference says the public summary is planned at a separate path. [] until it exists.
- */
-export const getCollegeOffers = cache(async (_id: string): Promise<OfferSummary[]> => []);
+/** Active public discount banners (GET /colleges/{id}/offers/public). [] on failure. */
+export const getCollegeOffers = cache(async (id: string): Promise<OfferSummary[]> => {
+  try {
+    const rows = await backendFetch<OfferSummary[]>("autofill", `/colleges/${encodeURIComponent(id)}/offers/public`, { next: { revalidate: 600, tags: [`college:${id}`] } });
+    return Array.isArray(rows) ? rows : [];
+  } catch {
+    return [];
+  }
+});
 
 /* ---------- Rankings and placements (public: GET /colleges/{id}/rankings, /placements) ----------
  * ASSUMED SHAPES: the Microservices Reference names the endpoints ("NAAC/NBA/NIRF rank history",

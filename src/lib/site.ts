@@ -8,7 +8,7 @@ export const SITE = {
   /** Footer social links. TODO: these handles are placeholders; replace with FormPoint's real profile URLs. */
   social: [
     { label: "X", icon: "x", href: "https://x.com/formpoint" },
-    { label: "Instagram", icon: "instagram", href: "https://www.instagram.com/formpoint" },
+    { label: "Instagram", icon: "instagram", href: "https://www.instagram.com/formpoint.in/" },
     { label: "LinkedIn", icon: "linkedin", href: "https://www.linkedin.com/company/formpoint" },
     { label: "YouTube", icon: "youtube", href: "https://www.youtube.com/@formpoint" },
   ],

@@ -55,6 +55,13 @@ export interface AccountDevice { id: string; platform: string; appVersion: strin
 
 // ---- autofill-service (LIVE) ----
 export interface RefOption { code: string; name: string }
+/** /ref/* rows come back as {id, name} (states/categories: codes, districts/boards: UUIDs) or {code, name} (streams). */
+export function toRefOptions(rows: unknown): RefOption[] {
+  if (!Array.isArray(rows)) return [];
+  return rows
+    .map((r: { id?: unknown; code?: unknown; name?: unknown }) => ({ code: String(r?.code ?? r?.id ?? ""), name: String(r?.name ?? "") }))
+    .filter((o) => o.code && o.name);
+}
 export interface CollegeSummary {
   id: string; slug: string; name: string; shortName: string;
   institutionType: string; ownership: string;

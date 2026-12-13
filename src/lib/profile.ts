@@ -6,6 +6,7 @@ import "server-only";
 import { cache } from "react";
 import { ApiError, backendFetch } from "./backend/services";
 import type { AutofillProfile, EntranceScore, RefOption } from "./backend/types";
+import { toRefOptions } from "./backend/types";
 
 /** The student's profile, or null if none exists yet (a brand-new account). Throws if the service is down. */
 export async function getProfile(token: string): Promise<AutofillProfile | null> {
@@ -25,8 +26,8 @@ export async function getEntranceScores(token: string): Promise<EntranceScore[]>
 /** Reference lists for dropdowns (public, cached a day). Empty when unavailable: the field falls back to free text. */
 export const getRef = cache(async (kind: "states" | "categories" | "boards"): Promise<RefOption[]> => {
   try {
-    const rows = await backendFetch<RefOption[]>("autofill", `/ref/${kind}`, { next: { revalidate: 86400, tags: [`ref:${kind}`] } });
-    return Array.isArray(rows) ? [...rows].sort((a, b) => a.name.localeCompare(b.name)) : [];
+    const rows = await backendFetch<unknown>("autofill", `/ref/${kind}`, { next: { revalidate: 86400, tags: [`ref:${kind}`] } });
+    return toRefOptions(rows).sort((a, b) => a.name.localeCompare(b.name));
   } catch {
     return [];
   }
