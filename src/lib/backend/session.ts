@@ -4,7 +4,7 @@
  */
 import "server-only";
 import { cookies } from "next/headers";
-import { ACCESS_COOKIE, REFRESH_COOKIE, clearedCookies, readClaims, refreshTokens, sessionCookies } from "./session-core";
+import { ACCESS_COOKIE, REFRESH_COOKIE, clearedCookies, readClaims, refreshTokens, secondsLeft, sessionCookies } from "./session-core";
 import type { TokenClaims, TokenResponse } from "./types";
 
 export async function saveSession(tokens: TokenResponse) {
@@ -22,17 +22,24 @@ export async function getRefreshToken(): Promise<string | null> {
 }
 
 /**
- * Current access token. With `refresh: true` (actions and route handlers only), a missing or expired
- * access cookie is renewed from the refresh cookie; a rejected refresh clears the session.
+ * Current access token. With `refresh: true` (actions and route handlers only), a missing access cookie, or one
+ * whose JWT has expired or expires within 60s, is renewed from the refresh cookie; a rejected refresh clears the
+ * session (unless the current token still works, which is then returned as is).
  */
 export async function getAccessToken({ refresh = false } = {}): Promise<string | null> {
   const jar = await cookies();
   const at = jar.get(ACCESS_COOKIE)?.value;
-  if (at || !refresh) return at ?? null;
+  if (!refresh) return at ?? null;
+  const left = at ? secondsLeft(at) : null;
+  if (at && (left === null || left > 60)) return at;
   const rt = jar.get(REFRESH_COOKIE)?.value;
-  if (!rt) return null;
+  if (!rt) return at ?? null;
   const next = await refreshTokens(rt);
-  if (!next) { await clearSession(); return null; }
+  if (!next) {
+    if (at && left !== null && left > 0) return at;
+    await clearSession();
+    return null;
+  }
   await saveSession(next);
   return next.access_token;
 }

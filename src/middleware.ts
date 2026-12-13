@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isIndexableSlug, seoSlug } from "@/lib/seo-paths";
 import { COURSES, CITIES } from "@/lib/data/sample";
-import { ACCESS_COOKIE, REFRESH_COOKIE, refreshTokens, sessionCookies } from "@/lib/backend/session-core";
+import { ACCESS_COOKIE, REFRESH_COOKIE, refreshTokens, secondsLeft, sessionCookies } from "@/lib/backend/session-core";
 import type { CourseKey } from "@/lib/types";
 
 /** Pages that need a signed-in user. */
@@ -32,10 +32,15 @@ export async function middleware(req: NextRequest) {
  * refresh cookie here (server components can't set cookies), and the new token is passed to this request too.
  */
 async function requireSession(req: NextRequest) {
-  if (req.cookies.get(ACCESS_COOKIE)) return NextResponse.next();
+  // Keep a usable access token: renew when the cookie is missing, or its JWT has expired / expires within 60s
+  // (the cookie can outlive the token, e.g. after a clock skew or a shorter server-side lifetime).
+  const at = req.cookies.get(ACCESS_COOKIE)?.value;
+  const left = at ? secondsLeft(at) : null;
+  if (at && (left === null || left > 60)) return NextResponse.next();
 
   const rt = req.cookies.get(REFRESH_COOKIE)?.value;
   const tokens = rt ? await refreshTokens(rt) : null;
+  if (!tokens && at && left !== null && left > 0) return NextResponse.next(); // refresh failed, but the token still works
   if (!tokens) {
     const url = req.nextUrl.clone();
     url.pathname = "/login";
