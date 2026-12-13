@@ -177,19 +177,20 @@ export const getDistricts = cache(async (): Promise<DistrictOption[]> => {
 });
 
 /** Planned GET /colleges/{id}/courses. Empty until it exists and colleges add courses: the page then hides the section. */
+/** GET /colleges/{id}/courses/public -- the real public endpoint (CollegeController#publicCourses), distinct from CollegeAdminController's COLLEGE_ADMIN-only /colleges/{id}/courses of the same name. */
 export const getCollegeCourses = cache(async (id: string): Promise<CourseDetail[]> => {
   try {
-    const rows = await backendFetch<CourseDetail[]>("autofill", `/colleges/${encodeURIComponent(id)}/courses`, { next: { revalidate: 3600, tags: [`directory:${id}`] } });
+    const rows = await backendFetch<CourseDetail[]>("autofill", `/colleges/${encodeURIComponent(id)}/courses/public`, { next: { revalidate: 3600, tags: [`directory:${id}`] } });
     return Array.isArray(rows) ? rows : [];
   } catch {
     return [];
   }
 });
 
-/** Planned GET /colleges/{id}/offers (public discount banners). Empty until the endpoint exists. */
+/** GET /colleges/{id}/offers/public -- the public discount-banner endpoint (CollegeController#publicOffers). */
 export const getCollegeOffers = cache(async (id: string): Promise<OfferSummary[]> => {
   try {
-    const rows = await backendFetch<OfferSummary[]>("autofill", `/colleges/${encodeURIComponent(id)}/offers`, { next: { revalidate: 3600, tags: [`directory:${id}`] } });
+    const rows = await backendFetch<OfferSummary[]>("autofill", `/colleges/${encodeURIComponent(id)}/offers/public`, { next: { revalidate: 3600, tags: [`directory:${id}`] } });
     return Array.isArray(rows) ? rows : [];
   } catch {
     return [];
