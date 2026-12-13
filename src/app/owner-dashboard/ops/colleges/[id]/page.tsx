@@ -13,13 +13,20 @@ export default async function CollegeDetailPage({ params, searchParams }: Props)
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const { token } = await ownerSession();
   const back = `/owner-dashboard/ops/colleges/${encodeURIComponent(id)}`;
-  const [detailRes, contractsRes, rankingsRes] = await Promise.all([
+  const [detailRes, contractsRes, rankingsRes, coursesRes, offersRes, couponsRes] = await Promise.all([
     opsGet<Record<string, unknown>>("autofill", `/colleges/${encodeURIComponent(id)}`, token),
     opsGet<Record<string, unknown>[]>("autofill", `/colleges/${encodeURIComponent(id)}/contracts`, token),
     opsGet<Record<string, unknown>[]>("autofill", `/admin/colleges/${encodeURIComponent(id)}/rankings`, token),
+    opsGet<Record<string, unknown>[]>("autofill", `/colleges/${encodeURIComponent(id)}/courses`, token),
+    opsGet<Record<string, unknown>[]>("autofill", `/colleges/${encodeURIComponent(id)}/offers`, token),
+    opsGet<Record<string, unknown>[]>("autofill", `/colleges/${encodeURIComponent(id)}/coupons`, token),
   ]);
   const college = detailRes.ok ? detailRes.data : null;
   const title = String(college?.name ?? "College");
+  const isPartner = college?.isPartner === true;
+  const activeContracts = (contractsRes.ok ? contractsRes.data : []).filter((c: Record<string, unknown>) => c.status === "ACTIVE");
+  const courses = coursesRes.ok ? coursesRes.data : [];
+  const offers = offersRes.ok ? offersRes.data : [];
 
   return (
     <>
@@ -29,6 +36,16 @@ export default async function CollegeDetailPage({ params, searchParams }: Props)
         <section className={s.card}>
           <h2>Details</h2>
           <Facts data={college} />
+          <form action={opsAction} className={s.form} style={{ marginTop: 12 }}>
+            <input type="hidden" name="op" value="partner.toggle" />
+            <input type="hidden" name="back" value={back} />
+            <input type="hidden" name="institutionId" value={id} />
+            <input type="hidden" name="isPartner" value={isPartner ? "false" : "true"} />
+            <button type="submit" className={s.btn}>{isPartner ? "Remove partner status" : "Make partner college"}</button>
+            <p style={{ margin: "4px 0 0", fontSize: 13, color: "var(--mute)" }}>
+              OPS/SUPER_ADMIN only. A partner college's live coupons appear on the public homepage rail (GET /colleges/partners).
+            </p>
+          </form>
         </section>
       )}
       <section className={s.card}>
@@ -77,6 +94,88 @@ export default async function CollegeDetailPage({ params, searchParams }: Props)
             </select>
           </label>
           <button type="submit" className={s.btn}>Create contract</button>
+        </form>
+      </section>
+      <section className={s.card}>
+        <h2>Offers</h2>
+        <p style={{ margin: 0, fontSize: 13, color: "var(--mute)" }}>One offer per course when a discount differs by course — leave course blank for an institution-wide offer. Requires an active contract above.</p>
+        {!offersRes.ok ? <LoadError message={offersRes.message} /> : (
+          <DataTable rows={offers} empty="No offers yet." />
+        )}
+        <form action={opsAction} className={s.form}>
+          <input type="hidden" name="op" value="offer.create" />
+          <input type="hidden" name="back" value={back} />
+          <input type="hidden" name="institutionId" value={id} />
+          <label>Contract
+            <select name="contractId" required defaultValue="">
+              <option value="" disabled>Choose</option>
+              {activeContracts.map((c: Record<string, unknown>) => (
+                <option key={String(c.id)} value={String(c.id)}>{String(c.contractNo ?? c.id)}</option>
+              ))}
+            </select>
+          </label>
+          <label>Course (optional — blank applies to every course)
+            <select name="courseId" defaultValue="">
+              <option value="">Institution-wide</option>
+              {courses.map((c: Record<string, unknown>) => (
+                <option key={String(c.id)} value={String(c.id)}>{String(c.name ?? c.id)}</option>
+              ))}
+            </select>
+          </label>
+          <label>Offer name<input name="name" required placeholder="e.g. Early-bird registration waiver" /></label>
+          <label>Applies to
+            <select name="appliesTo" required defaultValue="">
+              <option value="" disabled>Choose</option>
+              <option value="REGISTRATION_FEE">Registration fee</option>
+              <option value="FIRST_YEAR_FEE">First-year fee</option>
+            </select>
+          </label>
+          <label>Discount type
+            <select name="discountType" required defaultValue="">
+              <option value="" disabled>Choose</option>
+              <option value="PERCENT">Percent</option>
+              <option value="FLAT">Flat</option>
+            </select>
+          </label>
+          <label>Discount value<input name="discountValue" type="number" min={0} step="0.01" required /></label>
+          <label>Max discount, ₹ (if percent)<input name="maxDiscountRupees" type="number" min={0} step="0.01" /></label>
+          <label>Valid from<input name="validFrom" type="date" /></label>
+          <label>Valid to<input name="validTo" type="date" /></label>
+          <button type="submit" className={s.btn}>Create offer</button>
+        </form>
+      </section>
+      <section className={s.card}>
+        <h2>Coupons</h2>
+        <p style={{ margin: 0, fontSize: 13, color: "var(--mute)" }}>Each coupon redeems one offer above. A course with its own offer needs its own coupon code.</p>
+        {!couponsRes.ok ? <LoadError message={couponsRes.message} /> : (
+          <DataTable rows={Array.isArray(couponsRes.data) ? couponsRes.data : []} empty="No coupons yet." />
+        )}
+        <form action={opsAction} className={s.form}>
+          <input type="hidden" name="op" value="coupon.create" />
+          <input type="hidden" name="back" value={back} />
+          <input type="hidden" name="institutionId" value={id} />
+          <label>Offer
+            <select name="offerId" required defaultValue="">
+              <option value="" disabled>Choose</option>
+              {offers.map((o: Record<string, unknown>) => (
+                <option key={String(o.id)} value={String(o.id)}>{String(o.name ?? o.id)}</option>
+              ))}
+            </select>
+          </label>
+          <label>Code<input name="code" required placeholder="e.g. FORMPOINT25" style={{ textTransform: "uppercase" }} /></label>
+          <label>Max uses<input name="maxUses" type="number" min={1} required /></label>
+          <label>Per-student limit<input name="perStudentLimit" type="number" min={1} defaultValue={1} /></label>
+          <label>Valid from<input name="validFrom" type="datetime-local" required /></label>
+          <label>Valid to<input name="validTo" type="datetime-local" required /></label>
+          <label>Channel
+            <select name="channel" defaultValue="PUBLIC">
+              <option value="PUBLIC">Public</option>
+              <option value="CONSULTANT">Consultant</option>
+              <option value="CAMPAIGN">Campaign</option>
+            </select>
+          </label>
+          <label>Owner consultant id (if channel is Consultant)<input name="ownerConsultantId" /></label>
+          <button type="submit" className={s.btn}>Create coupon</button>
         </form>
       </section>
       <section className={s.card}>

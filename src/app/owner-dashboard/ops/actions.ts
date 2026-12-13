@@ -17,6 +17,12 @@ type Op = { service: Service; path: (f: (k: string) => string) => string; body?:
 const enc = encodeURIComponent;
 const ID = /^[A-Za-z0-9-]{1,64}$/;
 
+/** "YYYY-MM-DDTHH:mm" (what <input type="datetime-local"> gives, no offset) → a real OffsetDateTime string the service can parse. Same helper as college-admin/actions.ts — FormPoint is India-only, so IST is a safe fixed offset, not a guess. */
+function toIst(localDateTime: string): string | null {
+  if (!localDateTime) return null;
+  return `${localDateTime.length === 16 ? `${localDateTime}:00` : localDateTime}+05:30`;
+}
+
 const OPS: Record<string, Op> = {
   "account.suspend": { service: "auth", needs: ["id"], path: (f) => `/admin/accounts/${enc(f("id"))}/suspend`, done: "Account suspended." },
   "account.reactivate": { service: "auth", needs: ["id"], path: (f) => `/admin/accounts/${enc(f("id"))}/reactivate`, done: "Account reactivated." },
@@ -64,6 +70,36 @@ const OPS: Record<string, Op> = {
       firstYearDiscountMaxPct: f("firstYearDiscountMaxPct") ? Number(f("firstYearDiscountMaxPct")) : null,
       settlementMode: f("settlementMode"),
     }),
+  },
+  // New — offers/coupons were already COLLEGE_ADMIN-self-service endpoints that RoleGuard#hasInstitutionRole
+  // also grants to OPS/SUPER_ADMIN (it treats those as a platform-wide override), so this ops console can
+  // create them on a college's behalf with zero backend changes. partner.toggle is the one genuinely new
+  // backend endpoint (PUT /admin/colleges/{id}/partner-status, OPS/SUPER_ADMIN only).
+  "offer.create": {
+    service: "autofill", needs: ["institutionId", "contractId", "name", "appliesTo", "discountType", "discountValue"], done: "Offer created.",
+    path: (f) => `/colleges/${enc(f("institutionId"))}/offers`,
+    body: (f) => ({
+      courseId: f("courseId") || null, contractId: f("contractId"), name: f("name"),
+      appliesTo: f("appliesTo"), discountType: f("discountType"), discountValue: Number(f("discountValue")),
+      maxDiscountPaise: f("maxDiscountRupees") ? Math.round(Number(f("maxDiscountRupees")) * 100) : null,
+      validFrom: f("validFrom") || null, validTo: f("validTo") || null,
+    }),
+  },
+  "coupon.create": {
+    service: "autofill", needs: ["institutionId", "offerId", "code", "maxUses", "validFrom", "validTo"], done: "Coupon created.",
+    path: (f) => `/colleges/${enc(f("institutionId"))}/coupons`,
+    body: (f) => ({
+      code: f("code"), offerId: f("offerId"), maxUses: Number(f("maxUses")),
+      perStudentLimit: f("perStudentLimit") ? Number(f("perStudentLimit")) : 1,
+      validFrom: toIst(f("validFrom")), validTo: toIst(f("validTo")),
+      channel: f("channel") || "PUBLIC", ownerConsultantId: f("ownerConsultantId") || null,
+    }),
+  },
+  "partner.toggle": {
+    service: "autofill", needs: ["institutionId", "isPartner"], done: "Partner status updated.",
+    path: (f) => `/admin/colleges/${enc(f("institutionId"))}/partner-status`,
+    method: "PUT",
+    body: (f) => ({ isPartner: f("isPartner") === "true" }),
   },
   // New in Phase 3 — notification templates and payment orders both already had admin-gated backend endpoints
   // (NotificationAdminController, this phase's own PaymentAdminController) but no frontend anywhere until now.
