@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export default async function ProfileOverview() {
   const { profile, unavailable, reason } = await loadProfile();
   const c = completeness(profile);
-  const pct = Math.round((c.done / c.total) * 100);
+  const pct = c.percent;
   return (
     <>
       {unavailable && <p className={s.notice} role="status">Your profile couldn&apos;t be loaded right now. Please refresh in a moment.<LoadReason reason={reason} /></p>}
@@ -22,7 +22,7 @@ export default async function ProfileOverview() {
         </div>
         <div className={s.progress}>
           <div className={s.bar} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Profile completeness"><span style={{ width: `${pct}%` }} /></div>
-          <span className={s.muted}>{c.done} of {c.total} done</span>
+          <span className={s.muted}>{c.percent}% complete · {c.done} of {c.total} sections done</span>
         </div>
         <ul className={s.checklist}>
           {c.items.map((i) => (

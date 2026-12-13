@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState, type FormEvent } from "react";
 import { useFormStatus } from "react-dom";
-import { Button, Input, Select } from "@/components/ui";
+import { Button, Input, Select, useFormToast } from "@/components/ui";
 import type { Address, AddressType, AutofillProfile, Education, EducationLevel, RefOption } from "@/lib/backend/types";
 import { DOC_TYPES, toRefOptions } from "@/lib/backend/types";
 import { BLOOD_GROUP, DOC_LABEL, GENDER, MARITAL_STATUS, MARKS_TYPE, RELIGION, RESULT_STATUS, SESSIONS, withCurrent } from "@/lib/profile-options";
@@ -24,6 +24,7 @@ function Save({ children = "Save" }: { children?: string }) {
 }
 
 function Status({ state, success = "Saved." }: { state: FormState; success?: string }) {
+  useFormToast(state, success);
   if (state.error) return <p className={s.alert} role="alert">{state.error}</p>;
   if (state.done) return <p className={s.success} role="status">{success}</p>;
   return null;
@@ -151,7 +152,7 @@ export function EducationForm({ level, board, e, boards }: { level: EducationLev
   return (
     <form action={action} className={s.form} noValidate>
       <input type="hidden" name="level" value={level} />
-      <Status state={state} />
+      <Status state={state} success="Education details saved." />
       {board
         ? boards.length
           ? <Select name="boardId" label="Board" options={pick("Select", withCurrent(ref(boards), boardId))} defaultValue={boardId ?? ""} />

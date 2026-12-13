@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
-import { Button, Select } from "@/components/ui";
+import { Button, Select, useFormToast } from "@/components/ui";
 import type { FormState } from "../actions";
 import { submitRewardClaimAction } from "./actions";
 import s from "./wallet.module.css";
@@ -17,6 +17,7 @@ function Submit() {
 /** Claim reward points for a submitted government exam form, with the confirmation page as proof. */
 export function ClaimForm({ exams, documents }: { exams: Opt[]; documents: Opt[] }) {
   const [state, action] = useActionState(submitRewardClaimAction, {} as FormState);
+  useFormToast(state, "Claim submitted. Points are added once it's approved.");
   const f = state.fieldErrors ?? {};
   if (state.done) return <p className={s.success} role="status">Thanks! Your claim is with our team. Points are added to your wallet once it&apos;s approved.</p>;
   const usable = exams.filter((e) => !e.disabled);

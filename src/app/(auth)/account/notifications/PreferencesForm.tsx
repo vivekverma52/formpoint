@@ -1,7 +1,7 @@
 "use client";
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
-import { Button } from "@/components/ui";
+import { Button, useFormToast } from "@/components/ui";
 import { CHANNELS } from "@/lib/notifications";
 import type { FormState } from "../../actions";
 import { savePreferencesAction } from "../../notifications/actions";
@@ -18,6 +18,7 @@ function Save() {
 /** Category × channel checkboxes. Locked categories are always on (the action enforces that too). */
 export function PreferencesForm({ rows }: { rows: CategoryRow[] }) {
   const [state, action] = useActionState(savePreferencesAction, {} as FormState);
+  useFormToast(state, "Notification settings saved.");
   return (
     <form action={action} className={a.form}>
       {state.error && <p className={a.alert} role="alert">{state.error}</p>}

@@ -56,7 +56,7 @@ export default async function AccountPage() {
   const me: Partial<AccountMe> = meRes.status === "fulfilled" && meRes.value ? meRes.value : {};
   const devices = devicesRes.status === "fulfilled" && Array.isArray(devicesRes.value) ? devicesRes.value : null;
   const progress = completeness(profileRes.status === "fulfilled" ? profileRes.value : null);
-  const pct = Math.round((progress.done / progress.total) * 100);
+  const pct = progress.percent;
 
   const name = me.displayName ?? (typeof claims?.name === "string" ? claims.name : null);
   const email = me.email ?? claims?.email ?? null;
@@ -91,7 +91,7 @@ export default async function AccountPage() {
             <span className={s.ring} style={{ "--p": pct } as React.CSSProperties} aria-hidden><b className="num">{pct}%</b></span>
             <span className={s.tileText}>
               <strong>My profile</strong>
-              <small>{progress.done === progress.total ? "Ready to auto-fill forms" : `${progress.done} of ${progress.total} steps done`}</small>
+              <small>{pct >= 100 ? "Ready to auto-fill forms" : `${pct}% complete`}</small>
             </span>
             <Icon name="arrowRight" className={s.tileArrow} />
           </Link>

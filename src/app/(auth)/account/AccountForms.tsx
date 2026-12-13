@@ -1,7 +1,7 @@
 "use client";
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
-import { Button, Input, Select } from "@/components/ui";
+import { Button, Input, Select, useFormToast } from "@/components/ui";
 import type { AccountMe } from "@/lib/backend/types";
 import type { FormState } from "../actions";
 import { changeEmailAction, changePasswordAction, requestDeletionAction, resendVerificationAction, updateProfileAction } from "./actions";
@@ -15,6 +15,7 @@ function Submit({ children, variant = "primary" }: { children: string; variant?:
 }
 
 function Status({ state, success }: { state: FormState; success: string }) {
+  useFormToast(state, success);
   if (state.error) return <p className={s.alert} role="alert">{state.error}</p>;
   if (state.done) return <p className={s.success} role="status">{success}</p>;
   return null;

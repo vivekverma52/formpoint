@@ -66,3 +66,44 @@
 .drop > * { flex: 1 1 220px; min-width: 0; }
 .fileLabel { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; color: var(--soft); }
 .fileLabel input { font: inherit; font-size: 14px; color: var(--paper); padding: 9px; border: 1px dashed var(--line-2); border-radius: 12px; background: var(--panel-2); }
+
+/* ---------- Completion meter (every tab) ---------- */
+.meter {
+  display: flex; align-items: center; gap: 20px; padding: 18px 20px; border-radius: var(--r-lg); border: 1px solid var(--line);
+  background:
+    radial-gradient(70% 140% at 0% 0%, rgb(37 99 235 / .12), transparent 60%),
+    radial-gradient(60% 140% at 100% 100%, rgb(255 122 69 / .14), transparent 60%),
+    var(--panel);
+  box-shadow: var(--card-shadow);
+}
+.meterRing {
+  --p: 0; flex: none; width: 76px; height: 76px; border-radius: 999px; display: grid; place-items: center;
+  background: conic-gradient(#2563eb, #7c3aed calc(var(--p) * 1%), color-mix(in srgb, var(--paper) 10%, transparent) 0);
+}
+.meterRing b {
+  width: 62px; height: 62px; border-radius: 999px; display: grid; place-items: center; background: var(--panel);
+  font-size: 20px; font-weight: 800; letter-spacing: -.02em;
+}
+.meterRing small { font-size: 12px; font-weight: 700; margin-left: 1px; }
+.meterBody { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.meterTop { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; }
+.meterTop strong { font-size: 17px; }
+.meterNext {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--blue);
+  padding: 6px 12px; border-radius: 999px; background: color-mix(in srgb, var(--blue) 10%, transparent);
+}
+.meterNext:hover { background: color-mix(in srgb, var(--blue) 18%, transparent); }
+.segments { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.segments a { display: flex; flex-direction: column; gap: 6px; color: var(--soft); }
+.segments a:hover { color: var(--paper); }
+.segBar { display: block; height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--paper) 10%, transparent); overflow: hidden; }
+.segBar > span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2563eb, #7c3aed); transition: width .4s ease; }
+.segBar > span[data-done="true"] { background: var(--green); }
+.segLabel { display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.segLabel svg { color: var(--green); flex: none; }
+@media (max-width: 640px) {
+  .meter { align-items: flex-start; gap: 14px; padding: 16px; }
+  .meterRing { width: 60px; height: 60px; } .meterRing b { width: 48px; height: 48px; font-size: 16px; }
+  .segments { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { .segBar > span { transition: none; } }
