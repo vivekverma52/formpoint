@@ -135,7 +135,7 @@ export interface Address { type?: AddressType; line1: string; line2: string; cit
 export interface Education {
   /** EducationDto returns the board *name* (`boardName`), not its id. */
   level?: EducationLevel; boardId: string | null; boardName?: string | null; universityName: string; institutionName: string; passingYear: number | null;
-  resultStatus: string; marksType: string; marksObtained: number | null; marksMax: number | null; percentage: number | null;
+  resultStatus: string | null; marksType: string | null; marksObtained: number | null; marksMax: number | null; percentage: number | null;
 }
 export interface ProfileDocument { docType: string; documentId: string; status: string }
 /** GET /autofill-profile → AutofillProfile (PII decrypted server-side; never log it whole). */

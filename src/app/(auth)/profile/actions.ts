@@ -92,7 +92,8 @@ export async function saveEducationAction(_prev: FormState, fd: FormData): Promi
   const body: Education = {
     boardId: level === "CLASS_10" || level === "CLASS_12" ? text(fd, "boardId") : null,
     universityName: text(fd, "universityName") ?? "", institutionName: text(fd, "institutionName") ?? "",
-    passingYear: num(fd, "passingYear"), resultStatus: text(fd, "resultStatus") ?? "", marksType: text(fd, "marksType") ?? "",
+    // Enum fields: send null when not chosen; an empty string makes autofill-service fail (500).
+    passingYear: num(fd, "passingYear"), resultStatus: text(fd, "resultStatus"), marksType: text(fd, "marksType"),
     marksObtained: num(fd, "marksObtained"), marksMax: num(fd, "marksMax"), percentage: num(fd, "percentage"),
   };
   const f: Record<string, string> = {};
