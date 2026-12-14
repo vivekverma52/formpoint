@@ -53,7 +53,6 @@ export default async function AccountPage() {
   const devices = Array.isArray(devicesRes) ? devicesRes : null;
   const pct = completeness(profileRes).percent;
 
-  const name = me.displayName ?? (typeof claims?.name === "string" ? claims.name : null);
   const email = me.email ?? claims?.email ?? null;
   const roles = me.roles ?? claims?.roles ?? [];
 
@@ -66,12 +65,11 @@ export default async function AccountPage() {
     <div className="grid gap-5">
       <PageHeader
         eyebrow="Account"
-        title={name ? <>Hi, <span className="text-brand">{name.split(" ")[0]}</span></> : "Welcome back"}
+        // Name and email are already in the sidebar card, so the title describes the page instead.
+        title="My account"
         description={
           <span className="flex flex-wrap items-center gap-2">
-            <span>{email}</span>
-            {me.emailVerified === true && <Badge variant="success"><CheckCircle2 aria-hidden /> Verified</Badge>}
-            {me.emailVerified === false && <Badge variant="warning">Not verified</Badge>}
+            <span>Your details, sign-in, devices and data.</span>
             {roles.filter((r) => r !== "STUDENT").map((r) => <Badge key={r} variant="outline" className="capitalize">{r.replace(/_/g, " ").toLowerCase()}</Badge>)}
           </span>
         }
