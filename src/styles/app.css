@@ -1,0 +1,84 @@
+/*
+ * Signed-in area (profile, account, wallet, notifications): Tailwind v4 + shadcn/ui.
+ * Imported only by src/app/(auth)/(app)/layout.tsx, so the public site never loads it.
+ *
+ * - No preflight: globals.css already resets the page, and a second reset would fight it.
+ * - Utilities are unlayered on purpose: globals.css styles h1/h2/p/a without a layer, and unlayered
+ *   CSS always beats layered CSS, so layered utilities would lose to those element rules.
+ * - Only the signed-in folders are scanned, so no utility is generated for public-site markup.
+ * - Colours map onto the existing tokens (tokens.css), so light/dark switch with the rest of the site.
+ */
+@layer theme;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" source(none);
+
+@source "../app/(auth)/(app)";
+@source "../components/shadcn";
+@source "../components/app-shell";
+
+@theme inline {
+  --color-background: var(--ink);
+  --color-foreground: var(--paper);
+  --color-card: var(--panel);
+  --color-card-foreground: var(--paper);
+  --color-popover: var(--panel);
+  --color-muted: var(--panel-2);
+  --color-muted-foreground: var(--mute);
+  --color-accent: var(--panel-2);
+  --color-accent-foreground: var(--paper);
+  --color-border: var(--line);
+  --color-input: var(--line-2);
+  --color-ring: var(--blue);
+  --color-primary: var(--blue);
+  --color-primary-foreground: var(--on-c);
+  --color-secondary: var(--panel-2);
+  --color-secondary-foreground: var(--paper);
+  --color-destructive: var(--red);
+  --color-success: var(--green);
+  --color-warning: var(--amber);
+  --color-soft: var(--soft);
+  --color-faint: var(--faint);
+  --color-hi: var(--hi);
+  --color-brand-blue: #2563eb;
+  --color-brand-violet: #7c3aed;
+  --color-brand-orange: #ff7a45;
+
+  --font-sans: var(--f-body);
+  --font-mono: var(--f-mono);
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+}
+
+/* FormPoint's brand trio, the same as the footer wordmark. */
+@utility bg-brand {
+  background-image: linear-gradient(135deg, #2563eb 0%, #7c3aed 55%, #ff7a45 100%);
+}
+@utility text-brand {
+  background-image: linear-gradient(90deg, #2563eb 0%, #7c3aed 50%, #ff7a45 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+/* Soft glow behind hero cards. */
+@utility glow {
+  background-image:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in oklab, #2563eb 22%, transparent) 0%, transparent 55%),
+    radial-gradient(90% 120% at 100% 0%, color-mix(in oklab, #7c3aed 18%, transparent) 0%, transparent 60%),
+    radial-gradient(80% 100% at 100% 100%, color-mix(in oklab, #ff7a45 12%, transparent) 0%, transparent 60%);
+}
+/* Hairline grid texture used on hero cards. */
+@utility grid-texture {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--paper) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--paper) 5%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse at top left, black 20%, transparent 70%);
+}
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
