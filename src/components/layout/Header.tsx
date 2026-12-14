@@ -46,8 +46,6 @@ export async function Header() {
           <Link href="/predictor"><Icon name="target" size={16} style={{ "--ic": "#ec4899" } as CSSProperties} />Predictor</Link>
           <Link href="/compare"><Icon name="compare" size={16} style={{ "--ic": "#14b8a6" } as CSSProperties} />Compare</Link>
           <Link href="/shortlist"><Icon name="check" size={16} style={{ "--ic": "var(--red)" } as CSSProperties} />Applications</Link>
-          <Link href="/profile"><Icon name="user" size={16} style={{ "--ic": "var(--blue)" } as CSSProperties} />My profile</Link>
-          <Link href="/wallet"><Icon name="wallet" size={16} style={{ "--ic": "var(--green)" } as CSSProperties} />Wallet</Link>
         </CategoryNav>
       </header>
     </>
