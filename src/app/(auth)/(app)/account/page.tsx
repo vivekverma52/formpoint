@@ -2,7 +2,6 @@ import { ArrowRight, Bell, CheckCircle2, Database, Download, KeyRound, LogOut, M
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { PageHeader } from "@/components/app-shell/PageHeader";
 import { SectionCard } from "@/components/app-shell/SectionCard";
 import { Alert } from "@/components/shadcn/alert";
 import { Badge } from "@/components/shadcn/badge";
@@ -14,7 +13,6 @@ import { getAccessToken, getSessionClaims } from "@/lib/backend/session";
 import type { AccountDevice, AccountMe } from "@/lib/backend/types";
 import { completeness, getProfile } from "@/lib/profile";
 import { getWallet } from "@/lib/wallet";
-import { logoutAction } from "@/app/(auth)/actions";
 import { AccountNav, type NavItem } from "./AccountNav";
 import { logoutAllAction, removeDeviceAction } from "./actions";
 import { ChangeEmailForm, ChangePasswordForm, DeleteAccountForm, ProfileForm, ResendVerification } from "./AccountForms";
@@ -54,7 +52,6 @@ export default async function AccountPage() {
   const pct = completeness(profileRes).percent;
 
   const email = me.email ?? claims?.email ?? null;
-  const roles = me.roles ?? claims?.roles ?? [];
 
   const tiles: { href: string; icon: LucideIcon; title: string; hint: string; tone: string }[] = [
     { href: "/wallet", icon: Wallet, title: "Wallet", hint: wallet ? `${wallet.pointsBalance.toLocaleString("en-IN")} points` : "Points and rewards", tone: "bg-warning/12 text-warning" },
@@ -63,23 +60,8 @@ export default async function AccountPage() {
 
   return (
     <div className="grid gap-5">
-      <PageHeader
-        eyebrow="Account"
-        // Name and email are already in the sidebar card, so the title describes the page instead.
-        title="My account"
-        description={
-          <span className="flex flex-wrap items-center gap-2">
-            <span>Your details, sign-in, devices and data.</span>
-            {roles.filter((r) => r !== "STUDENT").map((r) => <Badge key={r} variant="outline" className="capitalize">{r.replace(/_/g, " ").toLowerCase()}</Badge>)}
-          </span>
-        }
-        actions={
-          <form action={logoutAction}>
-            <Button type="submit" variant="outline" size="sm"><LogOut aria-hidden /> Sign out</Button>
-          </form>
-        }
-        className="mb-1"
-      />
+      {/* No visible title: the sidebar already says who you are and where you are. */}
+      <h1 className="sr-only">My account</h1>
 
       {/* ---------- Shortcuts ---------- */}
       <Stagger className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]" delay={0.05}>
