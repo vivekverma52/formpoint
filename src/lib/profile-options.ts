@@ -10,7 +10,8 @@ export const RELIGION: Opt[] = ["HINDU", "MUSLIM", "CHRISTIAN", "SIKH", "BUDDHIS
 export const BLOOD_GROUP: Opt[] = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map((v) => ({ value: v, label: v }));
 export const MARITAL_STATUS: Opt[] = [{ value: "SINGLE", label: "Single" }, { value: "MARRIED", label: "Married" }, { value: "OTHER", label: "Other" }];
 export const RESULT_STATUS: Opt[] = [{ value: "PASSED", label: "Passed" }, { value: "APPEARING", label: "Appearing / result awaited" }];
-export const MARKS_TYPE: Opt[] = [{ value: "PERCENTAGE", label: "Percentage" }, { value: "CGPA", label: "CGPA" }, { value: "MARKS", label: "Marks" }];
+/** Confirmed against autofill-service (13 Dec 2026): it accepts PERCENT, CGPA and GRADE; PERCENTAGE / MARKS fail. */
+export const MARKS_TYPE: Opt[] = [{ value: "PERCENT", label: "Percentage / marks" }, { value: "CGPA", label: "CGPA" }, { value: "GRADE", label: "Grade" }];
 export const SESSIONS: Opt[] = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"]
   .map((v) => ({ value: v, label: v.charAt(0) + v.slice(1).toLowerCase() }));
 

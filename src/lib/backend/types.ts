@@ -204,10 +204,12 @@ export interface ExamDetail { summary: ExamSummary; eligibilityJson: string | nu
 // ---- autofill-service: student profile (LIVE) ----
 export type AddressType = "PERMANENT" | "CORRESPONDENCE";
 export type EducationLevel = "CLASS_10" | "CLASS_12" | "DIPLOMA" | "UG" | "PG";
-export interface Address { type?: AddressType; line1: string; line2: string; city: string; districtId: string | null; taluka: string; village: string; stateCode: string; pincode: string }
+/** Saved addresses come back (AddressDto) with the district *name* (`district`), not its id. */
+export interface Address { type?: AddressType; line1: string; line2: string; city: string; districtId: string | null; district?: string | null; taluka: string; village: string; stateCode: string; stateName?: string | null; pincode: string }
 export interface Education {
-  level?: EducationLevel; boardId: string | null; universityName: string; institutionName: string; passingYear: number | null;
-  resultStatus: string; marksType: string; marksObtained: number | null; marksMax: number | null; percentage: number | null;
+  /** EducationDto returns the board *name* (`boardName`), not its id. */
+  level?: EducationLevel; boardId: string | null; boardName?: string | null; universityName: string; institutionName: string; passingYear: number | null;
+  resultStatus: string | null; marksType: string | null; marksObtained: number | null; marksMax: number | null; percentage: number | null;
 }
 export interface ProfileDocument { docType: string; documentId: string; status: string }
 /** GET /autofill-profile → AutofillProfile (PII decrypted server-side; never log it whole). */
@@ -251,6 +253,10 @@ export interface UploadResponse { documentId: string; docType: string; mimeType:
 // ---- payment-service: wallet & reward points (PLANNED: proposed contract) ----
 /** GET /wallet. */
 export interface Wallet { pointsBalance: number; pointsValueInrPaise: number }
+/** GET /wallet/transactions → { transactions }. type is POINTS_CREDIT / POINTS_DEBIT…; referenceType says why (PROFILE_COMPLETION, REWARD_CLAIM, APPLICATION…). */
+export interface WalletTransaction { transactionId: string; type: string; referenceType: string | null; points: number; description: string | null; occurredAt: string }
+/** One-time bonus for a complete profile (payment-service PROFILE_COMPLETION credit). */
+export const PROFILE_BONUS_POINTS = 100;
 /** POST /reward-claims: files a claim for review; never auto-credits. */
 export interface RewardClaimRequest { examCycleId: string; documentId: string; fillSessionId: string | null }
 export interface RewardClaimResponse { claimId: string; status: string }

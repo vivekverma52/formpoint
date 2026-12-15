@@ -1,0 +1,131 @@
+"use client";
+import { KeyRound, Mail, Save, Send, Trash2 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
+import { useFormToast } from "@/components/ui";
+import { Alert } from "@/components/shadcn/alert";
+import { Button, type ButtonProps } from "@/components/shadcn/button";
+import { Input, Select } from "@/components/shadcn/field";
+import type { AccountMe } from "@/lib/backend/types";
+import type { FormState } from "@/app/(auth)/actions";
+import { changeEmailAction, changePasswordAction, requestDeletionAction, resendVerificationAction, updateProfileAction } from "./actions";
+
+const initial: FormState = {};
+
+function Submit({ children, variant = "default", icon }: { children: string; variant?: ButtonProps["variant"]; icon?: React.ReactNode }) {
+  const { pending } = useFormStatus();
+  return <Button type="submit" variant={variant} loading={pending}>{!pending && icon}{children}</Button>;
+}
+
+function Status({ state, success }: { state: FormState; success: string }) {
+  useFormToast(state, success);
+  return (
+    <AnimatePresence initial={false}>
+      {(state.error || state.done) && (
+        <motion.div key={state.error ? "e" : "d"} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}>
+          {state.error ? <Alert tone="error">{state.error}</Alert> : <Alert tone="success">{success}</Alert>}
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+const footer = "flex flex-wrap items-center justify-end gap-3 border-t border-border pt-4";
+
+/** preferredLanguage values aren't enumerated in the API doc; these codes are our assumption (confirm with backend). */
+const LANGUAGES = [{ value: "", label: "No preference" }, { value: "en", label: "English" }, { value: "hi", label: "हिन्दी (Hindi)" }];
+
+const GENDER_LABEL: Record<string, string> = { MALE: "Male", FEMALE: "Female", OTHER: "Other" };
+const dob = (iso: string | null) => (iso ? new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : null);
+
+/** PUT /account/me accepts displayName, phone and preferredLanguage only; date of birth and gender are shown read-only. */
+export function ProfileForm({ me }: { me: Partial<AccountMe> }) {
+  const [state, action] = useActionState(updateProfileAction, initial);
+  const f = state.fieldErrors ?? {};
+  const fixed = [
+    ["Date of birth", dob(me.dateOfBirth ?? null)],
+    ["Gender", me.gender ? GENDER_LABEL[me.gender] ?? me.gender : null],
+  ].filter(([, v]) => v) as [string, string][];
+  return (
+    <form action={action} className="grid gap-4" noValidate>
+      <Status state={state} success="Your details have been saved." />
+      <Input name="displayName" label="Full name" autoComplete="name" required defaultValue={me.displayName ?? ""} error={f.displayName} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Input name="phone" type="tel" label="Mobile number" autoComplete="tel" inputMode="tel" placeholder="98765 43210" defaultValue={me.phone ?? ""} error={f.phone} />
+        <Select name="preferredLanguage" label="Preferred language" options={LANGUAGES} defaultValue={me.preferredLanguage ?? ""} />
+      </div>
+      {fixed.length > 0 && (
+        <dl className="m-0 grid gap-2 sm:grid-cols-2">
+          {fixed.map(([k, v]) => (
+            <div key={k} className="rounded-xl bg-muted px-4 py-2.5">
+              <dt className="text-[12px] font-medium text-muted-foreground">{k}</dt>
+              <dd className="m-0 text-sm font-semibold text-foreground">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      <div className={footer}><Submit icon={<Save aria-hidden />}>Save changes</Submit></div>
+    </form>
+  );
+}
+
+export function ResendVerification() {
+  const [state, action] = useActionState(resendVerificationAction, initial);
+  return (
+    <form action={action} className="flex flex-wrap items-center gap-3 rounded-xl border border-warning/30 bg-warning/8 p-3.5">
+      <span className="flex-1 text-sm">
+        {state.done ? <span className="font-medium text-success" role="status">Sent. Check your inbox.</span>
+          : state.error ? <span className="font-medium text-destructive" role="alert">{state.error}</span>
+          : <span className="text-soft">Verify your email so colleges and exam updates reach you.</span>}
+      </span>
+      <Submit variant="outline" icon={<Send aria-hidden />}>Resend verification email</Submit>
+    </form>
+  );
+}
+
+export function ChangeEmailForm() {
+  const [state, action] = useActionState(changeEmailAction, initial);
+  const f = state.fieldErrors ?? {};
+  return (
+    <form action={action} className="grid gap-4" noValidate>
+      <Status state={state} success={`We've sent a confirmation link to ${state.values?.newEmail ?? "your new email"}. Your email changes once you open it.`} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Input name="newEmail" type="email" label="New email" autoComplete="email" inputMode="email" defaultValue={state.values?.newEmail} error={f.newEmail} />
+        <Input name="currentPassword" type="password" label="Current password" autoComplete="current-password" error={f.currentPassword} />
+      </div>
+      <div className={footer}><Submit variant="outline" icon={<Mail aria-hidden />}>Change email</Submit></div>
+    </form>
+  );
+}
+
+export function ChangePasswordForm() {
+  const [state, action] = useActionState(changePasswordAction, initial);
+  const f = state.fieldErrors ?? {};
+  return (
+    <form action={action} className="grid gap-4" noValidate>
+      <Status state={state} success="Your password has been changed." />
+      <Input name="currentPassword" type="password" label="Current password" autoComplete="current-password" error={f.currentPassword} className="sm:max-w-[calc(50%-8px)]" />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Input name="newPassword" type="password" label="New password" autoComplete="new-password" hint="At least 8 characters." error={f.newPassword} />
+        <Input name="confirm" type="password" label="Confirm new password" autoComplete="new-password" error={f.confirm} />
+      </div>
+      <div className={footer}><Submit variant="outline" icon={<KeyRound aria-hidden />}>Change password</Submit></div>
+    </form>
+  );
+}
+
+export function DeleteAccountForm() {
+  const [state, action] = useActionState(requestDeletionAction, initial);
+  if (state.done) return <Alert tone="success">We&apos;ve received your request. Our team will review it and email you when your account is deleted.</Alert>;
+  return (
+    <form action={action} className="grid gap-4" noValidate>
+      {state.error && <Alert tone="error">{state.error}</Alert>}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Input name="reason" label="Why are you leaving? (optional)" maxLength={500} />
+        <Input name="confirmText" label='Type "DELETE" to confirm' autoComplete="off" error={state.fieldErrors?.confirmText} />
+      </div>
+      <div className="flex justify-end"><Submit variant="destructive" icon={<Trash2 aria-hidden />}>Request account deletion</Submit></div>
+    </form>
+  );
+}

@@ -41,13 +41,32 @@
 
 @media (max-width: 760px) { .search { display: none; } .mSearch { display: grid; margin-left: auto; } }
 @media (max-width: 520px) { .share, .divider { display: none; } .login { padding-inline: 16px; } }
-/* Signed in: "My account" text on wider screens, a round person icon on phones. */
-.login [data-icon] { display: none; }
+/* Signed in: avatar with a blue profile-completion arc on a dark track, the % sits just below (in the row padding). */
+.login[data-signed-in] {
+  position: relative; width: 42px; padding: 0; background: none; box-shadow: none; overflow: visible; color: var(--paper);
+}
+.login[data-signed-in]:hover { filter: none; }
+.login[data-signed-in]:hover [data-ring] { transform: scale(1.06); }
+.login[data-signed-in]:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.login [data-ring] {
+  --p: 0; flex: none; width: 42px; height: 42px; border-radius: 999px; display: grid; place-items: center;
+  background: conic-gradient(#2563eb calc(var(--p) * 1%), var(--paper) 0);
+  transition: --p .6s var(--ease), transform .15s var(--ease);
+}
+.login [data-ring][data-full] { background: var(--green); }
+.login [data-face] {
+  width: 34px; height: 34px; border-radius: 999px; display: grid; place-items: center; overflow: hidden;
+  background: color-mix(in srgb, #2563eb 12%, var(--panel)); color: var(--paper);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #2563eb 22%, transparent);
+}
+.login [data-pct] {
+  position: absolute; left: 50%; top: calc(100% + 1px); transform: translateX(-50%);
+  font-size: 10.5px; font-weight: 800; line-height: 1; letter-spacing: -.01em; white-space: nowrap;
+  color: var(--paper); font-variant-numeric: tabular-nums; pointer-events: none;
+}
+@property --p { syntax: "<number>"; inherits: true; initial-value: 0; }
 @media (max-width: 520px) {
   .row { gap: 8px; }
-  .login[data-signed-in] { width: 42px; padding: 0; }
-  .login[data-signed-in] [data-label] { display: none; }
-  .login[data-signed-in] [data-icon] { display: block; }
 }
 /* "Login" is a button (it opens the sign-in popup): reset native button styling so it matches the link look. */
 button.login { border: 0; cursor: pointer; font-family: inherit; }

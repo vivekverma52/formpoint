@@ -1,0 +1,69 @@
+"use server";
+/**
+ * Student profile writes (autofill-service, bearer). studentId always comes from the token, never the form.
+ *   PUT /autofill-profile/core               FULL overwrite: every field is sent, blanks as null
+ *   PUT /autofill-profile/addresses/{type}   upsert per PERMANENT | CORRESPONDENCE
+ *   PUT /autofill-profile/education/{level}  upsert per CLASS_10 | CLASS_12 | DIPLOMA | UG | PG
+ *   PUT /entrance-scores/{examCode}          upsert keyed by (examCode, examYear, session)
+ */
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { ApiError, backendFetch } from "@/lib/backend/services";
+import { getAccessToken } from "@/lib/backend/session";
+import type { Address, Education, EntranceScoreUpdateRequest, ProfileUpdateRequest } from "@/lib/backend/types";
+import { addressSchema, coreSchema, educationSchema, parseForm, scoreSchema } from "@/lib/validation/profile";
+import type { FormState } from "@/app/(auth)/actions";
+
+
+async function token() {
+  const t = await getAccessToken({ refresh: true });
+  if (!t) redirect("/login?next=/profile");
+  return t;
+}
+
+/** Runs one PUT and maps errors. The token is fetched first, outside try, so its sign-in redirect isn't swallowed. */
+async function put(path: string, body: unknown, revalidate: string): Promise<FormState> {
+  const t = await token();
+  let expired = false;
+  try {
+    await backendFetch("autofill", path, { method: "PUT", body, token: t });
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 401) expired = true;
+    else if (e instanceof ApiError && e.status < 500) return { error: e.message || "Please check the details and try again." };
+    else return { error: "Saving is temporarily unavailable. Please try again in a moment." };
+  }
+  if (expired) redirect("/login?next=/profile");
+  revalidatePath("/profile", "layout");
+  revalidatePath(revalidate);
+  return { done: true };
+}
+
+export async function saveCoreAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  const r = parseForm(coreSchema, fd);
+  if (!r.ok) return { fieldErrors: r.fieldErrors };
+  const body: ProfileUpdateRequest = r.data;
+  return put("/autofill-profile/core", body, "/profile/personal");
+}
+
+export async function saveAddressAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  const r = parseForm(addressSchema, fd);
+  if (!r.ok) return r.fieldErrors.type ? { error: r.fieldErrors.type } : { fieldErrors: r.fieldErrors };
+  const { type, ...body } = r.data;
+  return put(`/autofill-profile/addresses/${type}`, body satisfies Address, "/profile/address");
+}
+
+export async function saveEducationAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  const r = parseForm(educationSchema, fd);
+  if (!r.ok) return r.fieldErrors.level ? { error: r.fieldErrors.level } : { fieldErrors: r.fieldErrors };
+  const { level, body } = r.data;
+  return put(`/autofill-profile/education/${level}`, body satisfies Education, "/profile/education");
+}
+
+export async function saveScoreAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  const r = parseForm(scoreSchema, fd);
+  if (!r.ok) {
+    return { fieldErrors: r.fieldErrors, values: { examCode: String(fd.get("examCode") ?? ""), examYear: String(fd.get("examYear") ?? ""), session: String(fd.get("session") ?? "") } };
+  }
+  const { examCode, ...body } = r.data;
+  return put(`/entrance-scores/${encodeURIComponent(examCode)}`, body satisfies EntranceScoreUpdateRequest, "/profile/scores");
+}
