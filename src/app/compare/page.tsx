@@ -4,6 +4,7 @@ import { Breadcrumbs, Container, EmptyState, Icon, PageHeader } from "@/componen
 import {
   directoryCollegeHref, getCollegeCourses, getCollegePlacements, getCollegeRankings, getDirectoryCollege,
   ownershipLabel, searchDirectory, typeLabel,
+  type PlacementRow, type RankingEntry,
 } from "@/lib/directory";
 import type { CollegeDetail } from "@/lib/backend/types";
 import { rupees } from "@/lib/format";
@@ -40,12 +41,11 @@ function idsHref(ids: string[], action: { add?: string; remove?: string }, q?: s
 }
 
 /** Most recent NIRF rank if one exists, else the most recent rank from any accreditation body. No rating concept exists in the schema -- this is the real substitute. */
-function bestRank(rankings: { body: string; gradeOrRank: string | null; score: number | null; year: number }[]) {
+function bestRank(rankings: RankingEntry[]) {
   if (rankings.length === 0) return null;
-  const byYearDesc = [...rankings].sort((a, b) => b.year - a.year);
-  const pick = byYearDesc.find((r) => r.body === "NIRF") ?? byYearDesc[0]!;
-  const value = pick.gradeOrRank ?? (pick.score != null ? String(pick.score) : null);
-  return value ? { body: pick.body, value, year: pick.year } : null;
+  const byYearDesc = [...rankings].sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
+  const pick = byYearDesc.find((r) => r.agency === "NIRF") ?? byYearDesc[0]!;
+  return { body: pick.agency, value: pick.result, year: pick.year ?? 0 };
 }
 
 function cheapestTuitionPaise(courses: { feeByYear: { component: string; amountPaise: number }[] }[]) {
@@ -67,14 +67,14 @@ async function loadCompared(id: string): Promise<Compared | null> {
     getDirectoryCollege(id), getCollegeRankings(id), getCollegeCourses(id), getCollegePlacements(id),
   ]);
   if (!college) return null;
-  const latestPlacement = [...placements].sort((a, b) => b.academicYear.localeCompare(a.academicYear))[0];
+  const latestPlacement = [...placements].sort((a, b) => (b.year ?? "").localeCompare(a.year ?? ""))[0] as PlacementRow | undefined;
   return {
     college,
     rank: bestRank(rankings),
     feeFromPaise: cheapestTuitionPaise(courses),
-    medianSalaryPaise: latestPlacement?.medianSalaryPaise ?? null,
-    studentsPlaced: latestPlacement?.studentsPlaced ?? null,
-    placementYear: latestPlacement?.academicYear ?? null,
+    medianSalaryPaise: latestPlacement?.median != null ? Math.round(latestPlacement.median * 100) : null,
+    studentsPlaced: latestPlacement?.placed ?? null,
+    placementYear: latestPlacement?.year ?? null,
   };
 }
 

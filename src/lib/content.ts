@@ -73,8 +73,10 @@ export const getNavCategories = cache(async (): Promise<Category[]> => {
     const items = await getCategoryItems(c.id);
     const byList = (key: string): CategoryItem[] =>
       items.filter((i) => i.listKey === key).sort((a, b) => a.sortOrder - b.sortOrder).map((i) => ({ label: i.label, note: i.note ?? undefined, href: i.href ?? undefined }));
+    const sample = CATEGORIES.find((x) => x.slug === c.slug);
     return {
-      slug: c.slug, label: c.label, description: c.description ?? "",
+      slug: c.slug, label: c.label, short: sample?.short ?? c.label.split(/\s+/)[0] ?? c.label,
+      stream: sample?.stream, description: c.description ?? sample?.description ?? "",
       counselling: byList("counselling"), colleges: byList("colleges"), courses: byList("courses"), forms: byList("forms"),
     };
   }));

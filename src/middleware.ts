@@ -5,11 +5,10 @@ import { ACCESS_COOKIE, REFRESH_COOKIE, refreshTokens, sessionCookies } from "@/
 import type { CourseKey } from "@/lib/types";
 
 /** Pages that need a signed-in user. */
-<<<<<<< HEAD
-const PROTECTED = ["/account", "/profile", "/admin", "/applications", "/wallet", "/notifications"];
-=======
-const PROTECTED = ["/account", "/profile", "/admin", "/applications", "/wallet", "/college-admin", "/owner-dashboard", "/college/dashboard", "/consultant"];
->>>>>>> 3029c3b7f3a9d37ea824f5ae11a014ce0ab35d0b
+const PROTECTED = [
+  "/account", "/profile", "/admin", "/owner-dashboard", "/applications", "/wallet", "/notifications",
+  "/college-admin", "/college/dashboard", "/consultant",
+];
 /** Pages a signed-in user shouldn't see (they go straight to their account instead). */
 const GUEST_ONLY = ["/login", "/register"];
 
@@ -80,4 +79,4 @@ function canonicalListing(req: NextRequest) {
   return NextResponse.redirect(url, 308);
 }
 
-export const config = { matcher: ["/colleges", "/account/:path*", "/profile/:path*", "/admin/:path*", "/applications/:path*", "/wallet/:path*", "/college-admin/:path*", "/owner-dashboard/:path*", "/college/dashboard/:path*", "/consultant/:path*", "/login", "/register"] };
+export const config = { matcher: ["/colleges", "/account/:path*", "/profile/:path*", "/admin/:path*", "/owner-dashboard", "/owner-dashboard/:path*", "/applications/:path*", "/wallet/:path*", "/notifications/:path*", "/college-admin/:path*", "/college/dashboard/:path*", "/consultant/:path*", "/login", "/register"] };

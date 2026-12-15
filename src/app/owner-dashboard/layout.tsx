@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-/** Signed-out visitors are redirected by ownerSession() itself (middleware doesn't gate this path — see middleware.ts); a signed-in non-admin sees a clear "no access" instead of the shell. */
+/** Owner dashboard shell. Signed-out visitors are redirected to login; a signed-in non-admin sees "no access". */
 export default async function OwnerDashboardLayout({ children }: { children: ReactNode }) {
   const { user, forbidden } = await ownerSession();
   if (forbidden) {

@@ -1,11 +1,7 @@
 "use client";
 import Image from "next/image";
-<<<<<<< HEAD
-import { useRef, useState, type CSSProperties } from "react";
-=======
 import Link from "next/link";
-import { useState, type CSSProperties } from "react";
->>>>>>> 3029c3b7f3a9d37ea824f5ae11a014ce0ab35d0b
+import { useRef, useState, type CSSProperties } from "react";
 import { Icon } from "@/components/ui";
 import { ApplyButton } from "@/components/shortlist/Apply";
 import type { CouponCollege } from "@/lib/data/sample";

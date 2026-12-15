@@ -1,21 +1,19 @@
 import Link from "next/link";
 import { ownerSession, opsGet } from "@/lib/superadmin";
 import { opsAction } from "../../actions";
-import { Facts, Flash, LoadError } from "../../ui";
+import { Facts, Flash, LoadError, OpButton } from "../../ui";
 import s from "../../ops.module.css";
 
 export const metadata = { title: "Lead" };
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
-type Capture = Record<string, unknown> & { id: string; status: string; note: string | null };
-
-/** No single-capture GET exists -- same workaround as scholarships-govt/[id]: find it in the list. */
+type Capture = Record<string, unknown> & { id: string; status: string; note: string | null; promotedLeadId?: string | null };
 export default async function LeadDetailPage({ params, searchParams }: Props) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const { token } = await ownerSession();
   const back = `/owner-dashboard/ops/leads/${encodeURIComponent(id)}`;
-  const listRes = await opsGet<Capture[]>("autofill", "/admin/visitors/contact-captures?limit=200", token);
-  const capture = listRes.ok ? listRes.data.find((r) => r.id === id) : null;
+  const listRes = await opsGet<Capture>("autofill", `/admin/visitors/contact-captures/${encodeURIComponent(id)}`, token);
+  const capture = listRes.ok ? listRes.data : null;
 
   return (
     <>
@@ -43,6 +41,11 @@ export default async function LeadDetailPage({ params, searchParams }: Props) {
               <label style={{ flex: "1 1 100%" }}>Note<input name="note" defaultValue={capture.note ?? ""} /></label>
               <button type="submit" className={s.btn}>Save</button>
             </form>
+            {!capture.promotedLeadId ? (
+              <div style={{ marginTop: 12 }}>
+                <OpButton op="lead.promote" back={back} fields={{ id: capture.id }} tone="primary">Promote to lead</OpButton>
+              </div>
+            ) : null}
           </section>
         </>
       )}

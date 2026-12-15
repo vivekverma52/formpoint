@@ -18,16 +18,11 @@ const TABS: { key: SectionKey; label: string; icon: IconName; color: string }[] 
 ];
 
 /**
-<<<<<<< HEAD
  * Header row of four buttons (Forms, Counselling, College, Course). Clicking one opens a panel.
  * Forms, Counselling, Course: the categories on the left, the chosen category's items on the right.
  * College: just the streams in one row; each opens the home "All streams" table filtered to that stream.
-=======
- * Header row of four buttons (Forms, Counselling, College, Course). Clicking one opens a panel:
- * the categories on the left, and the chosen category's items for that button on the right.
  * `categories` comes from the server (CMS-backed, sample as fallback — see getNavCategories):
  * a client component can't call server-only data functions itself.
->>>>>>> 3029c3b7f3a9d37ea824f5ae11a014ce0ab35d0b
  */
 export function CategoryNav({ categories, children }: { categories: Category[]; children?: ReactNode }) {
   const [tab, setTab] = useState<SectionKey | null>(null);
@@ -116,7 +111,7 @@ export function CategoryNav({ categories, children }: { categories: Category[]; 
                     <span className={s.tileLabel}>All streams</span>
                   </Link>
                 </li>
-                {CATEGORIES.map((c) => {
+                {categories.map((c) => {
                   const [icon, color] = TILE_ICON[c.slug] ?? (["cap", "#2563eb"] as const);
                   const on = !!c.stream && c.stream === curStream;
                   return (
@@ -198,7 +193,7 @@ const TILE_ICON: Record<string, readonly [IconName, string]> = {
 /** The home page "All streams" table (Top universities), optionally filtered to one stream; lands on the table itself. */
 const streamHref = (stream?: string) => (stream ? `/?stream=${encodeURIComponent(stream)}#all-streams` : "/#all-streams");
 
-type Cat = (typeof CATEGORIES)[number];
+type Cat = Category;
 type Sec = (typeof CATEGORY_SECTIONS)[number];
 
 /** Panel heading: section name, the chosen category, and "View all". */

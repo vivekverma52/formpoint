@@ -1,19 +1,11 @@
 /**
  * Backend service map (see the Microservices Reference). Server-only: base URLs never reach the browser.
  *
-<<<<<<< HEAD
  *   auth-service          accounts, JWTs, roles, parent links, Google OAuth, password reset, account admin
- *   autofill-service      profile, exams, ref data, college directory + onboarding, scholarships, visitors, admin queues
+ *   autofill-service      profile, exams, ref data, college directory + onboarding, scholarships, visitors, CMS, admin queues
  *   document-service      uploads, resized variants, document specs
  *   payment-service       applications, coupons, wallet, checkout, reward claims, a college's applicants
  *   notification-service  in-app inbox, preferences, admin templates and delivery log
-=======
- *   auth-service      accounts, JWTs, roles, parent links, Google OAuth, password reset
- *   autofill-service  profile, exam catalog, portal mappings, fill sessions, college directory, admin queues
- *   document-service  uploads and resized variants
- *   payment-service   applications, coupons, wallet, checkout, reward claims, applicants-per-college
- *   notification-service  in-app inbox, admin templates + delivery log
->>>>>>> 3029c3b7f3a9d37ea824f5ae11a014ce0ab35d0b
  */
 import "server-only";
 
@@ -50,6 +42,7 @@ const ROUTES: [match: RegExp, service: Service][] = [
   [seg("/applications"), "payment"],
   [seg("/reward-claims"), "payment"],
   [seg("/admin/reward-claims"), "payment"],
+  [seg("/admin/payment-orders"), "payment"],
   [seg("/wallet"), "payment"],
   [seg("/payments"), "payment"],
   // A college's applicants come from payment-service; every other /colleges/** path is autofill's.
@@ -62,12 +55,8 @@ const ROUTES: [match: RegExp, service: Service][] = [
 const APPLICANTS_PATH = /^\/colleges\/[^/]+\/applicants(\?.*)?$/;
 
 export function serviceFor(path: string): Service {
-<<<<<<< HEAD
-  return ROUTES.find(([re]) => re.test(path))?.[1] ?? "autofill";
-=======
   if (APPLICANTS_PATH.test(path)) return "payment";
-  return ROUTES.find(([prefix]) => path === prefix || path.startsWith(prefix))?.[1] ?? "autofill";
->>>>>>> 3029c3b7f3a9d37ea824f5ae11a014ce0ab35d0b
+  return ROUTES.find(([re]) => re.test(path))?.[1] ?? "autofill";
 }
 
 /** Error with the backend's HTTP status and a user-safe message. */

@@ -7,10 +7,7 @@ export const metadata = { title: "Reward claims" };
 
 type SP = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-/**
- * GET /admin/reward-claims?status=PENDING_REVIEW and POST /admin/reward-claims/{id}/review?status=APPROVED|REJECTED&points=.
- * A linked fill session's reported outcome is only a hint: the proof document is the evidence, never auto-approve.
- */
+/** GET /admin/reward-claims and POST review. Proof files open through /api/admin/documents/{id}/file. */
 export default async function RewardClaimsPage({ searchParams }: SP) {
   const sp = await searchParams;
   const { token } = await ownerSession();
@@ -24,8 +21,10 @@ export default async function RewardClaimsPage({ searchParams }: SP) {
         <DataTable rows={Array.isArray(res.data) ? res.data : []} maxCols={6} empty="No claims waiting for review." actions={(r) => {
           const id = String(r.id ?? r.claimId ?? "");
           if (!id) return null;
+          const docId = typeof r.documentId === "string" ? r.documentId : null;
           return (
             <form action={opsAction} className={s.opForm} style={{ display: "inline-flex", gap: 6 }}>
+              {docId && <a href={`/api/admin/documents/${encodeURIComponent(docId)}/file`} target="_blank" rel="noopener noreferrer" className={s.op}>View proof</a>}
               <input type="hidden" name="op" value="reward.review" />
               <input type="hidden" name="back" value={back} />
               <input type="hidden" name="id" value={id} />

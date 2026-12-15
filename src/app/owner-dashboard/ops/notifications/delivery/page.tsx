@@ -12,9 +12,14 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?
 export default async function DeliveryLogPage({ searchParams }: SP) {
   const sp = await searchParams;
   const { token } = await ownerSession();
-  const status = one(sp.status), userId = one(sp.userId);
+  const status = one(sp.status), email = one(sp.email);
   const back = "/owner-dashboard/ops/notifications/delivery";
-  const res = await opsGet<Record<string, unknown>[]>("notification", `/admin/notifications/delivery${qs({ status, userId, limit: 100 })}`, token);
+  let userId = "";
+  if (email) {
+    const acct = await opsGet<{ id?: string }>("auth", `/admin/accounts/search${qs({ email })}`, token);
+    userId = acct.ok && acct.data?.id ? acct.data.id : "00000000-0000-4000-8000-000000000001";
+  }
+  const res = await opsGet<Record<string, unknown>[]>("notification", `/admin/notifications/delivery${qs({ status, userId: userId || undefined, limit: 100 })}`, token);
   return (
     <>
       <div className={s.title}>
@@ -24,9 +29,9 @@ export default async function DeliveryLogPage({ searchParams }: SP) {
       <div className={s.card}>
         <form className={s.toolbar} action={back} method="get">
           <input name="status" placeholder="Status, e.g. SENT, FAILED, QUEUED" defaultValue={status} aria-label="Status" />
-          <input name="userId" placeholder="User ID" defaultValue={userId} aria-label="User ID" />
+          <input name="email" type="email" placeholder="Recipient email" defaultValue={email} aria-label="Recipient email" />
           <button type="submit">Filter</button>
-          {(status || userId) && <Link href={back}>Clear</Link>}
+          {(status || email) && <Link href={back}>Clear</Link>}
         </form>
       </div>
       {!res.ok ? <LoadError message={res.status === 503 ? "The notification service isn't available yet." : res.message} /> : (

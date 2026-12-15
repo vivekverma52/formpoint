@@ -1,14 +1,18 @@
 import { Button } from "@/components/ui";
 import { logoutAction } from "@/app/(auth)/actions";
-import { dummyProfile } from "@/components/superadmin/dummy-data";
-import { ownerSession } from "@/lib/superadmin";
+import { ownerSession, opsGet } from "@/lib/superadmin";
+import type { AccountMe } from "@/lib/backend/types";
+import { LoadError } from "../ops/ui";
 import s from "@/components/superadmin/dashboard.module.css";
 
 export const metadata = { title: "Profile" };
 
 export default async function OwnerProfilePage() {
-  const { user } = await ownerSession();
-  const initials = user.name.split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase() || "SA";
+  const { token, user } = await ownerSession();
+  const res = await opsGet<AccountMe>("auth", "/account/me", token);
+  const me = res.ok ? res.data : null;
+  const name = me?.displayName || user.name;
+  const initials = name.split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase() || "SA";
 
   return (
     <div className={s.page}>
@@ -24,12 +28,14 @@ export default async function OwnerProfilePage() {
         </div>
       </div>
 
+      {!res.ok ? <LoadError message={res.message} /> : null}
+
       <div className={s.profileGrid}>
         <aside className={`${s.card} ${s.profileSide}`}>
           <div className={s.avatarBig} aria-hidden>{initials}</div>
-          <h3>{user.name}</h3>
+          <h3>{name}</h3>
           <p>{user.role}</p>
-          <p style={{ marginTop: 8 }}>{dummyProfile.org}</p>
+          <p style={{ marginTop: 8 }}>FormPoint</p>
         </aside>
 
         <section className={s.card}>
@@ -39,27 +45,31 @@ export default async function OwnerProfilePage() {
           <dl className={s.facts}>
             <div>
               <dt>Full name</dt>
-              <dd>{user.name}</dd>
+              <dd>{name}</dd>
             </div>
             <div>
               <dt>Email</dt>
-              <dd>{user.email}</dd>
+              <dd>{me?.email ?? user.email}</dd>
             </div>
             <div>
               <dt>Role</dt>
               <dd>{user.role}</dd>
             </div>
             <div>
-              <dt>Title</dt>
-              <dd>{dummyProfile.title}</dd>
+              <dt>Account type</dt>
+              <dd>{me?.userType ?? "—"}</dd>
+            </div>
+            <div>
+              <dt>Status</dt>
+              <dd>{me?.status ?? "—"}</dd>
             </div>
             <div>
               <dt>Phone</dt>
-              <dd>{dummyProfile.phone}</dd>
+              <dd>{me?.phone ?? "—"}</dd>
             </div>
             <div>
-              <dt>Timezone</dt>
-              <dd>{dummyProfile.timezone}</dd>
+              <dt>Last login</dt>
+              <dd>{me?.lastLoginAt ? new Date(me.lastLoginAt).toLocaleString("en-IN") : "—"}</dd>
             </div>
           </dl>
         </section>

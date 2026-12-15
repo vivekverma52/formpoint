@@ -7,7 +7,7 @@
 import "server-only";
 import { cache } from "react";
 import { ApiError, backendFetch } from "./backend/services";
-import type { CollegeDetail, CollegeSearchResult, CollegeSummary, CourseDetail, DistrictOption, OfferSummary, PartnerCollegeSummary, PlacementSummary, RankingSummary, RefOption, StreamOption } from "./backend/types";
+import type { CollegeDetail, CollegeSearchResult, CollegeSummary, CourseDetail, DistrictOption, OfferSummary, PartnerCollegeSummary, RefOption, StreamOption } from "./backend/types";
 
 export const DIRECTORY_PAGE_SIZE = 20;
 const MAX_PAGE = 250; // offset guard; the API caps limit at 100, not offset, but nobody pages this deep
@@ -166,29 +166,16 @@ export const getStates = cache(async (): Promise<RefOption[]> => {
   }
 });
 
-<<<<<<< HEAD
-/** A college's courses and fees for its public page (GET /colleges/{id}/courses/public). [] on failure. */
-export const getCollegeCourses = cache(async (id: string): Promise<CourseDetail[]> => {
-  try {
-    const rows = await backendFetch<CourseDetail[]>("autofill", `/colleges/${encodeURIComponent(id)}/courses/public`, { next: { revalidate: 600, tags: [`college:${id}`] } });
-=======
 /** Real ref.stream rows, nav/filter-facing. */
 export const getStreams = cache(async (): Promise<StreamOption[]> => {
   try {
     const rows = await backendFetch<StreamOption[]>("autofill", "/ref/streams", { next: { revalidate: 86400, tags: ["ref:streams"] } });
->>>>>>> 3029c3b7f3a9d37ea824f5ae11a014ce0ab35d0b
     return Array.isArray(rows) ? rows : [];
   } catch {
     return [];
   }
 });
 
-<<<<<<< HEAD
-/** Active public discount banners (GET /colleges/{id}/offers/public). [] on failure. */
-export const getCollegeOffers = cache(async (id: string): Promise<OfferSummary[]> => {
-  try {
-    const rows = await backendFetch<OfferSummary[]>("autofill", `/colleges/${encodeURIComponent(id)}/offers/public`, { next: { revalidate: 600, tags: [`college:${id}`] } });
-=======
 /** Real districts with at least one published institution, ordered by institution count. */
 export const getDistricts = cache(async (): Promise<DistrictOption[]> => {
   try {
@@ -199,8 +186,7 @@ export const getDistricts = cache(async (): Promise<DistrictOption[]> => {
   }
 });
 
-/** Planned GET /colleges/{id}/courses. Empty until it exists and colleges add courses: the page then hides the section. */
-/** GET /colleges/{id}/courses/public -- the real public endpoint (CollegeController#publicCourses), distinct from CollegeAdminController's COLLEGE_ADMIN-only /colleges/{id}/courses of the same name. */
+/** A college's courses and fees for its public page (GET /colleges/{id}/courses/public). [] on failure. */
 export const getCollegeCourses = cache(async (id: string): Promise<CourseDetail[]> => {
   try {
     const rows = await backendFetch<CourseDetail[]>("autofill", `/colleges/${encodeURIComponent(id)}/courses/public`, { next: { revalidate: 3600, tags: [`directory:${id}`] } });
@@ -210,31 +196,10 @@ export const getCollegeCourses = cache(async (id: string): Promise<CourseDetail[
   }
 });
 
-/** GET /colleges/{id}/offers/public -- the public discount-banner endpoint (CollegeController#publicOffers). */
+/** Active public discount banners (GET /colleges/{id}/offers/public). [] on failure. */
 export const getCollegeOffers = cache(async (id: string): Promise<OfferSummary[]> => {
   try {
     const rows = await backendFetch<OfferSummary[]>("autofill", `/colleges/${encodeURIComponent(id)}/offers/public`, { next: { revalidate: 3600, tags: [`directory:${id}`] } });
-    return Array.isArray(rows) ? rows : [];
-  } catch {
-    return [];
-  }
-});
-
-/** GET /colleges/{id}/rankings (content-backbone Phase 5, NAAC/NBA/NIRF). Empty until the institution has a recorded rank, or isn't published yet. */
-export const getCollegeRankings = cache(async (id: string): Promise<RankingSummary[]> => {
-  try {
-    const rows = await backendFetch<RankingSummary[]>("autofill", `/colleges/${encodeURIComponent(id)}/rankings`, { next: { revalidate: 3600, tags: [`directory:${id}`] } });
-    return Array.isArray(rows) ? rows : [];
-  } catch {
-    return [];
-  }
-});
-
-/** GET /colleges/{id}/placements (content-backbone Phase 5, from the mandatory-disclosure PDF extractor). Empty until one's been extracted. */
-export const getCollegePlacements = cache(async (id: string): Promise<PlacementSummary[]> => {
-  try {
-    const rows = await backendFetch<PlacementSummary[]>("autofill", `/colleges/${encodeURIComponent(id)}/placements`, { next: { revalidate: 3600, tags: [`directory:${id}`] } });
->>>>>>> 3029c3b7f3a9d37ea824f5ae11a014ce0ab35d0b
     return Array.isArray(rows) ? rows : [];
   } catch {
     return [];

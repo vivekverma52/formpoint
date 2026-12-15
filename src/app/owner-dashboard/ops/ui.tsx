@@ -1,9 +1,21 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { rupees } from "@/lib/format";
 import { opsAction } from "./actions";
 import s from "./ops.module.css";
 
 type Row = Record<string, unknown>;
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const DISPLAY_FIRST = [
+  "name", "displayName", "title", "label", "email", "userEmail", "claimantName",
+  "institutionName", "studentName", "parentName", "linkedStudentName", "scholarshipName",
+  "applicationNo", "code", "slug", "landingPath", "templateCode", "courseName",
+];
+
+const isIdKey = (k: string) => k === "id" || k === "anonymousId" || /Id$/.test(k) || /Ids$/.test(k);
+
+const looksLikeId = (v: unknown) => typeof v === "string" && UUID_RE.test(v);
 
 /** Formats any API value for a table cell: dates, booleans, arrays and nested objects. Same shape as the original /admin/ui.tsx. */
 export function cell(v: unknown): string {
@@ -18,14 +30,30 @@ export function cell(v: unknown): string {
   return String(v);
 }
 
-const label = (k: string) => k.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+/** The platform keeps money in paise: show `…Paise` numbers as rupees, and drop "Paise" from the label. */
+const money = (k: string, v: unknown) => (k.endsWith("Paise") && typeof v === "number" ? rupees(v) : cell(v));
+const label = (k: string) => k.replace(/Paise$/, "").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
 
-/** Table for API rows whose exact fields the docs don't list: columns come from the data itself. */
-export function DataTable({ rows, actions, link, maxCols = 7, empty = "Nothing here." }: {
-  rows: Row[]; actions?: (r: Row) => ReactNode; link?: (r: Row) => string | null; maxCols?: number; empty?: string;
+function deriveKeys(rows: Row[], maxCols: number, omit: string[], columns?: string[]) {
+  if (columns) return columns;
+  const all = [...new Set(rows.flatMap((r) => Object.keys(r)))].filter((k) => !omit.includes(k));
+  const human = all.filter((k) => {
+    if (isIdKey(k)) return false;
+    return !rows.every((r) => looksLikeId(r[k]) || r[k] == null || r[k] === "");
+  });
+  const preferred = DISPLAY_FIRST.filter((k) => human.includes(k));
+  const rest = human.filter((k) => !preferred.includes(k));
+  const keys = [...preferred, ...rest];
+  return (keys.length ? keys : all.filter((k) => !isIdKey(k))).slice(0, maxCols);
+}
+
+/** Table for API rows. Human names come first; UUID columns stay hidden and are used only for links/actions. */
+export function DataTable({ rows, actions, link, columns, omit = [], maxCols = 7, empty = "Nothing here." }: {
+  rows: Row[]; actions?: (r: Row) => ReactNode; link?: (r: Row) => string | null;
+  columns?: string[]; omit?: string[]; maxCols?: number; empty?: string;
 }) {
   if (!rows.length) return <p className={s.empty}>{empty}</p>;
-  const keys = [...new Set(rows.flatMap((r) => Object.keys(r)))].sort((a, b) => (a === "id" ? -1 : b === "id" ? 1 : 0)).slice(0, maxCols);
+  const keys = deriveKeys(rows, maxCols, omit, columns);
   return (
     <div className={s.tableWrap}>
       <table className={s.table}>
@@ -34,9 +62,9 @@ export function DataTable({ rows, actions, link, maxCols = 7, empty = "Nothing h
           {rows.map((r, i) => {
             const href = link?.(r);
             return (
-              <tr key={String(r.id ?? i)}>
+              <tr key={String(r.id ?? r.anonymousId ?? r.code ?? i)}>
                 {keys.map((k, j) => (
-                  <td key={k} title={cell(r[k])}>{j === 0 && href ? <Link href={href} className={s.rowLink}>{cell(r[k])}</Link> : cell(r[k])}</td>
+                  <td key={k} title={money(k, r[k])}>{j === 0 && href ? <Link href={href} className={s.rowLink}>{money(k, r[k])}</Link> : money(k, r[k])}</td>
                 ))}
                 {actions && <td className={s.rowActions}>{actions(r)}</td>}
               </tr>
@@ -48,11 +76,12 @@ export function DataTable({ rows, actions, link, maxCols = 7, empty = "Nothing h
   );
 }
 
-/** Key/value list for one record, showing every field returned. */
+/** Key/value list for one record. UUID fields stay hidden; operators work from names. */
 export function Facts({ data }: { data: Row }) {
+  const entries = Object.entries(data).filter(([k, v]) => !isIdKey(k) && !looksLikeId(v));
   return (
     <dl className={s.facts}>
-      {Object.entries(data).map(([k, v]) => <div key={k}><dt>{label(k)}</dt><dd>{cell(v)}</dd></div>)}
+      {entries.map(([k, v]) => <div key={k}><dt>{label(k)}</dt><dd>{money(k, v)}</dd></div>)}
     </dl>
   );
 }

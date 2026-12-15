@@ -1,12 +1,7 @@
 import Link from "next/link";
-<<<<<<< HEAD
 import { Icon } from "@/components/ui";
 import { COURSES, EXAMS } from "@/lib/data/sample";
-=======
-import { COURSES, EXAMS, STREAMS } from "@/lib/data/sample";
-import { collegesHref } from "@/lib/filters";
 import { getExams } from "@/lib/exams";
->>>>>>> 3029c3b7f3a9d37ea824f5ae11a014ce0ab35d0b
 import { seoSlug } from "@/lib/seo-paths";
 import { SITE } from "@/lib/site";
 import { FooterWordmark } from "./FooterWordmark";
@@ -32,17 +27,13 @@ export async function Footer() {
       { href: "/forms", label: "All forms" },
     ] },
     { title: "Top courses", links: COURSES.slice(0, 4).map((c) => ({ href: `/colleges/${seoSlug({ course: c.key })}`, label: `${c.key} colleges` })) },
-    { title: "Top exams", links: EXAMS.slice(0, 4).map((e) => ({ href: `/predictor?exam=${encodeURIComponent(e.key)}`, label: e.key })) },
+    { title: "Top exams", links: topExamLinks },
     { title: "Tools", links: [
       { href: "/predictor", label: "College predictor" },
       { href: "/predictor?mode=rank", label: "Rank predictor" },
       { href: "/compare", label: "Compare colleges" },
       { href: "/rankings", label: "Rankings" },
     ] },
-<<<<<<< HEAD
-=======
-    { title: "Top exams", links: topExamLinks },
->>>>>>> 3029c3b7f3a9d37ea824f5ae11a014ce0ab35d0b
     { title: "Explore", links: [
       { href: "/directory", label: "College directory" },
       { href: "/colleges", label: "Ranked colleges" },

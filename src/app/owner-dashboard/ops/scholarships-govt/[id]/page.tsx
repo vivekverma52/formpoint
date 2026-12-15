@@ -16,8 +16,8 @@ export default async function ScholarshipGovtDetailPage({ params, searchParams }
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const { token } = await ownerSession();
   const back = `/owner-dashboard/ops/scholarships-govt/${encodeURIComponent(id)}`;
-  const listRes = await opsGet<Scheme[]>("autofill", "/admin/scholarships", token);
-  const scheme = listRes.ok ? listRes.data.find((r) => r.id === id) : null;
+  const listRes = await opsGet<Scheme>("autofill", `/admin/scholarships/${encodeURIComponent(id)}`, token);
+  const scheme = listRes.ok ? listRes.data : null;
 
   return (
     <>

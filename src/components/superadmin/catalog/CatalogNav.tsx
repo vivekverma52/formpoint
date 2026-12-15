@@ -11,6 +11,8 @@ const TABS = [
   { href: "/owner-dashboard/catalog/colleges", label: "Colleges" },
   { href: "/owner-dashboard/catalog/cities", label: "Cities" },
   { href: "/owner-dashboard/catalog/filters", label: "Filters" },
+  { href: "/owner-dashboard/catalog/exams", label: "Exams" },
+  { href: "/owner-dashboard/catalog/boards", label: "Boards" },
 ];
 
 export function CatalogNav() {

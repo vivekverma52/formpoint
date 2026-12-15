@@ -54,7 +54,7 @@ export default async function AccountPage() {
           <h1>{name ? `Hi, ${name}` : "My account"}</h1>
           <p>{email}{roles.length ? <> · <span className={s.role}>{roles.join(", ").toLowerCase()}</span></> : null}</p>
         </div>
-        {roles.some((r) => ["OPS", "DATA_TEAM", "SUPER_ADMIN"].includes(r)) && <Button href="/admin" variant="outline">Admin console</Button>}
+        {roles.some((r) => ["OPS", "DATA_TEAM", "SUPER_ADMIN"].includes(r)) && <Button href="/owner-dashboard" variant="outline">Super Admin console</Button>}
         <Button href="/account/notifications" variant="outline">Notifications</Button>
         <Button href="/wallet" variant="outline">Wallet</Button>
         <Button href="/profile" variant="primary">My profile</Button>

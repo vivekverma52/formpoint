@@ -1,19 +1,39 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Button, Icon, Stat } from "@/components/ui";
-import { overviewStats, recentActivity } from "@/components/superadmin/dummy-data";
+import { ownerSession, opsGet } from "@/lib/superadmin";
+import { LoadError } from "./ops/ui";
 import s from "@/components/superadmin/dashboard.module.css";
 
 export const metadata = { title: "Overview" };
 
-export default function OwnerOverviewPage() {
+type Overview = {
+  counts: {
+    totalColleges: number;
+    partnerColleges: number;
+    registrations: number;
+    pendingOnboards: number;
+    activeAdmins: number;
+  };
+  recentAudit: Array<{
+    id: string;
+    occurredAt: string;
+    action: string;
+    entityType: string;
+    module: string | null;
+  }>;
+};
+
+export default async function OwnerOverviewPage() {
+  const { token } = await ownerSession();
+  const res = await opsGet<Overview>("autofill", "/admin/overview", token);
+  const counts = res.ok ? res.data.counts : null;
   const tiles = [
-    { label: "Total colleges", value: overviewStats.totalColleges.toLocaleString("en-IN"), hint: "In the directory", tone: "neutral" as const },
-    { label: "Partner colleges", value: overviewStats.partnerColleges.toLocaleString("en-IN"), hint: "Active partnerships", tone: "green" as const },
-    { label: "Registrations", value: overviewStats.totalRegistrations.toLocaleString("en-IN"), hint: "All-time students", tone: "blue" as const },
-    { label: "Pending onboard", value: overviewStats.pendingOnboards.toLocaleString("en-IN"), hint: "Awaiting review", tone: "amber" as const },
-    { label: "Active admins", value: overviewStats.activeAdmins.toLocaleString("en-IN"), hint: "With console access", tone: "neutral" as const },
-    { label: "Monthly growth", value: `${overviewStats.monthlyGrowthPct}%`, hint: "Registrations vs last month", tone: "green" as const },
+    { label: "Total colleges", value: counts ? counts.totalColleges.toLocaleString("en-IN") : "—", hint: "In the directory", tone: "neutral" as const },
+    { label: "Partner colleges", value: counts ? counts.partnerColleges.toLocaleString("en-IN") : "—", hint: "Active partnerships", tone: "green" as const },
+    { label: "Registrations", value: counts ? counts.registrations.toLocaleString("en-IN") : "—", hint: "Student accounts", tone: "blue" as const },
+    { label: "Pending onboard", value: counts ? counts.pendingOnboards.toLocaleString("en-IN") : "—", hint: "Awaiting review", tone: "amber" as const },
+    { label: "Active admins", value: counts ? counts.activeAdmins.toLocaleString("en-IN") : "—", hint: "With console access", tone: "neutral" as const },
   ];
 
   return (
@@ -21,9 +41,11 @@ export default function OwnerOverviewPage() {
       <div className={s.lead}>
         <div>
           <h2>Overview</h2>
-          <p>Platform pulse across colleges, partners, and student registrations. Numbers are demo data for now.</p>
+          <p>Platform pulse across colleges, partners, and student registrations.</p>
         </div>
       </div>
+
+      {!res.ok ? <LoadError message={res.message} /> : null}
 
       <div className={s.tiles}>
         {tiles.map((t, i) => (
@@ -39,15 +61,19 @@ export default function OwnerOverviewPage() {
             <h3>Recent activity</h3>
             <Button href="/owner-dashboard/colleges" size="sm" variant="ghost">View colleges</Button>
           </div>
-          <ul className={s.activity}>
-            {recentActivity.map((a) => (
-              <li key={a.id}>
-                <span className={s.dot} data-tone={a.tone} aria-hidden />
-                <strong>{a.title}</strong>
-                <time>{a.time}</time>
-              </li>
-            ))}
-          </ul>
+          {res.ok && res.data.recentAudit.length === 0 ? (
+            <p>No audit rows yet.</p>
+          ) : (
+            <ul className={s.activity}>
+              {(res.ok ? res.data.recentAudit : []).map((a) => (
+                <li key={a.id}>
+                  <span className={s.dot} data-tone="neutral" aria-hidden />
+                  <strong>{a.action} · {a.entityType}{a.module ? ` · ${a.module}` : ""}</strong>
+                  <time>{new Date(a.occurredAt).toLocaleString("en-IN")}</time>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
 
         <section className={s.card}>
@@ -56,10 +82,13 @@ export default function OwnerOverviewPage() {
           </div>
           <div className={s.quick}>
             <Link href="/owner-dashboard/colleges">
-              College onboard <span>Manage partners</span>
+              College onboard <span>Review registrations and listings</span>
             </Link>
-            <Link href="/admin">
-              Ops admin console <span><Icon name="external" size={14} /></span>
+            <Link href="/owner-dashboard/ops">
+              Ops dashboard <span><Icon name="external" size={14} /></span>
+            </Link>
+            <Link href="/owner-dashboard/ops/jobs">
+              Jobs <span>Run reminder and recommendation jobs</span>
             </Link>
           </div>
         </section>

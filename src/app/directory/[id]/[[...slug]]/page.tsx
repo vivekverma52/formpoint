@@ -2,16 +2,9 @@ import type { Metadata } from "next";
 import { Fragment, type ReactNode } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Breadcrumbs, Container } from "@/components/ui";
-<<<<<<< HEAD
 import { ADMISSION_PROCESSES, STUDY_MODES, directoryCollegeHref, getCollegeCourses, getCollegeOffers, getCollegePlacements, getCollegeRankings, getDirectoryCollege, isVerified, ownershipLabel, typeLabel, type PlacementRow, type RankingEntry } from "@/lib/directory";
 import { lakh, rupees } from "@/lib/format";
-=======
-import { ADMISSION_PROCESSES, STUDY_MODES, directoryCollegeHref, getCollegeCourses, getCollegeOffers, getCollegePlacements, getCollegeRankings, getDirectoryCollege, isVerified, ownershipLabel, typeLabel } from "@/lib/directory";
-import { rupees } from "@/lib/format";
->>>>>>> 3029c3b7f3a9d37ea824f5ae11a014ce0ab35d0b
 import type { CourseDetail, OfferSummary } from "@/lib/backend/types";
-
-const RANKING_BODY_LABEL: Record<string, string> = { NAAC: "NAAC", NBA: "NBA", NIRF: "NIRF" };
 
 /** First-year fee for the latest academic year, general category (sum of components). */
 function firstYearFee(c: CourseDetail) {
@@ -52,13 +45,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function DirectoryCollegePage({ params }: Props) {
   const { id, slug } = await params;
-<<<<<<< HEAD
-  const [c, courses, offers, rankings, placements] = await Promise.all([getDirectoryCollege(id), getCollegeCourses(id), getCollegeOffers(id), getCollegeRankings(id), getCollegePlacements(id)]);
-=======
   const [c, courses, offers, rankings, placements] = await Promise.all([
     getDirectoryCollege(id), getCollegeCourses(id), getCollegeOffers(id), getCollegeRankings(id), getCollegePlacements(id),
   ]);
->>>>>>> 3029c3b7f3a9d37ea824f5ae11a014ce0ab35d0b
   if (!c) notFound();
   const canonical = directoryCollegeHref(c);
   // Old or missing slug → the one canonical URL (also fixes links shared before a rename).
@@ -147,46 +136,6 @@ export default async function DirectoryCollegePage({ params }: Props) {
               </ul>
             )}
           </section>
-          {rankings.length > 0 && (
-            <section className={s.panel} aria-labelledby="rankings-title">
-              <h2 id="rankings-title">Rankings</h2>
-              <ul className={s.courseList}>
-                {rankings.map((r) => (
-                  <li key={r.id}>
-                    <div>
-                      <strong>{RANKING_BODY_LABEL[r.body] ?? r.body} {r.year}{r.category ? ` · ${r.category}` : ""}</strong>
-                      <div className={s.meta}>
-                        {r.gradeOrRank ? `Rank/grade: ${r.gradeOrRank}` : null}
-                        {r.score != null ? `${r.gradeOrRank ? " · " : ""}Score: ${r.score}` : null}
-                        {" · "}<a href={r.sourceUrl} target="_blank" rel="noopener noreferrer nofollow">Source</a>
-                      </div>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-          {placements.length > 0 && (
-            <section className={s.panel} aria-labelledby="placements-title">
-              <h2 id="placements-title">Placements</h2>
-              <ul className={s.courseList}>
-                {placements.map((p) => (
-                  <li key={p.id}>
-                    <div>
-                      <strong>{p.academicYear}{p.verified && <span className={s.open}>Verified</span>}</strong>
-                      <div className={s.meta}>
-                        {p.studentsPlaced != null ? `${p.studentsPlaced} students placed` : null}
-                      </div>
-                    </div>
-                    <div className={s.courseSide}>
-                      {p.medianSalaryPaise != null && <div className={s.fee}>{rupees(p.medianSalaryPaise)} <span className={s.meta}>median</span></div>}
-                      {p.highestSalaryPaise != null && <div className={s.fee}>{rupees(p.highestSalaryPaise)} <span className={s.meta}>highest</span></div>}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
         </div>
         <aside className={s.side}>
           {!c.isPartner && (

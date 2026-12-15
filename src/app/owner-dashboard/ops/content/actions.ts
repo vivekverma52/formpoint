@@ -6,7 +6,7 @@
  * form, no-client-JS shape as the rest of this console: a page renders current rows plus a few blank spares
  * in one form, this parses whichever rows actually have data, and PUTs the resulting array.
  */
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { ApiError, backendFetch } from "@/lib/backend/services";
 import { getAccessToken } from "@/lib/backend/session";
@@ -36,6 +36,10 @@ async function putList(back: string, path: string, body: unknown): Promise<void>
     return go("error", e instanceof ApiError ? (e.status === 403 ? "You don't have permission to do that." : e.message) : "The service couldn't be reached.");
   }
   revalidatePath(back);
+  revalidateTag("content:home");
+  revalidateTag("content:news");
+  revalidateTag("content:categories");
+  revalidateTag("content:predictor");
   return go("done", "Saved.");
 }
 

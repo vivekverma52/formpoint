@@ -13,8 +13,8 @@ export default async function EditNewsPage({ params, searchParams }: Props) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const { token } = await ownerSession();
   const back = `/owner-dashboard/ops/content/news/${encodeURIComponent(id)}`;
-  const res = await opsGet<NewsArticle[]>("autofill", "/admin/content/news", token);
-  const article = res.ok ? res.data.find((a) => a.id === id) : null;
+  const res = await opsGet<NewsArticle>("autofill", `/admin/content/news/${encodeURIComponent(id)}`, token);
+  const article = res.ok ? res.data : null;
 
   return (
     <>

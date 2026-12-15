@@ -6,38 +6,13 @@
  * and posts them here; they are checked with auth-service and kept in the httpOnly cookies, never in browser storage.
  */
 import { NextResponse, type NextRequest } from "next/server";
-<<<<<<< HEAD
 import { safeNext } from "@/lib/backend/next-path";
 import { ApiError, backendFetch } from "@/lib/backend/services";
 import { getAccessToken, getSessionClaims, isSignedIn, saveSession } from "@/lib/backend/session";
 import { GOOGLE_NEXT_COOKIE, readClaims, secondsLeft } from "@/lib/backend/session-core";
 import { linkVisitor } from "@/lib/visitor-server";
-=======
-import { getAccessToken, getSessionClaims, isSignedIn, saveSession } from "@/lib/backend/session";
-import { readClaims } from "@/lib/backend/session-core";
-import type { TokenResponse } from "@/lib/backend/types";
->>>>>>> 3029c3b7f3a9d37ea824f5ae11a014ce0ab35d0b
 
 export const dynamic = "force-dynamic";
-
-/**
- * POST /api/session: establishes a session from tokens the browser already
- * has (right now, only the Google OAuth callback page -- auth-service hands
- * tokens back in a URL fragment, which never reaches this server on its
- * own, so that page reads the fragment client-side and relays it here to
- * get them into httpOnly cookies). Never accepts credentials directly --
- * only an existing, already-issued token pair.
- */
-export async function POST(req: NextRequest) {
-  let body: unknown;
-  try { body = await req.json(); } catch { return NextResponse.json({ message: "Invalid body" }, { status: 400 }); }
-  const t = body as Partial<TokenResponse>;
-  if (typeof t.access_token !== "string" || typeof t.refresh_token !== "string" || typeof t.expires_in !== "number") {
-    return NextResponse.json({ message: "access_token, refresh_token and expires_in are required" }, { status: 400 });
-  }
-  await saveSession({ access_token: t.access_token, refresh_token: t.refresh_token, expires_in: t.expires_in });
-  return new NextResponse(null, { status: 204 });
-}
 
 export async function GET() {
   if (!(await isSignedIn())) return NextResponse.json({ signedIn: false });

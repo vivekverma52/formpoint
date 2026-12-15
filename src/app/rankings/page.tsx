@@ -11,23 +11,13 @@ import { AGENCIES, agencyRanks } from "@/lib/rankings";
 import type { Stream } from "@/lib/types";
 import s from "./rankings.module.css";
 
-<<<<<<< HEAD
-=======
-const AGENCIES = ["NIRF 2025", "India Today 2026", "The Week 2026", "Outlook 2025"] as const;
 const AGENCY_BODIES = ["NIRF", "INDIA_TODAY", "THE_WEEK", "OUTLOOK"] as const;
-
-/** Sample agency ranks derived from NIRF until real feeds are wired in. */
-function agencyRanks(slug: string, nirf: number) {
-  const h = [...slug].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) % 9973, 7);
-  return AGENCIES.map((_, i) => (i === 0 ? nirf : Math.max(1, nirf + (((h + i * 13) % 7) - 3))));
-}
 
 /** STREAMS' sample keys map 1:1 onto ref.stream's seeded codes, uppercased. */
 const STREAM_CODE: Record<Stream, string> = {
   Engineering: "ENGINEERING", Management: "MANAGEMENT", Medical: "MEDICAL", Law: "LAW", Commerce: "COMMERCE",
 };
 
->>>>>>> 3029c3b7f3a9d37ea824f5ae11a014ce0ab35d0b
 type Props = { searchParams: Promise<RawParams> };
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
@@ -65,27 +55,11 @@ export default async function RankingsPage({ searchParams }: Props) {
             <tr><th scope="col">#</th><th scope="col">College</th>{AGENCIES.map((a, i) => <th key={a.key} scope="col" className={i === 0 ? s.primary : undefined}>{a.name} {a.year}</th>)}<th scope="col">Avg pkg</th><th scope="col">Fees back in</th><th scope="col"><span className="sr-only">Save</span></th></tr>
           </thead>
           <tbody>
-<<<<<<< HEAD
-            {rows.map((c, i) => {
-              const m = paybackMonths(c);
-              const tone = paybackTone(m);
-              return (
-                <tr key={c.slug}>
-                  <td className="num">{i + 1}</td>
-                  <td><Link href={`/college/${c.slug}`} className={s.name}>{c.name}</Link><span className={s.sub}>{c.city}</span></td>
-                  {agencyRanks(c).map((r, j) => <td key={r.agency.key} className={`num ${j === 0 ? s.primary : ""}`}>#{r.rank}</td>)}
-                  <td className="num tone-green">{lpa(c.averageLpa)}</td>
-                  <td className={`num ${tone !== "neutral" ? `tone-${tone}` : ""}`}>{paybackLabel(m)}</td>
-                  <td><SaveButton slug={c.slug} name={c.name} /></td>
-                </tr>
-              );
-            })}
-=======
             {useReal
               ? ranked.map((c, i) => (
                   <tr key={c.slug}>
                     <td className="num">{i + 1}</td>
-                    <td><Link href={`/college/${c.slug}`} className={s.name}>{c.name}</Link><span className={s.sub}>{c.city ?? ""}</span></td>
+                    <td><Link href={`/directory/${c.id}${c.slug ? `/${c.slug}` : ""}`} className={s.name}>{c.name}</Link><span className={s.sub}>{c.city ?? ""}</span></td>
                     {AGENCY_BODIES.map((body, j) => (
                       <td key={body} className={`num ${j === 0 ? s.primary : ""}`}>{c.ranks[body] ? `#${c.ranks[body]}` : "—"}</td>
                     ))}
@@ -101,14 +75,13 @@ export default async function RankingsPage({ searchParams }: Props) {
                     <tr key={c.slug}>
                       <td className="num">{i + 1}</td>
                       <td><Link href={`/college/${c.slug}`} className={s.name}>{c.name}</Link><span className={s.sub}>{c.city}</span></td>
-                      {agencyRanks(c.slug, c.nirf).map((r, j) => <td key={j} className={`num ${j === 0 ? s.primary : ""}`}>#{r}</td>)}
+                      {agencyRanks(c).map((r, j) => <td key={r.agency.key} className={`num ${j === 0 ? s.primary : ""}`}>#{r.rank}</td>)}
                       <td className="num tone-green">{lpa(c.averageLpa)}</td>
                       <td className={`num ${tone !== "neutral" ? `tone-${tone}` : ""}`}>{paybackLabel(m)}</td>
                       <td><SaveButton slug={c.slug} name={c.name} /></td>
                     </tr>
                   );
                 })}
->>>>>>> 3029c3b7f3a9d37ea824f5ae11a014ce0ab35d0b
           </tbody>
         </table>
       </div>

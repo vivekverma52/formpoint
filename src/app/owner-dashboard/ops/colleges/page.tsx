@@ -8,22 +8,31 @@ export const metadata = { title: "Colleges" };
 type SP = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?.trim() || "";
 
-/** GET /colleges?q=&stateCode=&institutionType= (public search endpoint, reused here for platform-wide oversight). */
+/** GET /admin/colleges — unpublished/hidden rows included. */
 export default async function CollegesPage({ searchParams }: SP) {
   const sp = await searchParams;
   const { token } = await ownerSession();
-  const q = one(sp.q), stateCode = one(sp.stateCode), institutionType = one(sp.institutionType);
-  const res = await opsGet<Record<string, unknown>[]>("autofill", `/colleges${qs({ q, stateCode, institutionType, limit: 100 })}`, token);
+  const q = one(sp.q), publishStatus = one(sp.publishStatus), isPartner = one(sp.isPartner);
+  const res = await opsGet<Record<string, unknown>[]>("autofill", `/admin/colleges${qs({ q, publishStatus, isPartner, limit: 100 })}`, token);
   return (
     <>
-      <div className={s.title}><div><h1>Colleges</h1><p>Every published institution. Open one to see its contracts, or create a new one.</p></div></div>
+      <div className={s.title}><div><h1>Colleges</h1><p>Every institution, including unpublished and hidden rows. Open one to manage contracts and publish status.</p></div></div>
       <div className={s.card}>
         <form className={s.toolbar} action="/owner-dashboard/ops/colleges" method="get">
           <input name="q" placeholder="Search by name" defaultValue={q} aria-label="Search" />
-          <input name="stateCode" placeholder="State code, e.g. KA" defaultValue={stateCode} aria-label="State code" />
-          <input name="institutionType" placeholder="Type, e.g. ENGINEERING" defaultValue={institutionType} aria-label="Institution type" />
+          <select name="publishStatus" defaultValue={publishStatus} aria-label="Publish status">
+            <option value="">All statuses</option>
+            <option value="DRAFT">Draft</option>
+            <option value="PUBLISHED">Published</option>
+            <option value="HIDDEN">Hidden</option>
+          </select>
+          <select name="isPartner" defaultValue={isPartner} aria-label="Partner filter">
+            <option value="">Partners and others</option>
+            <option value="true">Partners only</option>
+            <option value="false">Non-partners</option>
+          </select>
           <button type="submit">Filter</button>
-          {(q || stateCode || institutionType) && <Link href="/owner-dashboard/ops/colleges">Clear</Link>}
+          {(q || publishStatus || isPartner) && <Link href="/owner-dashboard/ops/colleges">Clear</Link>}
         </form>
       </div>
       {!res.ok ? <LoadError message={res.message} /> : (

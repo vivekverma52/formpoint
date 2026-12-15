@@ -2,8 +2,6 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { CatalogProvider } from "./catalog/CatalogStore";
-import { ContentProvider } from "./content/ContentStore";
 import { DrawerProvider } from "./DrawerProvider";
 import { Sidebar } from "./Sidebar";
 import { TopBar, type ShellUser } from "./TopBar";
@@ -36,26 +34,21 @@ export function OwnerShell({ user, children }: { user: ShellUser; children: Reac
     });
   };
 
-  // Providers wrap DrawerProvider so drawer forms can call useCatalog / useContent.
   return (
-    <CatalogProvider>
-      <ContentProvider>
-        <DrawerProvider>
-          <div
-            data-owner-shell
-            className={s.shell}
-            data-collapsed={ready && collapsed ? "true" : "false"}
-            data-mobile-open={mobileOpen ? "true" : "false"}
-          >
-            <button type="button" className={s.scrim} aria-label="Close menu" onClick={() => setMobileOpen(false)} />
-            <Sidebar collapsed={collapsed} onToggle={toggle} />
-            <div className={s.main}>
-              <TopBar path={path} user={user} onMobileOpen={() => setMobileOpen(true)} />
-              <div className={s.content}>{children}</div>
-            </div>
-          </div>
-        </DrawerProvider>
-      </ContentProvider>
-    </CatalogProvider>
+    <DrawerProvider>
+      <div
+        data-owner-shell
+        className={s.shell}
+        data-collapsed={ready && collapsed ? "true" : "false"}
+        data-mobile-open={mobileOpen ? "true" : "false"}
+      >
+        <button type="button" className={s.scrim} aria-label="Close menu" onClick={() => setMobileOpen(false)} />
+        <Sidebar collapsed={collapsed} onToggle={toggle} />
+        <div className={s.main}>
+          <TopBar path={path} user={user} onMobileOpen={() => setMobileOpen(true)} />
+          <div className={s.content}>{children}</div>
+        </div>
+      </div>
+    </DrawerProvider>
   );
 }

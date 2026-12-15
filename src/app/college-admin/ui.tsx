@@ -1,13 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-<<<<<<< HEAD:src/app/admin/ui.tsx
 import { rupees } from "@/lib/format";
-import { adminAction } from "./actions";
-import s from "./admin.module.css";
-=======
 import { collegeAdminAction } from "./actions";
 import s from "./college-admin.module.css";
->>>>>>> 3029c3b7f3a9d37ea824f5ae11a014ce0ab35d0b:src/app/college-admin/ui.tsx
 
 type Row = Record<string, unknown>;
 
@@ -28,7 +23,6 @@ export function cell(v: unknown): string {
 const money = (k: string, v: unknown) => (k.endsWith("Paise") && typeof v === "number" ? rupees(v) : cell(v));
 const label = (k: string) => k.replace(/Paise$/, "").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
 
-<<<<<<< HEAD:src/app/admin/ui.tsx
 /**
  * Table for API rows whose exact fields the docs don't list: columns come from the data itself
  * (union of keys, `id` first, at most `maxCols`), so a different response shape still renders.
@@ -37,11 +31,6 @@ export function DataTable({ rows, actions, link, columns, omit = [], maxCols = 7
   rows: Row[]; actions?: (r: Row) => ReactNode; link?: (r: Row) => string | null;
   /** Fixed columns in this order (the link goes on the first). Default: derived from the data, `id` first. */
   columns?: string[]; omit?: string[]; maxCols?: number; empty?: string;
-=======
-/** Table for API rows: columns come from the data itself (union of keys, id first, at most maxCols). */
-export function DataTable({ rows, actions, link, maxCols = 7, empty = "Nothing here." }: {
-  rows: Row[]; actions?: (r: Row) => ReactNode; link?: (r: Row) => string | null; maxCols?: number; empty?: string;
->>>>>>> 3029c3b7f3a9d37ea824f5ae11a014ce0ab35d0b:src/app/college-admin/ui.tsx
 }) {
   if (!rows.length) return <p className={s.empty}>{empty}</p>;
   const keys = columns ?? [...new Set(rows.flatMap((r) => Object.keys(r)))].filter((k) => !omit.includes(k)).sort((a, b) => (a === "id" ? -1 : b === "id" ? 1 : 0)).slice(0, maxCols);
@@ -67,7 +56,6 @@ export function DataTable({ rows, actions, link, maxCols = 7, empty = "Nothing h
   );
 }
 
-<<<<<<< HEAD:src/app/admin/ui.tsx
 /** Rows from a list response: a plain array, or a page object with items/content. Non-objects are dropped. */
 export function rowsOf(data: unknown): Row[] {
   const list = Array.isArray(data) ? data : data && typeof data === "object" ? ((data as Row).items ?? (data as Row).content ?? (data as Row).data) : null;
@@ -93,9 +81,6 @@ export function Pager({ page, hasNext, href }: { page: number; hasNext: boolean;
 }
 
 /** Key/value list for one record (e.g. an account), showing every field returned. */
-=======
-/** Key/value list for one record, showing every field returned. */
->>>>>>> 3029c3b7f3a9d37ea824f5ae11a014ce0ab35d0b:src/app/college-admin/ui.tsx
 export function Facts({ data }: { data: Row }) {
   return (
     <dl className={s.facts}>

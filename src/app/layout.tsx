@@ -64,11 +64,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <main id="main">{children}</main>
           <Footer />
           <CompareTray names={names} />
-<<<<<<< HEAD
           <VisitorTracker />
-=======
           <ContactCaptureWidget />
->>>>>>> 3029c3b7f3a9d37ea824f5ae11a014ce0ab35d0b
         </Providers>
       </body>
     </html>

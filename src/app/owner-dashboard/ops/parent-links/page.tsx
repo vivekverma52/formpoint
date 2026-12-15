@@ -1,29 +1,44 @@
+import { ownerSession, opsGet, qs } from "@/lib/superadmin";
 import { opsAction } from "../actions";
-import { Flash } from "../ui";
+import { DataTable, Flash, LoadError, OpButton } from "../ui";
 import s from "../ops.module.css";
 
 export const metadata = { title: "Parent links" };
 
 type SP = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-/**
- * POST /admin/parent-links {parentUserId, studentUserId, relation} and POST /admin/parent-links/{id}/verify.
- * There's no list endpoint, so this page is two forms. Find user IDs on the Accounts page.
- */
 export default async function ParentLinksPage({ searchParams }: SP) {
   const sp = await searchParams;
+  const { token } = await ownerSession();
   const back = "/owner-dashboard/ops/parent-links";
+  const status = typeof sp.status === "string" ? sp.status : "";
+  const res = await opsGet<Record<string, unknown>[]>("auth", `/admin/parent-links${qs({ status: status || undefined, limit: 100 })}`, token);
   return (
     <>
-      <div className={s.title}><div><h1>Parent links</h1><p>Connect a parent&apos;s account to a student&apos;s. Look up user IDs on the Accounts page.</p></div></div>
+      <div className={s.title}><div><h1>Parent links</h1><p>Connect a parent account to a student account by email.</p></div></div>
       <Flash sp={sp} />
+      <form className={s.toolbar} action={back} method="get">
+        <select name="status" defaultValue={status} aria-label="Status">
+          <option value="">All</option>
+          <option value="PENDING">Pending</option>
+          <option value="VERIFIED">Verified</option>
+          <option value="REVOKED">Revoked</option>
+        </select>
+        <button type="submit">Filter</button>
+      </form>
+      {!res.ok ? <LoadError message={res.message} /> : (
+        <DataTable rows={Array.isArray(res.data) ? res.data : []} empty="No parent links yet." actions={(r) => {
+          const id = String(r.id ?? "");
+          return id && r.status !== "VERIFIED" ? <OpButton op="parentLink.verify" back={back} fields={{ id }} tone="primary">Verify</OpButton> : null;
+        }} />
+      )}
       <section className={s.card}>
         <h2>Create a link</h2>
         <form action={opsAction} className={s.form}>
           <input type="hidden" name="op" value="parentLink.create" />
           <input type="hidden" name="back" value={back} />
-          <label>Parent user ID<input name="parentUserId" required /></label>
-          <label>Student user ID<input name="studentUserId" required /></label>
+          <label>Parent email<input name="parentEmail" type="email" required /></label>
+          <label>Student email<input name="studentEmail" type="email" required /></label>
           <label>Relation
             <select name="relation" required defaultValue="">
               <option value="" disabled>Choose</option>
@@ -31,16 +46,6 @@ export default async function ParentLinksPage({ searchParams }: SP) {
             </select>
           </label>
           <button type="submit" className={s.btn}>Create link</button>
-        </form>
-        <p style={{ margin: 0, fontSize: 13, color: "var(--mute)" }}>Relation values are our assumption; the API doc doesn&apos;t list them.</p>
-      </section>
-      <section className={s.card}>
-        <h2>Verify a link</h2>
-        <form action={opsAction} className={s.form}>
-          <input type="hidden" name="op" value="parentLink.verify" />
-          <input type="hidden" name="back" value={back} />
-          <label>Parent link ID<input name="id" required /></label>
-          <button type="submit" className={s.btn}>Verify</button>
         </form>
       </section>
     </>
