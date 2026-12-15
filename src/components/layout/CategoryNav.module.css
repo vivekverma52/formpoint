@@ -276,3 +276,7 @@
   .detailFoot { flex-direction: column; align-items: stretch; padding: 12px 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .formChevron { transition: none; } }
+
+/* While an exam's fact sheet is open, its Apply button lives in the sheet, so hide the row's one (space kept, no jump). */
+.rowOpen .formAction > * { visibility: hidden; }
+@media (max-width: 760px) { .rowOpen .formAction { display: none; } }

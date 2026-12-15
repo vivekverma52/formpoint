@@ -10,6 +10,9 @@ import grid from "@/components/home/HomeCards.module.css";
 import { CouponTickets } from "@/components/home/CouponTickets";
 import { HubBanner } from "@/components/home/HubBanner";
 import { UniversityExplorer } from "@/components/home/UniversityExplorer";
+import { LiveRankingsExplorer } from "@/components/home/LiveRankingsExplorer";
+import { getRef } from "@/lib/profile";
+import { getRankings, getStreams } from "@/lib/rankings-live";
 import tickets from "@/components/home/CouponTickets.module.css";
 import { getAllColleges, getCollegeIndex, getCouponColleges, getHome } from "@/lib/api";
 import { getFormItems } from "@/lib/exams";
@@ -21,7 +24,10 @@ import s from "./home.module.css";
 export const revalidate = 3600;
 
 export default async function HomePage() {
-  const [home, index, forms, allColleges, coupons] = await Promise.all([getHome(), getCollegeIndex(), getFormItems(), getAllColleges(), getCouponColleges()]);
+  const [home, index, forms, allColleges, coupons, ranked, streams, states] = await Promise.all([
+    getHome(), getCollegeIndex(), getFormItems(), getAllColleges(), getCouponColleges(),
+    getRankings({ rankingBody: "NIRF", page: 1, size: 5 }), getStreams(), getRef("states"),
+  ]);
   const hub = groupDeadlines(forms.items);
   // Exams: upcoming first (soonest first), then ones already held (most recent first).
   const exams = home.exams
@@ -110,7 +116,10 @@ export default async function HomePage() {
         <HubBanner id="universities" title="Top universities in India" eyebrow={{ label: "NIRF leaders by stream" }} icons={["award", "cap"]}
           steps={["Filter", "Shortlist", "Compare"]} />
       }>
-        <UniversityExplorer colleges={allColleges} />
+        {/* Live rankings (GET /colleges/rankings) once the API has data; the sample table until then. */}
+        {ranked.ok
+          ? <LiveRankingsExplorer initial={ranked.items} initialHasNext={ranked.hasNext} streams={streams} states={states} />
+          : <UniversityExplorer colleges={allColleges} />}
       </Section>
 
       <Section id="exams" title="Top entrance exams" header={

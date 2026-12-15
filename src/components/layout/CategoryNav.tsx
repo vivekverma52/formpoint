@@ -202,7 +202,7 @@ export function CategoryNav({ children }: { children?: ReactNode }) {
                               </th>
                               <td data-label="Opens">{opens ? <time dateTime={it.opens}>{opens}</time> : <span className={s.tba}>To be announced</span>}</td>
                               <td data-label="Closes">{closes ? <time dateTime={it.closes}>{closes}</time> : <span className={s.tba}>To be announced</span>}</td>
-                              <td className={s.formAction}>
+                              <td className={s.formAction} aria-hidden={isOpen && detail ? true : undefined} inert={isOpen && detail ? true : undefined}>
                                 <Link href={href} className={s.apply} {...(isExternal(href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                                   aria-label={isExternal(href) ? `Apply for ${it.label} on the official site (opens in a new tab)` : `${it.label} details`}>
                                   {isExternal(href) ? "Apply" : "Details"}<Icon name="arrowRight" size={14} />

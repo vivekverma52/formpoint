@@ -351,7 +351,7 @@ function QuickCompare({ colleges, picked, onToggle }: { colleges: College[]; pic
 interface Opt { value: string; label: string; count?: number }
 
 /** Dropdown filter: button + listbox popover (arrow keys, Enter, Esc, click outside). Bottom sheet on phones. */
-function FilterMenu({ label, value, options, onChange, icon, variant, align = "start" }: {
+export function FilterMenu({ label, value, options, onChange, icon, variant, align = "start" }: {
   label: string; value?: string; options: Opt[]; onChange: (v?: string) => void; icon?: IconName; variant?: "slot"; align?: "start" | "end";
 }) {
   const [open, setOpen] = useState(false);
