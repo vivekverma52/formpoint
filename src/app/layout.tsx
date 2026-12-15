@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { headers } from "next/headers";
 import { Archivo, Figtree } from "next/font/google";
 import { GeistMono } from "geist/font/mono";
 // Hero headline font (homepage only), kept from the original design.
@@ -12,6 +13,7 @@ import { Intro, introInitScript } from "@/components/layout/Intro";
 import { VisitorTracker } from "@/components/layout/VisitorTracker";
 import { CompareTray } from "@/components/shortlist/ShortlistControls";
 import { getCollegeIndex } from "@/lib/api";
+import { CONSOLE_HEADER } from "@/lib/backend/session-core";
 import { SITE } from "@/lib/site";
 import { Providers } from "./providers";
 
@@ -46,7 +48,8 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const index = await getCollegeIndex();
+  const isConsole = (await headers()).get(CONSOLE_HEADER) === "1";
+  const index = isConsole ? [] : await getCollegeIndex();
   const names = Object.fromEntries(index.map((c) => [c.slug, c.name]));
   return (
     <html lang="en-IN" className={`${body.variable} ${GeistMono.variable} ${wordmark.variable}`} suppressHydrationWarning>
@@ -59,11 +62,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <StarDefs />
         <Intro />
         <Providers>
-          <Header />
+          {!isConsole && <Header />}
           <main id="main">{children}</main>
-          <Footer />
-          <CompareTray names={names} />
-          <VisitorTracker />
+          {!isConsole && <Footer />}
+          {!isConsole && <CompareTray names={names} />}
+          {!isConsole && <VisitorTracker />}
         </Providers>
       </body>
     </html>

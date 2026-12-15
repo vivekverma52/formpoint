@@ -7,3 +7,4 @@ next-env.d.ts
 # Shared, non-secret backend URLs (read by the Netlify build). Secrets go in .env.local.
 !.env
 !.env.example
+.DS_Store

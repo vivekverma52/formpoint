@@ -102,3 +102,27 @@ export async function backendFetch<T>(service: Service, path: string, init: {
   const text = await res.text();
   return (text ? JSON.parse(text) : null) as T;
 }
+
+/**
+ * Multipart call (file upload) to a backend service — college media upload is the first caller.
+ * Never sets content-type by hand: fetch derives the correct multipart boundary from a FormData body on its own;
+ * setting it manually is a classic way to silently break the upload. Same error shape as backendFetch, just a
+ * longer timeout since a real file transfer is slower than a JSON call.
+ */
+export async function backendUpload<T>(service: Service, path: string, form: FormData, token: string | null): Promise<T> {
+  const base = baseUrl(service);
+  if (!base) throw new ApiError(503, `${service} service is not configured`);
+  const res = await fetch(`${base}${path}`, {
+    method: "POST",
+    headers: { accept: "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}) },
+    body: form,
+    cache: "no-store",
+    signal: AbortSignal.timeout(30_000),
+  });
+  if (!res.ok) {
+    const { message, body } = await errorMessage(res);
+    throw new ApiError(res.status, message, body);
+  }
+  const text = await res.text();
+  return (text ? JSON.parse(text) : null) as T;
+}

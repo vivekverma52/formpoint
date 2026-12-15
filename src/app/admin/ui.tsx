@@ -23,17 +23,22 @@ export function cell(v: unknown): string {
 const money = (k: string, v: unknown) => (k.endsWith("Paise") && typeof v === "number" ? rupees(v) : cell(v));
 const label = (k: string) => k.replace(/Paise$/, "").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
 
+/** Raw database identifiers (the row's own id, or a foreign key like courseId/institutionId): meaningless to a
+ *  human reader, so auto-derived columns and fact lists never show them. Still usable internally (links, hidden
+ *  form fields) and still shown when a caller names it explicitly via `columns`. */
+const isIdKey = (k: string) => k === "id" || /Id$/.test(k);
+
 /**
  * Table for API rows whose exact fields the docs don't list: columns come from the data itself
- * (union of keys, `id` first, at most `maxCols`), so a different response shape still renders.
+ * (union of keys minus raw ids, at most `maxCols`), so a different response shape still renders.
  */
 export function DataTable({ rows, actions, link, columns, omit = [], maxCols = 7, empty = "Nothing here." }: {
   rows: Row[]; actions?: (r: Row) => ReactNode; link?: (r: Row) => string | null;
-  /** Fixed columns in this order (the link goes on the first). Default: derived from the data, `id` first. */
+  /** Fixed columns in this order (the link goes on the first). Default: derived from the data, ids omitted. */
   columns?: string[]; omit?: string[]; maxCols?: number; empty?: string;
 }) {
   if (!rows.length) return <p className={s.empty}>{empty}</p>;
-  const keys = columns ?? [...new Set(rows.flatMap((r) => Object.keys(r)))].filter((k) => !omit.includes(k)).sort((a, b) => (a === "id" ? -1 : b === "id" ? 1 : 0)).slice(0, maxCols);
+  const keys = columns ?? [...new Set(rows.flatMap((r) => Object.keys(r)))].filter((k) => !omit.includes(k) && !isIdKey(k)).slice(0, maxCols);
   return (
     <div className={s.tableWrap}>
       <table className={s.table}>
@@ -84,7 +89,7 @@ export function Pager({ page, hasNext, href }: { page: number; hasNext: boolean;
 export function Facts({ data }: { data: Row }) {
   return (
     <dl className={s.facts}>
-      {Object.entries(data).map(([k, v]) => <div key={k}><dt>{label(k)}</dt><dd>{money(k, v)}</dd></div>)}
+      {Object.entries(data).filter(([k]) => !isIdKey(k)).map(([k, v]) => <div key={k}><dt>{label(k)}</dt><dd>{money(k, v)}</dd></div>)}
     </dl>
   );
 }

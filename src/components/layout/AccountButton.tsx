@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Bell, LayoutDashboard, LogOut, UserRound, Wallet } from "lucide-react";
+import { Bell, LayoutDashboard, LogOut, Shield, UserRound, Wallet } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { logoutAction } from "@/app/(auth)/actions";
 import { AuthModal } from "./AuthModal";
@@ -11,30 +11,43 @@ import { NotificationBell } from "./NotificationBell";
 /** Fired by profile forms after a successful save, so the header ring updates without a navigation. */
 export const PROFILE_UPDATED = "fp:profile-updated";
 
+const PLATFORM_ADMIN_ROLES = ["OPS", "DATA_TEAM", "SUPER_ADMIN"];
+const COLLEGE_ADMIN_ROLES = ["COLLEGE_ADMIN", "COLLEGE_STAFF"];
+
 /**
  * Header sign-in button. Signed out: "Login" opens the sign-in / sign-up popup. Signed in: the notification bell
  * and "My account" with a profile-completion ring (the bell lives here so signed-out visitors never request an inbox).
- * Server HTML renders "Login" (pages stay static), then /api/session decides; re-checked on navigation.
+ * Server HTML renders "Login" (pages stay static), then /api/session decides; re-checked on navigation. A platform
+ * admin or college admin gets their own console linked here too (and skips the student-only profile ring) — the
+ * flat `roles` claim is enough for this, no need for the institution-scoped `scopedRoles` claim.
  */
 export function AccountButton({ className }: { className?: string }) {
   const [signedIn, setSignedIn] = useState(false);
+  const [roles, setRoles] = useState<string[]>([]);
   const [percent, setPercent] = useState<number | null>(null);
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
+  const isPlatformAdmin = roles.some((r) => PLATFORM_ADMIN_ROLES.includes(r));
+  const isCollegeAdmin = roles.some((r) => COLLEGE_ADMIN_ROLES.includes(r));
 
   useEffect(() => {
     let live = true;
     fetch("/api/session", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : { signedIn: false }))
-      .then((d: { signedIn?: boolean }) => { if (live) setSignedIn(Boolean(d.signedIn)); })
+      .then((d: { signedIn?: boolean; roles?: string[] }) => {
+        if (!live) return;
+        setSignedIn(Boolean(d.signedIn));
+        setRoles(d.roles ?? []);
+      })
       .catch(() => undefined);
     return () => { live = false; };
   }, [pathname]);
 
   // Profile completion for the ring: on sign-in, on navigation, and after each profile save.
+  // Meaningless for a platform/college admin (there's no student profile to complete), so skip it for them.
   useEffect(() => {
-    if (!signedIn) { setPercent(null); return; }
+    if (!signedIn || isPlatformAdmin || isCollegeAdmin) { setPercent(null); return; }
     let live = true;
     const load = () => fetch("/api/session/progress", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : { percent: null }))
@@ -43,7 +56,7 @@ export function AccountButton({ className }: { className?: string }) {
     load();
     window.addEventListener(PROFILE_UPDATED, load);
     return () => { live = false; window.removeEventListener(PROFILE_UPDATED, load); };
-  }, [signedIn, pathname]);
+  }, [signedIn, isPlatformAdmin, isCollegeAdmin, pathname]);
 
   // Account menu: closes on navigation, outside click and Escape.
   const [menuOpen, setMenuOpen] = useState(false);
@@ -62,7 +75,18 @@ export function AccountButton({ className }: { className?: string }) {
   const onSignedIn = useCallback(() => {
     setOpen(false);
     setSignedIn(true);
-    router.refresh(); // pick up signed-in state on the current page
+    // A student keeps browsing where they were; an admin/college-admin goes straight to their console instead,
+    // since "stay on the page you were reading" doesn't make sense for them the way it does for a student.
+    fetch("/api/session", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { roles?: string[] } | null) => {
+        const rs = d?.roles ?? [];
+        setRoles(rs);
+        if (rs.some((r) => PLATFORM_ADMIN_ROLES.includes(r))) router.push("/admin");
+        else if (rs.some((r) => COLLEGE_ADMIN_ROLES.includes(r))) router.push("/college-admin");
+        else router.refresh(); // pick up signed-in state on the current page
+      })
+      .catch(() => router.refresh());
   }, [router]);
 
   if (signedIn) {
@@ -94,9 +118,33 @@ export function AccountButton({ className }: { className?: string }) {
                   </span>
                 </Link>
               )}
-              <Link href="/account" className={m.item} role="menuitem"><LayoutDashboard aria-hidden />My account</Link>
-              <Link href="/profile" className={m.item} role="menuitem"><UserRound aria-hidden />My profile{percent !== null && percent < 100 && <span className={m.tag}>{percent}%</span>}</Link>
-              <Link href="/wallet" className={m.item} role="menuitem"><Wallet aria-hidden />Wallet</Link>
+              {isPlatformAdmin && (
+                <>
+                  <Link href="/admin" className={m.item} role="menuitem"><Shield aria-hidden />Admin console</Link>
+                  <div className={m.sep} />
+                </>
+              )}
+              {isCollegeAdmin && (
+                <>
+                  <Link href="/college-admin" className={m.item} role="menuitem"><Shield aria-hidden />College dashboard</Link>
+                  <div className={m.sep} />
+                </>
+              )}
+              {isCollegeAdmin ? (
+                // /account is the student self-service page (blocked for this role by middleware anyway) — a
+                // college admin's equivalent "my data, with an update button" is their institution's own profile.
+                <Link href="/college-admin/profile" className={m.item} role="menuitem"><LayoutDashboard aria-hidden />College profile</Link>
+              ) : !isPlatformAdmin && (
+                // A platform admin manages *other* accounts from the admin console above; there's no separate
+                // self-service "my account" page for them yet, so this item is student-only.
+                <Link href="/account" className={m.item} role="menuitem"><LayoutDashboard aria-hidden />My account</Link>
+              )}
+              {!isPlatformAdmin && !isCollegeAdmin && (
+                <>
+                  <Link href="/profile" className={m.item} role="menuitem"><UserRound aria-hidden />My profile{percent !== null && percent < 100 && <span className={m.tag}>{percent}%</span>}</Link>
+                  <Link href="/wallet" className={m.item} role="menuitem"><Wallet aria-hidden />Wallet</Link>
+                </>
+              )}
               <Link href="/notifications" className={m.item} role="menuitem"><Bell aria-hidden />Notifications</Link>
               <div className={m.sep} />
               <form action={logoutAction}>
