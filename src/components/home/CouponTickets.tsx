@@ -1,10 +1,14 @@
 "use client";
 import Image from "next/image";
+import Link from "next/link";
 import { useRef, useState, type CSSProperties } from "react";
 import { Icon } from "@/components/ui";
 import { ApplyButton } from "@/components/shortlist/Apply";
 import type { CouponCollege } from "@/lib/data/sample";
 import s from "./CouponTickets.module.css";
+
+/** Same shape as lib/directory.ts's directoryCollegeHref -- duplicated here because that module is server-only and this component is a client component. */
+const directoryHref = (id: string, slug: string) => `/directory/${encodeURIComponent(id)}${slug ? `/${encodeURIComponent(slug)}` : ""}`;
 
 /** Stub accent colours, cycled per ticket (violet, green, amber, rose, blue). */
 const ACCENTS = ["#7c3aed", "#047857", "#b45309", "#e11d48", "#2563eb"];
@@ -69,9 +73,17 @@ function Ticket({ college: c, accent }: { college: CouponCollege; accent: string
           ))}
         </div>
         <div className={s.foot}>
-          <ApplyButton targets={[{ slug: c.slug, name: c.name }]} course={course} variant="primary" size="sm">
-            {covered ? "Apply with coupon" : "Apply"}
-          </ApplyButton>
+          {c.id ? (
+            // A real, live coupon -- send them to the actual course's registration flow (RegisterButton),
+            // where applying the coupon is one explicit click and checkout is the real thing, not a stub.
+            <Link href={directoryHref(c.id, c.slug)} className={s.chip} style={{ borderRadius: 999, padding: "8px 16px", background: "var(--_a)", color: "#fff", borderColor: "var(--_a)" }}>
+              {covered ? "View course & apply" : "View college"}
+            </Link>
+          ) : (
+            <ApplyButton targets={[{ slug: c.slug, name: c.name }]} course={course} variant="primary" size="sm">
+              {covered ? "Apply with coupon" : "Apply"}
+            </ApplyButton>
+          )}
           {/* The button already says when the coupon applies, so only the exception is shown. */}
           <span className={covered ? "sr-only" : s.notCovered} aria-live="polite">
             {covered ? `Coupon applies to ${course}` : `No coupon for ${course}`}

@@ -1,7 +1,6 @@
-import { PredictorView } from "@/components/superadmin/content/PredictorView";
+import { redirect } from "next/navigation";
 
-export const metadata = { title: "Predictor" };
-
-export default function PredictorPage() {
-  return <PredictorView />;
+/** Retired — superseded by the real, backend-wired CMS (content.predictor_config/predictor_category_relax/predictor_jee_curve). */
+export default function PredictorRedirect() {
+  redirect("/owner-dashboard/ops/content/predictor");
 }

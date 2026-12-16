@@ -12,6 +12,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Intro, introInitScript } from "@/components/layout/Intro";
 import { VisitorTracker } from "@/components/layout/VisitorTracker";
 import { CompareTray } from "@/components/shortlist/ShortlistControls";
+import { ContactCaptureWidget } from "@/components/visitor/ContactCaptureWidget";
 import { getCollegeIndex } from "@/lib/api";
 import { CONSOLE_HEADER } from "@/lib/backend/session-core";
 import { SITE } from "@/lib/site";
@@ -67,6 +68,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           {!isConsole && <Footer />}
           {!isConsole && <CompareTray names={names} />}
           {!isConsole && <VisitorTracker />}
+          {!isConsole && <ContactCaptureWidget />}
         </Providers>
       </body>
     </html>

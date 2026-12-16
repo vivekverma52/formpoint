@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Icon } from "@/components/ui";
 import { COURSES, EXAMS } from "@/lib/data/sample";
+import { getExams } from "@/lib/exams";
 import { seoSlug } from "@/lib/seo-paths";
 import { SITE } from "@/lib/site";
 import { FooterWordmark } from "./FooterWordmark";
@@ -13,7 +14,11 @@ type Col = { title: string; links: { href: string; label: string }[] };
  * Full-width footer: brand + social, five short link columns (real, indexable URLs for crawlers),
  * a copyright line, and the large striped "FormPoint" wordmark across the bottom.
  */
-export function Footer() {
+export async function Footer() {
+  const realExams = await getExams();
+  const topExamLinks = realExams && realExams.length > 0
+    ? realExams.slice(0, 6).map((e) => ({ href: `/predictor?exam=${encodeURIComponent(e.code)}`, label: e.shortName || e.code }))
+    : EXAMS.slice(0, 6).map((e) => ({ href: `/predictor?exam=${encodeURIComponent(e.key)}`, label: e.key }));
   const cols: Col[] = [
     { title: "Forms", links: [
       { href: "/forms#closing", label: "Closing soon" },
@@ -22,7 +27,7 @@ export function Footer() {
       { href: "/forms", label: "All forms" },
     ] },
     { title: "Top courses", links: COURSES.slice(0, 4).map((c) => ({ href: `/colleges/${seoSlug({ course: c.key })}`, label: `${c.key} colleges` })) },
-    { title: "Top exams", links: EXAMS.slice(0, 4).map((e) => ({ href: `/predictor?exam=${encodeURIComponent(e.key)}`, label: e.key })) },
+    { title: "Top exams", links: topExamLinks },
     { title: "Tools", links: [
       { href: "/predictor", label: "College predictor" },
       { href: "/predictor?mode=rank", label: "Rank predictor" },

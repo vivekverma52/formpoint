@@ -45,7 +45,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function DirectoryCollegePage({ params }: Props) {
   const { id, slug } = await params;
-  const [c, courses, offers, rankings, placements] = await Promise.all([getDirectoryCollege(id), getCollegeCourses(id), getCollegeOffers(id), getCollegeRankings(id), getCollegePlacements(id)]);
+  const [c, courses, offers, rankings, placements] = await Promise.all([
+    getDirectoryCollege(id), getCollegeCourses(id), getCollegeOffers(id), getCollegeRankings(id), getCollegePlacements(id),
+  ]);
   if (!c) notFound();
   const canonical = directoryCollegeHref(c);
   // Old or missing slug → the one canonical URL (also fixes links shared before a rename).

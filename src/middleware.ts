@@ -5,7 +5,10 @@ import { ACCESS_COOKIE, CONSOLE_HEADER, REFRESH_COOKIE, defaultLanding, readClai
 import type { CourseKey } from "@/lib/types";
 
 /** Pages that need a signed-in user. */
-const PROTECTED = ["/account", "/profile", "/admin", "/college-admin", "/applications", "/wallet", "/notifications"];
+const PROTECTED = [
+  "/account", "/profile", "/admin", "/owner-dashboard", "/applications", "/wallet", "/notifications",
+  "/college-admin", "/college/dashboard", "/consultant",
+];
 /** Pages a signed-in user shouldn't see (they go straight to their account instead). */
 const GUEST_ONLY = ["/login", "/register"];
 /** Student self-service pages: every account gets a STUDENT role at registration, so an institution- or
@@ -110,4 +113,4 @@ function canonicalListing(req: NextRequest) {
   return NextResponse.redirect(url, 308);
 }
 
-export const config = { matcher: ["/colleges", "/account/:path*", "/profile/:path*", "/admin/:path*", "/college-admin/:path*", "/applications/:path*", "/wallet/:path*", "/login", "/register"] };
+export const config = { matcher: ["/colleges", "/account/:path*", "/profile/:path*", "/admin/:path*", "/owner-dashboard", "/owner-dashboard/:path*", "/applications/:path*", "/wallet/:path*", "/notifications/:path*", "/college-admin/:path*", "/college/dashboard/:path*", "/consultant/:path*", "/login", "/register"] };

@@ -4,19 +4,23 @@ import { notFound } from "next/navigation";
 import { Breadcrumbs, ChipLink, Container, Icon, PageHeader, Section } from "@/components/ui";
 import { ApplyButton } from "@/components/shortlist/Apply";
 import { Button } from "@/components/ui/Button";
-import { CATEGORIES, CATEGORY_SECTIONS, getCategory, formatFormDate, isExternal, type CategoryItem } from "@/lib/data/categories";
 import { FormStatus } from "@/components/forms/FormStatus";
+import { CATEGORY_SECTIONS, formatFormDate, isExternal, type CategoryItem } from "@/lib/data/categories";
+import { getNavCategories } from "@/lib/content";
 import s from "./category.module.css";
 
 type Props = { params: Promise<{ slug: string }> };
-export const dynamicParams = false;
+// A category OPS adds in the CMS after the last build still renders on demand.
+export const dynamicParams = true;
+export const revalidate = 1800;
 
-export function generateStaticParams() {
-  return CATEGORIES.map((c) => ({ slug: c.slug }));
+export async function generateStaticParams() {
+  return (await getNavCategories()).map((c) => ({ slug: c.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const cat = getCategory((await params).slug);
+  const { slug } = await params;
+  const cat = (await getNavCategories()).find((c) => c.slug === slug);
   return cat ? { title: `${cat.label} — counselling, colleges, courses and application forms`, description: cat.description, alternates: { canonical: `/category/${cat.slug}` } } : {};
 }
 
@@ -57,7 +61,8 @@ function FormsTable({ items }: { items: CategoryItem[] }) {
 }
 
 export default async function CategoryPage({ params }: Props) {
-  const cat = getCategory((await params).slug);
+  const { slug } = await params;
+  const cat = (await getNavCategories()).find((c) => c.slug === slug);
   if (!cat) notFound();
   return (
     <>

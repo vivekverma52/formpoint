@@ -1,7 +1,6 @@
-import { FeaturedView } from "@/components/superadmin/content/FeaturedView";
+import { redirect } from "next/navigation";
 
-export const metadata = { title: "Featured · Home" };
-
-export default function FeaturedPage() {
-  return <FeaturedView />;
+/** Retired — superseded by the real, backend-wired CMS at /owner-dashboard/ops/content/featured. */
+export default function FeaturedRedirect() {
+  redirect("/owner-dashboard/ops/content/featured");
 }

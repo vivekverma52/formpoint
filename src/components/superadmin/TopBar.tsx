@@ -22,6 +22,8 @@ const TITLES: Record<string, { eyebrow: string; title: string }> = {
   "/owner-dashboard/catalog/colleges": { eyebrow: "Catalog", title: "Colleges" },
   "/owner-dashboard/catalog/cities": { eyebrow: "Catalog", title: "Cities" },
   "/owner-dashboard/catalog/filters": { eyebrow: "Catalog", title: "Filter bands" },
+  "/owner-dashboard/catalog/exams": { eyebrow: "Catalog", title: "Exams" },
+  "/owner-dashboard/catalog/boards": { eyebrow: "Catalog", title: "Boards" },
   "/owner-dashboard/home": { eyebrow: "Home", title: "Home CMS" },
   "/owner-dashboard/home/featured": { eyebrow: "Home", title: "Featured" },
   "/owner-dashboard/content/news": { eyebrow: "Content", title: "News" },

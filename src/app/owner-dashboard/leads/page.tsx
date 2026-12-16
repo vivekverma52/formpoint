@@ -1,7 +1,10 @@
-import { LeadsView } from "@/components/superadmin/content/LeadsView";
+import { redirect } from "next/navigation";
 
-export const metadata = { title: "Leads" };
-
-export default function LeadsPage() {
-  return <LeadsView />;
+/**
+ * Retired -- superseded by a real admin page over crm.contact_capture (Phase 7, admin-page-
+ * only scope: no consumer-facing capture widget exists yet, so this triages whatever the
+ * existing /visitors/contact-capture endpoint already has, short of full crm.lead promotion).
+ */
+export default function LeadsRedirect() {
+  redirect("/owner-dashboard/ops/leads");
 }

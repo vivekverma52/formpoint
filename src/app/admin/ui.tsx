@@ -94,7 +94,7 @@ export function Facts({ data }: { data: Row }) {
   );
 }
 
-/** Success/error banner from the ?done= / ?error= the admin action redirects back with. */
+/** Success/error banner from the ?done= / ?error= a mutation redirects back with. */
 export function Flash({ sp }: { sp: Record<string, string | string[] | undefined> }) {
   const done = typeof sp.done === "string" ? sp.done : null;
   const error = typeof sp.error === "string" ? sp.error : null;
@@ -103,7 +103,7 @@ export function Flash({ sp }: { sp: Record<string, string | string[] | undefined
   return null;
 }
 
-/** A one-click admin operation: a tiny form posting to the allow-listed admin action. */
+/** A one-click operation: a tiny form posting to the allow-listed admin action. */
 export function OpButton({ op, back, fields = {}, children, tone = "default" }: {
   op: string; back: string; fields?: Record<string, string>; children: ReactNode; tone?: "default" | "danger" | "primary";
 }) {
@@ -117,7 +117,7 @@ export function OpButton({ op, back, fields = {}, children, tone = "default" }: 
   );
 }
 
-/** Error state for a failed admin GET. */
+/** Error state for a failed GET. */
 export function LoadError({ message }: { message: string }) {
   return <p className={s.error} role="alert">{message}</p>;
 }

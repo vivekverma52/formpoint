@@ -2,7 +2,7 @@
  * Backend service map (see the Microservices Reference). Server-only: base URLs never reach the browser.
  *
  *   auth-service          accounts, JWTs, roles, parent links, Google OAuth, password reset, account admin
- *   autofill-service      profile, exams, ref data, college directory + onboarding, scholarships, visitors, admin queues
+ *   autofill-service      profile, exams, ref data, college directory + onboarding, scholarships, visitors, CMS, admin queues
  *   document-service      uploads, resized variants, document specs
  *   payment-service       applications, coupons, wallet, checkout, reward claims, a college's applicants
  *   notification-service  in-app inbox, preferences, admin templates and delivery log
@@ -42,6 +42,7 @@ const ROUTES: [match: RegExp, service: Service][] = [
   [seg("/applications"), "payment"],
   [seg("/reward-claims"), "payment"],
   [seg("/admin/reward-claims"), "payment"],
+  [seg("/admin/payment-orders"), "payment"],
   [seg("/wallet"), "payment"],
   [seg("/payments"), "payment"],
   // A college's applicants come from payment-service; every other /colleges/** path is autofill's.
@@ -50,7 +51,11 @@ const ROUTES: [match: RegExp, service: Service][] = [
   [seg("/admin/notifications"), "notification"],
 ];
 
+/** /colleges/{id}/applicants is the one path owned by payment-service under an otherwise-autofill prefix (see ApplicationController) — a plain prefix table can't express that, so it's checked before the generic rules. */
+const APPLICANTS_PATH = /^\/colleges\/[^/]+\/applicants(\?.*)?$/;
+
 export function serviceFor(path: string): Service {
+  if (APPLICANTS_PATH.test(path)) return "payment";
   return ROUTES.find(([re]) => re.test(path))?.[1] ?? "autofill";
 }
 
@@ -106,8 +111,8 @@ export async function backendFetch<T>(service: Service, path: string, init: {
 /**
  * Multipart call (file upload) to a backend service — college media upload is the first caller.
  * Never sets content-type by hand: fetch derives the correct multipart boundary from a FormData body on its own;
- * setting it manually is a classic way to silently break the upload. Same error shape as backendFetch, just a
- * longer timeout since a real file transfer is slower than a JSON call.
+ * setting it manually is a classic way to silently break the upload. Same error and timeout shape as backendFetch,
+ * just a longer timeout since a real file transfer is slower than a JSON call.
  */
 export async function backendUpload<T>(service: Service, path: string, form: FormData, token: string | null): Promise<T> {
   const base = baseUrl(service);

@@ -1,7 +1,6 @@
-import { NewsView } from "@/components/superadmin/content/NewsView";
+import { redirect } from "next/navigation";
 
-export const metadata = { title: "News" };
-
-export default function NewsPage() {
-  return <NewsView />;
+/** Retired — superseded by the real, backend-wired CMS at /owner-dashboard/ops/content/news. */
+export default function NewsRedirect() {
+  redirect("/owner-dashboard/ops/content/news");
 }

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Breadcrumbs, Container, EmptyState, Icon, PageHeader } from "@/components/ui";
 import {
   ADMISSION_PROCESSES, DIRECTORY_PAGE_SIZE, FEE_CEILINGS, INSTITUTION_TYPES, STUDY_MODES, directoryCollegeHref, directoryHref,
-  getStates, hasAdvanced, isVerified, ownershipLabel, parseDirectoryQuery, searchDirectory, typeLabel,
+  getDistricts, getStates, getStreams, hasAdvanced, isVerified, ownershipLabel, parseDirectoryQuery, searchDirectory, typeLabel,
 } from "@/lib/directory";
 import { examName, getExams } from "@/lib/exams";
 import { getRef } from "@/lib/profile";
@@ -26,7 +26,9 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 
 export default async function DirectoryPage({ searchParams }: Props) {
   const q = parseDirectoryQuery(await searchParams);
-  const [result, states, exams, categories] = await Promise.all([searchDirectory(q), getStates(), getExams(), getRef("categories")]);
+  const [result, states, exams, categories, streams, districts] = await Promise.all([
+    searchDirectory(q), getStates(), getExams(), getRef("categories"), getStreams(), getDistricts(),
+  ]);
   const filtered = Boolean(q.q || q.stateCode || q.institutionType || hasAdvanced(q));
   const examOpts = (exams ?? []).map((e) => ({ value: e.code, label: examName(e) })).sort((a, b) => a.label.localeCompare(b.label));
   const stateName = states.find((x) => x.code === q.stateCode)?.name;
@@ -65,6 +67,19 @@ export default async function DirectoryPage({ searchParams }: Props) {
         <details className={s.more} open={hasAdvanced(q) || undefined}>
           <summary>More filters</summary>
           <div className={s.moreGrid}>
+            {streams.length > 0 && (
+              <label className={s.select}><span>Stream</span>
+                <select name="stream" defaultValue={q.stream ?? ""}><option value="">Any</option>{streams.map((st) => <option key={st.code} value={st.code}>{st.name}</option>)}</select>
+              </label>
+            )}
+            {districts.length > 0 && (
+              <label className={s.select}><span>District</span>
+                <select name="districtId" defaultValue={q.districtId ?? ""}>
+                  <option value="">Any</option>
+                  {districts.map((d) => <option key={d.id} value={d.id}>{d.name} ({d.collegeCount})</option>)}
+                </select>
+              </label>
+            )}
             <label className={s.select}><span>Study mode</span>
               <select name="mode" defaultValue={q.mode ?? ""}><option value="">Any</option>{STUDY_MODES.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}</select>
             </label>

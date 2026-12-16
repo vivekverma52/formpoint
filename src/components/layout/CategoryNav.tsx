@@ -5,7 +5,7 @@ import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/r
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Icon, type IconName } from "@/components/ui";
 import { FormStatus } from "@/components/forms/FormStatus";
-import { CATEGORIES, CATEGORY_SECTIONS, formatFormDate, isExternal, itemHref } from "@/lib/data/categories";
+import { CATEGORY_SECTIONS, formatFormDate, isExternal, itemHref, type Category } from "@/lib/data/categories";
 import { getFormDetail } from "@/lib/data/formDetails";
 import { cx } from "@/lib/cx";
 import s from "./CategoryNav.module.css";
@@ -24,10 +24,12 @@ const TABS: { key: SectionKey; label: string; icon: IconName; color: string }[] 
  * Header row of four buttons (Forms, Counselling, College, Course). Clicking one opens a panel.
  * Forms, Counselling, Course: the categories on the left, the chosen category's items on the right.
  * College: just the streams in one row; each opens the home "All streams" table filtered to that stream.
+ * `categories` comes from the server (CMS-backed, sample as fallback — see getNavCategories):
+ * a client component can't call server-only data functions itself.
  */
-export function CategoryNav({ children }: { children?: ReactNode }) {
+export function CategoryNav({ categories, children }: { categories: Category[]; children?: ReactNode }) {
   const [tab, setTab] = useState<SectionKey | null>(null);
-  const [catSlug, setCatSlug] = useState(CATEGORIES[0]?.slug ?? "");
+  const [catSlug, setCatSlug] = useState(categories[0]?.slug ?? "");
   const [edges, setEdges] = useState({ start: false, end: false });
   const root = useRef<HTMLDivElement>(null);
   const row = useRef<HTMLElement>(null);
@@ -73,7 +75,7 @@ export function CategoryNav({ children }: { children?: ReactNode }) {
   const scroll = (dir: 1 | -1) => row.current?.scrollBy({ left: dir * row.current.clientWidth * 0.6, behavior: "smooth" });
 
   const sec = CATEGORY_SECTIONS.find((x) => x.key === tab);
-  const cat = CATEGORIES.find((c) => c.slug === catSlug) ?? CATEGORIES[0];
+  const cat = categories.find((c) => c.slug === catSlug) ?? categories[0];
 
   return (
     <div ref={root} className={s.root}>
@@ -115,7 +117,7 @@ export function CategoryNav({ children }: { children?: ReactNode }) {
                     <span className={s.tileLabel}>All streams</span>
                   </Link>
                 </li>
-                {CATEGORIES.map((c) => {
+                {categories.map((c) => {
                   const [icon, color] = TILE_ICON[c.slug] ?? (["cap", "#2563eb"] as const);
                   const on = !!c.stream && c.stream === curStream;
                   return (
@@ -139,11 +141,12 @@ export function CategoryNav({ children }: { children?: ReactNode }) {
           </div>
         ) : (
           /* Forms, Counselling, Course: colour-coded categories on the left (the highlight glides between them),
-             the chosen category's items on the right as cards that fade in one after another. */
+             the chosen category's items on the right as cards that fade in one after another.
+             `categories` is CMS-backed (sample fallback), not the static CATEGORIES list. */
           <div className={cx(s.inner, s.innerList)}>
             <LayoutGroup id="category-rail">
               <ul className={s.cats} aria-label="Categories">
-                {CATEGORIES.map((c) => {
+                {categories.map((c) => {
                   const [icon, color] = TILE_ICON[c.slug] ?? (["cap", "#2563eb"] as const);
                   const on = c.slug === cat.slug;
                   return (
@@ -294,7 +297,7 @@ const TILE_ICON: Record<string, readonly [IconName, string]> = {
 /** The home page "All streams" table (Top universities), optionally filtered to one stream; lands on the table itself. */
 const streamHref = (stream?: string) => (stream ? `/?stream=${encodeURIComponent(stream)}#all-streams` : "/#all-streams");
 
-type Cat = (typeof CATEGORIES)[number];
+type Cat = Category;
 type Sec = (typeof CATEGORY_SECTIONS)[number];
 
 /** Two-letter badge for an item: initials of the first two words, or the first two letters of one word. */

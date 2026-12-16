@@ -1,0 +1,50 @@
+/* Consultant Dashboard + lead detail: matches /account and /college/dashboard's card column. */
+.page { max-width: 980px; margin: 0 auto; padding: 28px 0 72px; display: flex; flex-direction: column; gap: 18px; }
+
+.top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.top h1 { margin: 0; font-size: clamp(24px, 3vw, 32px); letter-spacing: -.02em; line-height: 1.1; }
+.top p { margin: 4px 0 0; color: var(--mute); font-size: 15px; }
+
+.card { display: flex; flex-direction: column; gap: 16px; background: var(--panel); box-shadow: var(--card-shadow); border: 1px solid var(--line); border-radius: var(--r-lg); padding: clamp(18px, 3vw, 26px); }
+.cardHead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.cardHead h2 { margin: 0; font-size: 20px; font-family: var(--f-body); font-weight: 700; letter-spacing: -.01em; }
+.cardHead p { margin: 0; color: var(--mute); font-size: 14px; }
+
+.muted { color: var(--mute); font-size: 14px; margin: 0; }
+.notice { margin: 0; padding: 12px 14px; border-radius: 12px; font-size: 14px; background: rgba(148, 101, 0, .1); color: var(--amber); border: 1px solid rgba(148, 101, 0, .25); }
+.alert { margin: 0; padding: 12px 14px; border-radius: 12px; font-size: 14px; background: rgba(207, 47, 47, .1); color: var(--red); border: 1px solid rgba(207, 47, 47, .25); }
+.success { margin: 0; padding: 12px 14px; border-radius: 12px; font-size: 14px; background: rgba(17, 128, 76, .1); color: var(--green); border: 1px solid rgba(17, 128, 76, .25); }
+
+/* Lead list */
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.filter { height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--paper); font: inherit; font-size: 14px; }
+.leads { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.leads li { border-top: 1px solid var(--line); }
+.leads li:first-child { border-top: none; }
+.leadRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 4px; }
+.leadRow:hover { background: var(--panel-2); }
+.leadWho { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.leadWho strong { font-size: 15px; color: var(--paper); }
+.leadWho span { font-size: 13px; color: var(--mute); overflow-wrap: anywhere; }
+.leadMeta { display: flex; align-items: center; gap: 10px; flex: none; }
+.leadMeta time { font-size: 12px; color: var(--mute); white-space: nowrap; }
+.empty { margin: 0; padding: 28px; text-align: center; color: var(--mute); }
+
+/* Lead detail */
+.facts { margin: 0; display: flex; flex-wrap: wrap; gap: 10px 28px; padding: 12px 14px; border-radius: 12px; background: var(--panel-2); }
+.facts div { display: flex; flex-direction: column; gap: 2px; }
+.facts dt { font-size: 12px; color: var(--mute); font-weight: 600; }
+.facts dd { margin: 0; font-size: 15px; color: var(--paper); overflow-wrap: anywhere; }
+
+.notes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.note { padding: 12px 14px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--line); }
+.note p { margin: 0 0 6px; font-size: 14px; color: var(--paper); white-space: pre-wrap; }
+.note span { font-size: 12px; color: var(--mute); }
+
+.form { display: flex; flex-direction: column; gap: 12px; }
+.textarea { width: 100%; min-height: 96px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--paper); font: inherit; font-size: 14px; resize: vertical; }
+.textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
+.actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+
+.stageRow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.select { height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--paper); font: inherit; font-size: 14px; }
