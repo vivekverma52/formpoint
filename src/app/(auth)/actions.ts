@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { safeNext } from "@/lib/backend/next-path";
 import { ApiError, backendFetch } from "@/lib/backend/services";
 import { clearSession, getRefreshToken, saveSession } from "@/lib/backend/session";
+import { defaultLanding, readClaims } from "@/lib/backend/session-core";
 import type { RegisterRequest, TokenResponse } from "@/lib/backend/types";
 import { linkVisitor } from "@/lib/visitor-server";
 
@@ -37,8 +38,9 @@ export async function loginAction(_prev: FormState, fd: FormData): Promise<FormS
   if (!password) fieldErrors.password = "Enter your password.";
   if (Object.keys(fieldErrors).length) return { fieldErrors, values };
 
+  let tokens: TokenResponse;
   try {
-    const tokens = await backendFetch<TokenResponse>("auth", "/auth/login", { body: { email, password } });
+    tokens = await backendFetch<TokenResponse>("auth", "/auth/login", { body: { email, password } });
     await saveSession(tokens);
     await linkVisitor(tokens.access_token);
   } catch (e) {
@@ -48,7 +50,10 @@ export async function loginAction(_prev: FormState, fd: FormData): Promise<FormS
   }
   // From the header popup: let the modal close itself and stay on the page instead of navigating.
   if (fd.get("modal") === "1") return { done: true };
-  redirect(safeNext(str(fd, "next")));
+  // "/" is the page's own placeholder for "no explicit next" (see AuthForms.tsx's `next !== "/"` checks),
+  // not a real redirect target someone asked for — so it falls through to the role-based default too.
+  const next = str(fd, "next");
+  redirect(next && next !== "/" ? safeNext(next) : defaultLanding(readClaims(tokens.access_token)));
 }
 
 export async function registerAction(_prev: FormState, fd: FormData): Promise<FormState> {
@@ -75,9 +80,10 @@ export async function registerAction(_prev: FormState, fd: FormData): Promise<Fo
   if (!fd.get("terms")) fieldErrors.terms = "Please accept the terms to continue.";
   if (Object.keys(fieldErrors).length) return { fieldErrors, values };
 
+  let tokens: TokenResponse;
   try {
     // auth-service returns tokens straight away: no email-verification gate on login.
-    const tokens = await backendFetch<TokenResponse>("auth", "/auth/register", { body });
+    tokens = await backendFetch<TokenResponse>("auth", "/auth/register", { body });
     await saveSession(tokens);
     await linkVisitor(tokens.access_token);
   } catch (e) {
@@ -87,7 +93,8 @@ export async function registerAction(_prev: FormState, fd: FormData): Promise<Fo
   }
   // From the header popup: let the modal close itself and stay on the page instead of navigating.
   if (fd.get("modal") === "1") return { done: true };
-  redirect(safeNext(str(fd, "next")));
+  const next = str(fd, "next");
+  redirect(next && next !== "/" ? safeNext(next) : defaultLanding(readClaims(tokens.access_token)));
 }
 
 export async function forgotPasswordAction(_prev: FormState, fd: FormData): Promise<FormState> {

@@ -33,7 +33,7 @@ export default async function RegisterCollegePage({ searchParams }: SP) {
         <div className={s.title}><div><h1>Register your college</h1><p>Once submitted, FormPoint's ops team reviews it. You'll get the full college-admin portal once it's approved.</p></div></div>
         {error && <p className={s.error} role="alert">{error}</p>}
         {done && <p className={s.done} role="status">{done}</p>}
-        <form action={submit} className={s.form} style={{ flexDirection: "column", alignItems: "stretch", marginTop: 16 }}>
+        <form action={submit} className={`${s.form} ${s.formColumn}`} style={{ marginTop: 16 }}>
           <label>College / institution name<input name="name" required maxLength={200} /></label>
           <label>Institution type
             <select name="institutionType" required defaultValue="">

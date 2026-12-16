@@ -111,7 +111,7 @@ export async function backendFetch<T>(service: Service, path: string, init: {
 /**
  * Multipart call (file upload) to a backend service — college media upload is the first caller.
  * Never sets content-type by hand: fetch derives the correct multipart boundary from a FormData body on its own;
- * setting it manually is a classic way to silently break the upload. Same error/timeout shape as backendFetch,
+ * setting it manually is a classic way to silently break the upload. Same error and timeout shape as backendFetch,
  * just a longer timeout since a real file transfer is slower than a JSON call.
  */
 export async function backendUpload<T>(service: Service, path: string, form: FormData, token: string | null): Promise<T> {

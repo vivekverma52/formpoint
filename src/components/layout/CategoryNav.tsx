@@ -1,9 +1,12 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Icon, type IconName } from "@/components/ui";
-import { CATEGORY_SECTIONS, itemHref, type Category } from "@/lib/data/categories";
+import { FormStatus } from "@/components/forms/FormStatus";
+import { CATEGORY_SECTIONS, formatFormDate, isExternal, itemHref, type Category } from "@/lib/data/categories";
+import { getFormDetail } from "@/lib/data/formDetails";
 import { cx } from "@/lib/cx";
 import s from "./CategoryNav.module.css";
 
@@ -31,6 +34,9 @@ export function CategoryNav({ categories, children }: { categories: Category[]; 
   const root = useRef<HTMLDivElement>(null);
   const row = useRef<HTMLElement>(null);
   const pathname = usePathname();
+  const reduce = useReducedMotion();
+  /** The exam whose fact sheet is open in the Forms panel, as "category-slug:label". */
+  const [openForm, setOpenForm] = useState<string | null>(null);
 
   useEffect(() => setTab(null), [pathname]);
   // Which stream the home "All streams" table is showing (from ?stream=), to highlight its tile in the College menu.
@@ -134,42 +140,140 @@ export function CategoryNav({ categories, children }: { categories: Category[]; 
             </nav>
           </div>
         ) : (
-          /* Forms, Counselling, Course: categories on the left, the chosen category's items on the right. */
-          <div className={s.inner}>
-            <ul className={s.cats} aria-label="Categories">
-              {categories.map((c) => (
-                <li key={c.slug}>
-                  <button
-                    type="button"
-                    className={cx(s.cat, c.slug === cat.slug && s.catOn)}
-                    aria-pressed={c.slug === cat.slug}
-                    onClick={() => setCatSlug(c.slug)}
-                    onPointerEnter={(e) => e.pointerType === "mouse" && setCatSlug(c.slug)}
-                  >
-                    <span title={c.label}>{c.short}</span>
-                    <Icon name="chevronRight" size={14} />
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <section className={s.items} aria-labelledby="category-panel-title">
-              <PanelHead cat={cat} sec={sec} />
-              <ul className={s.list}>
-                {cat[sec.key].map((it) => (
-                  <li key={it.label}>
-                    <Link href={itemHref(cat, sec, it)} className={s.item}>
-                      <span>{it.label}</span>
-                      {it.note && <small>{it.note}</small>}
-                    </Link>
-                  </li>
-                ))}
+          /* Forms, Counselling, Course: colour-coded categories on the left (the highlight glides between them),
+             the chosen category's items on the right as cards that fade in one after another.
+             `categories` is CMS-backed (sample fallback), not the static CATEGORIES list. */
+          <div className={cx(s.inner, s.innerList)}>
+            <LayoutGroup id="category-rail">
+              <ul className={s.cats} aria-label="Categories">
+                {categories.map((c) => {
+                  const [icon, color] = TILE_ICON[c.slug] ?? (["cap", "#2563eb"] as const);
+                  const on = c.slug === cat.slug;
+                  return (
+                    <li key={c.slug}>
+                      <button
+                        type="button"
+                        className={cx(s.cat, on && s.catOn)}
+                        style={{ "--ic": color } as CSSProperties}
+                        aria-pressed={on}
+                        onClick={() => setCatSlug(c.slug)}
+                        onPointerEnter={(e) => e.pointerType === "mouse" && setCatSlug(c.slug)}
+                      >
+                        {on && <motion.span layoutId="category-pill" className={s.catPill} transition={{ type: "spring", stiffness: 500, damping: 38 }} aria-hidden />}
+                        <span className={s.catIcon}><Icon name={icon} size={16} /></span>
+                        <span className={s.catLabel} title={c.label}>{c.short}</span>
+                        <span className={s.catCount}>{c[sec.key].length}</span>
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
+            </LayoutGroup>
+            <section className={s.items} aria-labelledby="category-panel-title" style={{ "--ic": (TILE_ICON[cat.slug] ?? ["cap", "#2563eb"])[1] } as CSSProperties}>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div key={`${sec.key}-${cat.slug}`} initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={reduce ? undefined : { opacity: 0, y: -6 }} transition={{ duration: 0.18 }}>
+                  <PanelHead cat={cat} sec={sec} />
+                  {sec.key === "forms" ? (
+                    <table className={s.formTable}>
+                      <thead>
+                        <tr><th scope="col">Exam form</th><th scope="col">Opening date</th><th scope="col">Closing date</th><th scope="col"><span className="sr-only">Link</span></th></tr>
+                      </thead>
+                      <motion.tbody initial={reduce ? false : "hidden"} animate="show"
+                        variants={{ hidden: {}, show: { transition: { staggerChildren: 0.035, delayChildren: 0.05 } } }}>
+                        {cat.forms.map((it) => {
+                          const href = itemHref(cat, sec, it);
+                          const opens = formatFormDate(it.opens);
+                          const closes = formatFormDate(it.closes);
+                          const detail = getFormDetail(it.label);
+                          const formKey = `${cat.slug}:${it.label}`;
+                          const isOpen = openForm === formKey;
+                          const detailId = `form-detail-${cat.slug}-${it.label.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`;
+                          return (
+                            <Fragment key={it.label}>
+                            <motion.tr className={isOpen ? s.rowOpen : undefined} variants={{ hidden: { opacity: 0, y: 6 }, show: { opacity: 1, y: 0, transition: { duration: 0.2 } } }}>
+                              <th scope="row">
+                                <button type="button" className={s.formName} aria-expanded={isOpen} aria-controls={detail ? detailId : undefined}
+                                  disabled={!detail} onClick={() => setOpenForm(isOpen ? null : formKey)}>
+                                  <span className={s.mono} aria-hidden>{monogram(it.label)}</span>
+                                  <span className={s.itemText}>
+                                    <span>{it.label}</span>
+                                    {it.note && <small>{it.note}</small>}
+                                  </span>
+                                  {it.opens && it.closes && <FormStatus opens={it.opens} closes={it.closes} />}
+                                  {detail && <Icon name="chevronDown" size={16} className={s.formChevron} />}
+                                </button>
+                              </th>
+                              <td data-label="Opens">{opens ? <time dateTime={it.opens}>{opens}</time> : <span className={s.tba}>To be announced</span>}</td>
+                              <td data-label="Closes">{closes ? <time dateTime={it.closes}>{closes}</time> : <span className={s.tba}>To be announced</span>}</td>
+                              <td className={s.formAction} aria-hidden={isOpen && detail ? true : undefined} inert={isOpen && detail ? true : undefined}>
+                                <Link href={href} className={s.apply} {...(isExternal(href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                                  aria-label={isExternal(href) ? `Apply for ${it.label} on the official site (opens in a new tab)` : `${it.label} details`}>
+                                  {isExternal(href) ? "Apply" : "Details"}<Icon name="arrowRight" size={14} />
+                                </Link>
+                              </td>
+                            </motion.tr>
+                            {isOpen && detail && (
+                              <tr className={s.detailRow}>
+                                <td colSpan={4}>
+                                  <motion.div id={detailId} className={s.detail} role="region" aria-label={`About ${it.label}`}
+                                    initial={reduce ? false : { opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}>
+                                    <div className={s.detailInner}>
+                                      <div className={s.detailMain}>
+                                        <p className={s.detailAbout}>{detail.about}</p>
+                                        <dl className={s.detailFacts}>
+                                          <div><dt>Exam name</dt><dd>{it.label}</dd></div>
+                                          {it.note && <div><dt>Conducted by</dt><dd>{it.note}</dd></div>}
+                                          <div><dt>Application window</dt><dd>{opens && closes ? `${opens} – ${closes}` : "To be announced"}</dd></div>
+                                        </dl>
+                                      </div>
+                                      <div className={s.detailBlock}>
+                                        <h4>Who can apply</h4>
+                                        <ul>{detail.eligibility.map((e) => <li key={e}>{e}</li>)}</ul>
+                                      </div>
+                                      <div className={s.detailBlock}>
+                                        <h4>Exam pattern</h4>
+                                        <p>{detail.pattern}</p>
+                                      </div>
+                                    </div>
+                                    <div className={s.detailFoot}>
+                                      <small>Summary only. The official notice has the final rules, age limits and relaxations.</small>
+                                      <Link href={href} className={s.apply} {...(isExternal(href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                                        {isExternal(href) ? `Apply for ${it.label}` : "See details"}<Icon name="arrowRight" size={14} />
+                                      </Link>
+                                    </div>
+                                  </motion.div>
+                                </td>
+                              </tr>
+                            )}
+                            </Fragment>
+                          );
+                        })}
+                      </motion.tbody>
+                    </table>
+                  ) : (
+                    <motion.ul className={s.list} initial={reduce ? false : "hidden"} animate="show"
+                      variants={{ hidden: {}, show: { transition: { staggerChildren: 0.03, delayChildren: 0.05 } } }}>
+                      {cat[sec.key].map((it) => (
+                        <motion.li key={it.label} variants={{ hidden: { opacity: 0, y: 8 }, show: { opacity: 1, y: 0, transition: { duration: 0.22 } } }}>
+                          <Link href={itemHref(cat, sec, it)} className={s.item} {...(isExternal(itemHref(cat, sec, it)) ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                            <span className={s.mono} aria-hidden>{monogram(it.label)}</span>
+                            <span className={s.itemText}>
+                              <span>{it.label}</span>
+                              {it.note && <small>{it.note}</small>}
+                            </span>
+                            <Icon name="arrowRight" size={14} className={s.itemArrow} />
+                          </Link>
+                        </motion.li>
+                      ))}
+                    </motion.ul>
+                    )}
+                </motion.div>
+              </AnimatePresence>
             </section>
           </div>
         ))}
-        {/* College: dim the page under the strip, so the strip clearly sits over it (instead of looking like it
-            cuts the content in half). Clicking the dimmed area closes the menu. */}
-        {sec?.key === "colleges" && <div className={s.scrim} aria-hidden onClick={() => setTab(null)} />}
+        {/* Dim the page under the open panel, so it clearly sits over the content. Clicking the dimmed area closes it. */}
+        {sec && <div className={s.scrim} aria-hidden onClick={() => setTab(null)} />}
       </div>
     </div>
   );
@@ -196,13 +300,23 @@ const streamHref = (stream?: string) => (stream ? `/?stream=${encodeURIComponent
 type Cat = Category;
 type Sec = (typeof CATEGORY_SECTIONS)[number];
 
-/** Panel heading: section name, the chosen category, and "View all". */
+/** Two-letter badge for an item: initials of the first two words, or the first two letters of one word. */
+const monogram = (label: string) => {
+  const words = label.replace(/[^\p{L}\p{N} ]/gu, " ").split(/\s+/).filter(Boolean);
+  const [a = "?", b] = words;
+  return (b ? a.charAt(0) + b.charAt(0) : a.slice(0, 2)).toUpperCase();
+};
+
+/** Panel heading: the category's icon, section name, full category name, its one-line description, and "View all". */
 function PanelHead({ cat, sec }: { cat: Cat; sec: Sec }) {
+  const [icon] = TILE_ICON[cat.slug] ?? (["cap", "#2563eb"] as const);
   return (
     <div className={s.head}>
-      <div>
-        <span className={s.eyebrow}>{sec.title}</span>
-        <b id="category-panel-title" title={cat.label}>{cat.short}</b>
+      <span className={s.headIcon} aria-hidden><Icon name={icon} size={22} /></span>
+      <div className={s.headText}>
+        <span className={s.eyebrow}>{"title" in sec ? sec.title : "Application forms"}</span>
+        <b id="category-panel-title">{cat.label}</b>
+        <p>{cat.description}</p>
       </div>
       <Link href={`/category/${cat.slug}#${sec.id}`} className={s.all}>View all <Icon name="arrowRight" size={14} /></Link>
     </div>

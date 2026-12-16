@@ -9,6 +9,9 @@ import type { TokenClaims, TokenResponse } from "./types";
 
 export const ACCESS_COOKIE = "fp_at";
 export const REFRESH_COOKIE = "fp_rt";
+/** Set on the request by middleware for /admin and /college-admin, read by app/layout.tsx via next/headers: a
+ * console page renders none of the public site's chrome (header, footer, compare tray, visitor tracking). */
+export const CONSOLE_HEADER = "x-fp-console";
 /** The LLD doesn't state the refresh token's lifetime; the server rejects it when expired, so this is just an upper bound. */
 const REFRESH_MAX_AGE = 60 * 60 * 24 * 30;
 
@@ -52,6 +55,16 @@ export function readClaims(jwt: string | undefined | null): TokenClaims | null {
   } catch {
     return null;
   }
+}
+
+/** Where a signed-in visitor lands with no explicit `next`: a platform admin goes to the staff console, an
+ * institution-scoped admin to their own college console, everyone else to their account. Display routing
+ * only — every service still enforces the real role check independently. */
+export function defaultLanding(claims: TokenClaims | null): string {
+  const roles = claims?.roles ?? [];
+  if (roles.some((r) => ["OPS", "DATA_TEAM", "SUPER_ADMIN"].includes(r))) return "/admin";
+  if (claims?.scopedRoles?.some((r) => ["COLLEGE_ADMIN", "COLLEGE_STAFF"].includes(r.role))) return "/college-admin";
+  return "/account";
 }
 
 /** Exchanges a refresh token for a new pair (the refresh token rotates). Null if it was rejected or auth is unreachable. */

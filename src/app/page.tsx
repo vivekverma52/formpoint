@@ -10,6 +10,9 @@ import grid from "@/components/home/HomeCards.module.css";
 import { CouponTickets } from "@/components/home/CouponTickets";
 import { HubBanner } from "@/components/home/HubBanner";
 import { UniversityExplorer } from "@/components/home/UniversityExplorer";
+import { LiveRankingsExplorer } from "@/components/home/LiveRankingsExplorer";
+import { getRef } from "@/lib/profile";
+import { getRankings, getStreams } from "@/lib/rankings-live";
 import { getAllColleges, getCollegeIndex, getCouponColleges, getHome } from "@/lib/api";
 import { getFormItems } from "@/lib/exams";
 import { getHomeContent, getNewsList } from "@/lib/content";
@@ -45,9 +48,10 @@ const toCouponCollege = (c: PartnerCollegeSummary): CouponCollege => {
 };
 
 export default async function HomePage() {
-  const [home, index, forms, allColleges, coupons, cms, liveNews, partners] = await Promise.all([
+  const [home, index, forms, allColleges, coupons, cms, liveNews, partners, ranked, streams, states] = await Promise.all([
     getHome(), getCollegeIndex(), getFormItems(), getAllColleges(), getCouponColleges(),
     getHomeContent(), getNewsList(10), getPartnerColleges(),
+    getRankings({ rankingBody: "NIRF", page: 1, size: 5 }), getStreams(), getRef("states"),
   ]);
   const hub = groupDeadlines(forms.items);
 
@@ -150,7 +154,10 @@ export default async function HomePage() {
         <HubBanner id="universities" title="Top universities in India" eyebrow={{ label: "NIRF leaders by stream" }} icons={["award", "cap"]}
           steps={["Filter", "Shortlist", "Compare"]} />
       }>
-        <UniversityExplorer colleges={explorerColleges} />
+        {/* Live rankings (GET /colleges/rankings) once the API has data; the CMS/sample table until then. */}
+        {ranked.ok
+          ? <LiveRankingsExplorer initial={ranked.items} initialHasNext={ranked.hasNext} streams={streams} states={states} />
+          : <UniversityExplorer colleges={explorerColleges} />}
       </Section>
 
       <Section id="exams" title="Top entrance exams" header={

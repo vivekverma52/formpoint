@@ -46,6 +46,12 @@
 .form label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: var(--soft); flex: 1 1 180px; }
 .form input, .form select, .form textarea { height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--paper); font: inherit; font-size: 14px; }
 .form textarea { height: auto; min-height: 76px; padding: 8px 12px; resize: vertical; }
+/* A single-column variant (one field per line, e.g. a whole-page profile/register form): `label`'s
+ * `flex: 1 1 180px` is meant for the row layout above, where 180px is a *width* floor each field wraps at — in
+ * a column container that same shorthand sets *height* instead, which is why plain `flexDirection: column`
+ * inline on `.form` alone blows each field up to a tall, mostly-empty block instead of a compact stacked form. */
+.formColumn { flex-direction: column; align-items: stretch; }
+.formColumn label { flex: none; }
 
 .done { margin: 0; padding: 10px 14px; border-radius: 10px; font-size: 14px; background: rgba(17, 128, 76, .1); color: var(--green); }
 .error { margin: 0; padding: 10px 14px; border-radius: 10px; font-size: 14px; background: rgba(207, 47, 47, .1); color: var(--red); }

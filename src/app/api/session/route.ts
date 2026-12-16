@@ -9,7 +9,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { safeNext } from "@/lib/backend/next-path";
 import { ApiError, backendFetch } from "@/lib/backend/services";
 import { getAccessToken, getSessionClaims, isSignedIn, saveSession } from "@/lib/backend/session";
-import { GOOGLE_NEXT_COOKIE, readClaims, secondsLeft } from "@/lib/backend/session-core";
+import { GOOGLE_NEXT_COOKIE, defaultLanding, readClaims, secondsLeft } from "@/lib/backend/session-core";
 import { linkVisitor } from "@/lib/visitor-server";
 
 export const dynamic = "force-dynamic";
@@ -58,7 +58,10 @@ export async function POST(req: NextRequest) {
   await saveSession({ access_token: access, refresh_token: refresh, expires_in });
   await linkVisitor(access);
 
-  const next = safeNext(req.cookies.get(GOOGLE_NEXT_COOKIE)?.value ?? null);
+  // "/" means no explicit next was requested before leaving for Google, so route by role instead (same
+  // convention as the email/password login action).
+  const requested = safeNext(req.cookies.get(GOOGLE_NEXT_COOKIE)?.value ?? null);
+  const next = requested !== "/" ? requested : defaultLanding(readClaims(access));
   const res = NextResponse.json({ next }, { headers: { "cache-control": "no-store" } });
   res.cookies.delete({ name: GOOGLE_NEXT_COOKIE, path: "/api/session" });
   return res;

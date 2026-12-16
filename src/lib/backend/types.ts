@@ -19,7 +19,7 @@ export interface VerifyEmailRequest { token: string }
 export interface PasswordResetRequestBody { email: string }
 export interface PasswordResetConfirmBody { token: string; newPassword: string }
 
-/** One scoped role grant — institution-scoped roles (COLLEGE_ADMIN/COLLEGE_STAFF) carry scopeType "INSTITUTION" and the institution's id as scopeId. */
+/** One `identity.user_role` row as exposed to a client. Institution-scoped roles (COLLEGE_ADMIN/COLLEGE_STAFF) carry scopeType "INSTITUTION" and the institution's id as scopeId. */
 export interface ScopedRoleClaim { role: string; scopeType: string; scopeId: string }
 
 /** Claims we read from the access token for display only. The services verify it; the frontend never trusts it. */

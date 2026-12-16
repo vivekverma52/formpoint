@@ -26,7 +26,7 @@ export default async function CollegeProfilePage({ searchParams }: SP) {
       <Flash sp={sp} />
       {!res.ok ? <LoadError message={res.message} /> : (
         <div className={s.card}>
-          <form action={collegeAdminAction} className={s.form} style={{ flexDirection: "column", alignItems: "stretch" }}>
+          <form action={collegeAdminAction} className={`${s.form} ${s.formColumn}`}>
             <input type="hidden" name="op" value="profile.update" />
             <input type="hidden" name="back" value={back} />
             <input type="hidden" name="institutionId" value={id} />

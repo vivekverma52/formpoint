@@ -12,3 +12,35 @@ a.name:hover { color: var(--blue); text-decoration: underline; text-underline-of
 .note { font-size: 13px; color: var(--mute); }
 .more { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 999px; border: 1px solid var(--line); color: var(--mute); }
 .more:hover { color: var(--blue); border-color: var(--blue); }
+
+/* Application forms table: exam, opening date, closing date, apply link */
+.tableWrap { border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); box-shadow: var(--card-shadow); overflow: hidden; }
+.table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.table thead th {
+  text-align: left; padding: 12px 18px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--mute); background: var(--panel-2); border-bottom: 1px solid var(--line);
+}
+.table tbody th, .table td { padding: 14px 18px; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--line); }
+.table tbody tr:last-child > * { border-bottom: 0; }
+.table tbody tr { transition: background .15s var(--ease); }
+.table tbody tr:hover { background: color-mix(in srgb, var(--blue) 5%, transparent); }
+.table tbody th { font-weight: 400; }
+.table tbody th .name, .table tbody th .note { display: block; }
+.table td { color: var(--paper); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tba { color: var(--faint); font-size: 14px; }
+.action { text-align: right !important; width: 1%; }
+
+
+/* Phones: each row becomes a card */
+@media (max-width: 640px) {
+  .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .table, .table tbody, .table tr, .table tbody th, .table td { display: block; width: auto; }
+  .table tbody tr { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+  .table tbody tr:last-child { border-bottom: 0; }
+  .table tbody th, .table td { padding: 0; border: 0; }
+  .table tbody th { grid-column: 1 / -1; margin-bottom: 6px; }
+  .table td[data-label]::before { content: attr(data-label); display: block; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
+  .action { grid-column: 1 / -1; text-align: left !important; width: auto; margin-top: 10px; }
+  .action > * { width: 100%; justify-content: center; }
+}
+.statusGap { margin-top: 6px; }

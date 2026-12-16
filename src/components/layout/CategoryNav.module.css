@@ -44,20 +44,49 @@
   background: var(--ink); border-bottom: 1px solid var(--line); box-shadow: 0 30px 60px -30px rgb(0 0 0 / .7);
   padding-left: var(--gl); padding-right: var(--gr);
 }
-/* Panel (Forms, Counselling, Course): categories on the left, the chosen category's items on the right. */
+/* Panel (Forms, Counselling, Course): colour-coded categories on the left, the chosen category's items on the right.
+   Each category carries its own colour (--ic); the panel slides in under the header. */
 .inner {
   max-width: var(--container); margin-inline: auto; padding-block: 18px 24px; max-height: 70vh; overflow: auto;
   display: grid; grid-template-columns: 280px 1fr; gap: 28px;
 }
-.cats { list-style: none; padding: 0 16px 0 0; margin: 0; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
-.cat {
-  width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left;
-  border: 0; background: none; font: inherit; font-size: 14.5px; color: var(--soft); padding: 8px 10px; border-radius: 8px; cursor: pointer;
+.innerList {
+  position: relative; z-index: 1; grid-template-columns: 250px 1fr; gap: 24px; padding-block: 20px 26px;
+  max-height: min(72vh, 640px);
+  animation: panelIn .24s var(--ease);
 }
-.cat svg { color: var(--faint); flex: none; }
-.cat:hover { color: var(--paper); background: var(--panel-2); }
-.catOn, .catOn:hover { color: var(--blue); background: var(--panel-2); background: color-mix(in srgb, var(--blue) 12%, transparent); font-weight: 600; }
-.catOn svg { color: var(--blue); }
+@keyframes panelIn { from { opacity: 0; transform: translateY(-8px); } }
+.panel:not([data-kind="colleges"]) { background: var(--panel); }
+.cats { list-style: none; padding: 0 14px 0 0; margin: 0; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
+.cat {
+  --ic: var(--blue);
+  position: relative; width: 100%; display: flex; align-items: center; gap: 10px; text-align: left;
+  border: 0; background: none; font: inherit; font-size: 14.5px; color: var(--soft); padding: 7px 10px 7px 8px; border-radius: 12px; cursor: pointer;
+  transition: color .15s;
+}
+.cat:hover { color: var(--paper); }
+.cat:hover .catIcon { transform: scale(1.06); }
+/* Sliding highlight behind the chosen category (motion layoutId). */
+.catPill {
+  position: absolute; inset: 0; z-index: -1; border-radius: 12px;
+  background: color-mix(in srgb, var(--ic) 12%, var(--panel));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ic) 28%, transparent);
+}
+.cats li { position: relative; isolation: isolate; }
+.catIcon {
+  flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px;
+  color: var(--ic-text); background: color-mix(in srgb, var(--ic) 13%, transparent);
+  transition: transform .2s var(--ease), background .2s, color .2s;
+}
+.catLabel { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.catCount {
+  flex: none; min-width: 22px; padding: 1px 7px; border-radius: 999px; text-align: center;
+  font-size: 11.5px; font-weight: 600; color: var(--mute); background: var(--panel-2);
+  font-variant-numeric: tabular-nums;
+}
+.catOn, .catOn:hover { color: var(--paper); font-weight: 600; }
+.catOn .catIcon { color: #fff; background: var(--ic); box-shadow: 0 6px 14px -6px var(--ic); }
+.catOn .catCount { color: var(--ic-text); background: color-mix(in srgb, var(--ic) 14%, transparent); }
 
 /* Panel (College): a black strip of white tiles, each an icon in a soft box of its colour (--ic) over one word.
    Hover/focus, and the stream the home table is showing (aria-current), fill blue with a ring. Same in both themes. */
@@ -98,30 +127,156 @@
 .tab.on[data-tab="colleges"], .tab.on[data-tab="colleges"]:hover { color: #fff; background: #0b0b0c; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); }
 .cat:focus-visible, .item:focus-visible, .all:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
-.items { min-width: 0; }
-.head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
-.eyebrow { display: block; font-size: 12px; font-family: var(--f-mono); color: var(--mute); text-transform: uppercase; letter-spacing: .12em; margin-bottom: 4px; }
-.head b { font-family: var(--f-display); font-size: 20px; }
-.all { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--blue); white-space: nowrap; }
-.all:hover { text-decoration: underline; text-underline-offset: 3px; }
-.list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 16px; }
-.item { display: flex; flex-direction: column; gap: 1px; padding: 8px 10px; border-radius: 8px; }
-.item span { font-size: 14.5px; font-weight: 500; color: var(--paper); }
-.item small { font-size: 12.5px; color: var(--mute); }
-.item:hover { background: var(--panel-2); }
-.item:hover span { color: var(--blue); }
-
+.items { min-width: 0; --ic: var(--blue); }
+.head {
+  position: relative; overflow: hidden; display: flex; align-items: center; gap: 16px;
+  padding: 16px 18px; margin-bottom: 16px; border-radius: 16px; border: 1px solid var(--line);
+  background:
+    radial-gradient(90% 140% at 0% 0%, color-mix(in srgb, var(--ic) 16%, transparent), transparent 60%),
+    var(--ink);
+}
+.headIcon {
+  flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px;
+  color: #fff; background: var(--ic); box-shadow: 0 10px 24px -10px var(--ic);
+}
+.headText { flex: 1; min-width: 0; }
+.eyebrow { display: block; font-size: 11px; font-weight: 600; color: var(--ic-text); text-transform: uppercase; letter-spacing: .14em; margin-bottom: 3px; }
+.head b { display: block; font-family: var(--f-display); font-size: 19px; color: var(--paper); line-height: 1.2; }
+.head p { margin: 3px 0 0; font-size: 13px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.all {
+  flex: none; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 999px;
+  font-size: 13.5px; font-weight: 600; color: var(--paper); background: var(--panel); border: 1px solid var(--line-2);
+  white-space: nowrap; transition: background .15s, color .15s, border-color .15s;
+}
+.all:hover { color: #fff; background: var(--ic); border-color: var(--ic); }
+.all svg { transition: transform .15s var(--ease); }
+.all:hover svg { transform: translateX(3px); }
+.list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.item {
+  display: flex; align-items: center; gap: 12px; height: 100%; padding: 10px 12px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--ink);
+  transition: border-color .15s, background .15s, transform .15s var(--ease), box-shadow .15s;
+}
+.mono {
+  flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px;
+  font-size: 12px; font-weight: 700; letter-spacing: .02em;
+  color: var(--ic-text); background: color-mix(in srgb, var(--ic) 12%, transparent);
+  transition: background .15s, color .15s;
+}
+.itemText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.itemText span { font-size: 14.5px; font-weight: 600; color: var(--paper); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.itemText small { font-size: 12.5px; line-height: 1.35; color: var(--mute); }
+.itemArrow { flex: none; color: var(--ic-text); opacity: 0; transform: translateX(-4px); transition: opacity .15s, transform .15s var(--ease); }
+.item:hover {
+  border-color: color-mix(in srgb, var(--ic) 45%, var(--line)); background: var(--panel);
+  transform: translateY(-2px); box-shadow: 0 12px 24px -16px color-mix(in srgb, var(--ic) 70%, transparent);
+}
+.item:hover .mono { color: #fff; background: var(--ic); }
+.item:hover .itemArrow { opacity: 1; transform: none; }
 
 /* Narrow screens: categories become a scrolling row of chips above the items (all tabs);
    the College tiles scroll sideways instead of wrapping. */
 @media (max-width: 760px) {
   .inner { grid-template-columns: 1fr; gap: 14px; }
   .cats { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 0 0 10px; scrollbar-width: none; }
-  .cat { white-space: nowrap; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; }
-  .cat svg { display: none; }
+  .innerList { grid-template-columns: 1fr; gap: 14px; }
+  .cats li { flex: none; }
+  .cat { white-space: nowrap; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px 4px 4px; }
+  .catPill { border-radius: 999px; }
+  .catIcon { width: 26px; height: 26px; border-radius: 999px; }
+  .catCount { display: none; }
+  .head p { white-space: normal; }
+  .head { flex-wrap: wrap; }
   .tiles { display: flex; overflow-x: auto; padding: 4px 4px 6px; scrollbar-width: none; }
   .tiles::-webkit-scrollbar { display: none; }
   .tiles li { flex: none; }
   .tile { width: 84px; height: 70px; }
 }
-@media (prefers-reduced-motion: reduce) { .scrim { animation: none; } .tile, .tileIcon { transition: none; } .tile:hover, .tile:focus-visible { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .scrim, .innerList { animation: none; } .item, .catIcon, .itemArrow { transition: none; } .item:hover { transform: none; } .tile, .tileIcon { transition: none; } .tile:hover, .tile:focus-visible { transform: none; } }
+
+/* Text/icon tint of a category colour, mixed towards the page's text colour so dark brand colours
+   (slate, deep green) stay readable on the dark theme and light ones stay crisp on the light theme. */
+.cat, .items { --ic-text: color-mix(in srgb, var(--ic) 72%, var(--paper)); }
+
+/* Forms panel: exam, opening date, closing date, apply link */
+.formTable { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--panel); font-size: 14px; }
+.formTable thead th {
+  text-align: left; padding: 10px 16px; font-size: 11px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase;
+  color: var(--mute); background: color-mix(in srgb, var(--ic) 6%, var(--panel-2)); border-bottom: 1px solid var(--line);
+}
+.formTable tbody th, .formTable td { padding: 10px 16px; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--line); font-weight: 400; }
+.formTable tbody tr:last-child > * { border-bottom: 0; }
+.formTable tbody tr { transition: background .15s var(--ease); }
+.formTable tbody tr:hover { background: color-mix(in srgb, var(--ic) 6%, transparent); }
+.formTable tbody tr:hover .mono { color: #fff; background: var(--ic); }
+.formTable td { color: var(--paper); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.formName {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap; width: 100%; padding: 0; border: 0; background: none;
+  font: inherit; color: inherit; text-align: left; cursor: pointer;
+}
+.formName:disabled { cursor: default; }
+.formName:focus-visible { outline: 2px solid var(--ic); outline-offset: 4px; border-radius: 8px; }
+.formChevron { color: var(--mute); transition: transform .2s var(--ease), color .15s var(--ease); }
+.formName:hover .formChevron { color: var(--ic-text); }
+.rowOpen .formChevron { transform: rotate(180deg); color: var(--ic-text); }
+.rowOpen { background: color-mix(in srgb, var(--ic) 7%, transparent); }
+.rowOpen > * { border-bottom-color: transparent !important; }
+.formName .itemText { flex: 0 1 auto; }
+.tba { color: var(--faint); font-size: 13px; }
+.formAction { text-align: right !important; width: 1%; }
+.apply {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap;
+  color: #fff; background: var(--ic); box-shadow: 0 4px 14px -6px var(--ic); transition: transform .15s var(--ease), filter .15s var(--ease);
+}
+.apply:hover { filter: brightness(1.08); transform: translateX(2px); }
+.apply:focus-visible { outline: 2px solid var(--ic); outline-offset: 2px; }
+
+@media (max-width: 760px) {
+  .formTable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .formTable, .formTable tbody, .formTable tr, .formTable tbody th, .formTable td { display: block; width: auto; }
+  .formTable tbody tr { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .formTable tbody tr:last-child { border-bottom: 0; }
+  .formTable tbody th, .formTable td { padding: 0; border: 0; }
+  .formTable tbody th { grid-column: 1 / -1; margin-bottom: 6px; }
+  .formTable td[data-label]::before { content: attr(data-label); display: block; font-size: 10.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--mute); }
+  .formAction { grid-column: 1 / -1; text-align: left !important; margin-top: 8px; }
+  .apply { width: 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { .formTable tbody tr, .apply { transition: none; } .apply:hover { transform: none; } }
+
+/* Exam fact sheet that opens under a row */
+.detailRow > td { padding: 0 16px 16px !important; background: color-mix(in srgb, var(--ic) 7%, transparent); white-space: normal !important; }
+.detail { overflow: hidden; }
+.detailInner {
+  display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 20px; padding: 18px 20px;
+  border: 1px solid color-mix(in srgb, var(--ic) 25%, var(--line)); border-bottom: 0; border-radius: 12px 12px 0 0; background: var(--panel);
+}
+.detailAbout { margin: 0 0 12px; font-size: 14px; line-height: 1.55; color: var(--paper); }
+.detailFacts { margin: 0; display: grid; gap: 8px; }
+.detailFacts div { display: grid; grid-template-columns: 130px 1fr; gap: 8px; font-size: 13px; }
+.detailFacts dt { color: var(--mute); }
+.detailFacts dd { margin: 0; color: var(--paper); font-weight: 600; }
+.detailBlock h4 { margin: 0 0 8px; font-size: 11px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--ic-text); }
+.detailBlock p { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--soft, var(--paper)); }
+.detailBlock ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.detailBlock li { position: relative; padding-left: 16px; font-size: 13.5px; line-height: 1.45; color: var(--paper); }
+.detailBlock li::before { content: ""; position: absolute; left: 2px; top: .55em; width: 6px; height: 6px; border-radius: 50%; background: var(--ic); }
+.detailFoot {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 20px;
+  border: 1px solid color-mix(in srgb, var(--ic) 25%, var(--line)); border-radius: 0 0 12px 12px; background: color-mix(in srgb, var(--ic) 5%, var(--panel));
+}
+.detailFoot small { font-size: 12px; color: var(--mute); }
+
+@media (max-width: 1099px) { .detailInner { grid-template-columns: 1fr 1fr; } .detailInner > :first-child { grid-column: 1 / -1; } }
+@media (max-width: 760px) {
+  .formTable tbody tr.detailRow { display: block; padding: 0; }
+  .detailRow > td { display: block; padding: 0 12px 12px !important; }
+  .detailInner { grid-template-columns: 1fr; padding: 14px; }
+  .detailFacts div { grid-template-columns: 110px 1fr; }
+  .detailFoot { flex-direction: column; align-items: stretch; padding: 12px 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .formChevron { transition: none; } }
+
+/* While an exam's fact sheet is open, its Apply button lives in the sheet, so hide the row's one (space kept, no jump). */
+.rowOpen .formAction > * { visibility: hidden; }
+@media (max-width: 760px) { .rowOpen .formAction { display: none; } }
