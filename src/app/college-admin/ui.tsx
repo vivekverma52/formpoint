@@ -1,8 +1,14 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Suspense, type ReactNode } from "react";
+import { table as t } from "@/components/console/kit";
+import { SubmitButton } from "@/components/console/SubmitButton";
+import { SuccessToast } from "@/components/console/SuccessToast";
+import { Alert } from "@/components/shadcn/alert";
+import { buttonVariants } from "@/components/shadcn/button";
 import { rupees } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { collegeAdminAction } from "./actions";
-import s from "./college-admin.module.css";
 
 type Row = Record<string, unknown>;
 
@@ -21,12 +27,32 @@ export function cell(v: unknown): string {
 
 /** The platform keeps money in paise: show `…Paise` numbers as rupees, and drop "Paise" from the label. */
 const money = (k: string, v: unknown) => (k.endsWith("Paise") && typeof v === "number" ? rupees(v) : cell(v));
-const label = (k: string) => k.replace(/Paise$/, "").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+export const label = (k: string) => k.replace(/Paise$/, "").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
 
 /** Raw database identifiers (the row's own id, or a foreign key like courseId/institutionId): meaningless to a
  *  human reader, so auto-derived columns and fact lists never show them. Still usable internally (links, hidden
  *  form fields) and still shown when a caller names it explicitly via `columns`. */
 const isIdKey = (k: string) => k === "id" || /Id$/.test(k);
+
+/** Columns holding a fixed set of values (FULL_TIME, REGISTRATION_FEE…): shown as words, not codes. */
+const ENUM_KEYS = new Set(["mode", "admissionProcess", "appliesTo", "discountType", "channel", "quota", "component", "institutionType", "ownership", "commissionModel", "type"]);
+const words = (v: string) => v.charAt(0) + v.slice(1).toLowerCase().replace(/_/g, " ");
+
+/** Enum-ish status values (ACTIVE, PAUSED, FEE_PAID…) read better as a coloured pill. */
+const STATUS_KEYS = new Set(["status", "state", "stage"]);
+const statusTone = (v: string) =>
+  /^(ACTIVE|PUBLISHED|VERIFIED|APPROVED|PAID|FEE_PAID|ENROLLED|OFFERED|SEAT_CONFIRMED|WON)$/.test(v) ? "bg-success/12 text-success"
+  : /^(PENDING|DRAFT|PAUSED|SUBMITTED|UNDER_REVIEW|SCHEDULED)$/.test(v) ? "bg-warning/14 text-warning"
+  : /^(EXPIRED|REJECTED|CANCELLED|WITHDRAWN|REVOKED|LOST|INACTIVE)$/.test(v) ? "bg-destructive/12 text-destructive"
+  : "bg-muted text-soft";
+
+function Value({ k, v }: { k: string; v: unknown }) {
+  if (STATUS_KEYS.has(k) && typeof v === "string" && v) {
+    return <span className={cn("inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap", statusTone(v))}>{words(v)}</span>;
+  }
+  if (ENUM_KEYS.has(k) && typeof v === "string" && /^[A-Z][A-Z0-9_]*$/.test(v)) return <>{words(v)}</>;
+  return <>{money(k, v)}</>;
+}
 
 /**
  * Table for API rows whose exact fields the docs don't list: columns come from the data itself
@@ -35,23 +61,27 @@ const isIdKey = (k: string) => k === "id" || /Id$/.test(k);
 export function DataTable({ rows, actions, link, columns, omit = [], maxCols = 7, empty = "Nothing here." }: {
   rows: Row[]; actions?: (r: Row) => ReactNode; link?: (r: Row) => string | null;
   /** Fixed columns in this order (the link goes on the first). Default: derived from the data, ids omitted. */
-  columns?: string[]; omit?: string[]; maxCols?: number; empty?: string;
+  columns?: string[]; omit?: string[]; maxCols?: number; empty?: ReactNode;
 }) {
-  if (!rows.length) return <p className={s.empty}>{empty}</p>;
+  if (!rows.length) return <p className="m-0 rounded-2xl border border-dashed border-input bg-muted/30 px-6 py-8 text-center text-sm text-muted-foreground">{empty}</p>;
   const keys = columns ?? [...new Set(rows.flatMap((r) => Object.keys(r)))].filter((k) => !omit.includes(k) && !isIdKey(k)).slice(0, maxCols);
   return (
-    <div className={s.tableWrap}>
-      <table className={s.table}>
-        <thead><tr>{keys.map((k) => <th key={k} scope="col">{label(k)}</th>)}{actions && <th scope="col"><span className="sr-only">Actions</span></th>}</tr></thead>
+    <div className={t.wrap}>
+      <table className={t.table}>
+        <thead><tr>{keys.map((k) => <th key={k} scope="col" className={t.th}>{label(k)}</th>)}{actions && <th scope="col" className={t.th}><span className="sr-only">Actions</span></th>}</tr></thead>
         <tbody>
           {rows.map((r, i) => {
             const href = link?.(r);
             return (
-              <tr key={String(r.id ?? i)}>
+              <tr key={String(r.id ?? i)} className={t.row}>
                 {keys.map((k, j) => (
-                  <td key={k} title={money(k, r[k])}>{j === 0 && href ? <Link href={href} className={s.rowLink}>{money(k, r[k])}</Link> : money(k, r[k])}</td>
+                  <td key={k} title={money(k, r[k])} className={cn(t.td, "max-w-[280px] truncate")}>
+                    {j === 0 && href
+                      ? <Link href={href} className="font-semibold text-primary hover:underline">{money(k, r[k])}</Link>
+                      : <Value k={k} v={r[k]} />}
+                  </td>
                 ))}
-                {actions && <td className={s.rowActions}>{actions(r)}</td>}
+                {actions && <td className={cn(t.td, "whitespace-nowrap [&>*+*]:ml-1.5")}>{actions(r)}</td>}
               </tr>
             );
           })}
@@ -76,30 +106,36 @@ export function columnsOf(rows: Row[], first: string[], omit: string[] = [], max
 /** Previous / Page n / Next links for lists fetched with limit = page size + 1. */
 export function Pager({ page, hasNext, href }: { page: number; hasNext: boolean; href: (p: number) => string }) {
   if (page <= 1 && !hasNext) return null;
+  const btn = buttonVariants({ variant: "outline", size: "sm" });
   return (
-    <div className={s.toolbar}>
-      {page > 1 && <Link href={href(page - 1)}>← Previous</Link>}
-      <span style={{ color: "var(--mute)", fontSize: 14 }}>Page {page}</span>
-      {hasNext && <Link href={href(page + 1)}>Next →</Link>}
-    </div>
+    <nav className="flex items-center justify-end gap-2" aria-label="Pages">
+      {page > 1 ? <Link href={href(page - 1)} className={btn} rel="prev"><ChevronLeft aria-hidden /> Previous</Link> : null}
+      <span className="px-2 text-sm text-muted-foreground tabular-nums">Page {page}</span>
+      {hasNext ? <Link href={href(page + 1)} className={btn} rel="next">Next <ChevronRight aria-hidden /></Link> : null}
+    </nav>
   );
 }
 
 /** Key/value list for one record (e.g. an account), showing every field returned. */
 export function Facts({ data }: { data: Row }) {
   return (
-    <dl className={s.facts}>
-      {Object.entries(data).filter(([k]) => !isIdKey(k)).map(([k, v]) => <div key={k}><dt>{label(k)}</dt><dd>{money(k, v)}</dd></div>)}
+    <dl className="m-0 grid gap-x-6 gap-y-4 sm:grid-cols-2 xl:grid-cols-3">
+      {Object.entries(data).filter(([k]) => !isIdKey(k)).map(([k, v]) => (
+        <div key={k} className="min-w-0">
+          <dt className="text-xs font-medium text-muted-foreground">{label(k)}</dt>
+          <dd className="m-0 mt-0.5 text-[15px] font-medium [overflow-wrap:anywhere] text-foreground"><Value k={k} v={v} /></dd>
+        </div>
+      ))}
     </dl>
   );
 }
 
-/** Success/error banner from the ?done= / ?error= a mutation redirects back with. */
+/** Result of a mutation's ?done= / ?error= redirect: success as a toast, an error inline (never both). */
 export function Flash({ sp }: { sp: Record<string, string | string[] | undefined> }) {
   const done = typeof sp.done === "string" ? sp.done : null;
   const error = typeof sp.error === "string" ? sp.error : null;
-  if (error) return <p className={s.error} role="alert">{error}</p>;
-  if (done) return <p className={s.done} role="status">{done}</p>;
+  if (error) return <Alert tone="error" className="mb-5">{error}</Alert>;
+  if (done) return <Suspense fallback={null}><SuccessToast message={done} /></Suspense>;
   return null;
 }
 
@@ -108,16 +144,19 @@ export function OpButton({ op, back, fields = {}, children, tone = "default" }: 
   op: string; back: string; fields?: Record<string, string>; children: ReactNode; tone?: "default" | "danger" | "primary";
 }) {
   return (
-    <form action={collegeAdminAction} className={s.opForm}>
+    <form action={collegeAdminAction} className="inline-block">
       <input type="hidden" name="op" value={op} />
       <input type="hidden" name="back" value={back} />
       {Object.entries(fields).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
-      <button type="submit" className={s.op} data-tone={tone}>{children}</button>
+      <SubmitButton size="sm" variant={tone === "danger" ? "ghost" : tone === "primary" ? "default" : "outline"}
+        className={cn(tone === "danger" && "text-destructive hover:bg-destructive/10 hover:text-destructive")}>
+        {children}
+      </SubmitButton>
     </form>
   );
 }
 
 /** Error state for a failed GET. */
 export function LoadError({ message }: { message: string }) {
-  return <p className={s.error} role="alert">{message}</p>;
+  return <Alert tone="error" title="Couldn't load this">{message}</Alert>;
 }

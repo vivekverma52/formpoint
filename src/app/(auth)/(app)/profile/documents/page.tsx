@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Alert } from "@/components/shadcn/alert";
 import { Badge } from "@/components/shadcn/badge";
 import { Button } from "@/components/shadcn/button";
-import { controlClass } from "@/components/shadcn/field";
+import { controlClass } from "@/components/shadcn/control";
 import { Stagger, StaggerLi } from "@/components/shadcn/motion";
 import { SectionCard } from "@/components/app-shell/SectionCard";
 import { examName, getExam, getExams } from "@/lib/exams";

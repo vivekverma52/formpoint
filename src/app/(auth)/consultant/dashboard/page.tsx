@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
-import { EmptyState } from "@/components/ui";
+import { Inbox, PhoneCall, ShieldOff, Trophy, UserPlus } from "lucide-react";
+import { SectionCard } from "@/components/app-shell/SectionCard";
+import { EmptyBlock, StatTile } from "@/components/console/kit";
+import { Alert } from "@/components/shadcn/alert";
+import { Stagger, StaggerItem } from "@/components/shadcn/motion";
 import { getLeads } from "@/lib/consultant";
 import { requireRole } from "@/lib/roleGate";
 import { LeadsList } from "./LeadsList";
-import s from "../consultant.module.css";
 
-export const metadata: Metadata = { title: "Consultant dashboard", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "My leads", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
+
+const WORKING = ["CONTACTED", "QUALIFIED", "SHORTLISTED", "APPLIED"];
 
 /**
  * A consultant's assigned leads (autofill-service /consultant/leads — self-scoped: a consultant only ever
@@ -17,14 +22,16 @@ export default async function ConsultantDashboardPage() {
 
   if (!gate.ok) {
     return (
-      <div className={s.page}>
-        <header className={s.top}><h1>Consultant dashboard</h1></header>
+      <>
+        <h1 className="sr-only">My leads</h1>
         {gate.reason === "forbidden" ? (
-          <EmptyState title="You don't have consultant access" description="This dashboard is for FormPoint consultants with leads assigned to them. If that should be you, ask your manager to grant you the Consultant role." />
+          <EmptyBlock icon={<ShieldOff />} title="You don't have consultant access" className="py-16">
+            This page is for FormPoint consultants with students assigned to them. If that should be you, ask your manager to give you the Consultant role.
+          </EmptyBlock>
         ) : (
-          <p className={s.notice} role="status">Your account details couldn&apos;t be loaded right now. Please refresh in a moment.</p>
+          <Alert tone="warning">Your account details couldn&apos;t be loaded right now. Please refresh in a moment.</Alert>
         )}
-      </div>
+      </>
     );
   }
 
@@ -35,29 +42,28 @@ export default async function ConsultantDashboardPage() {
   } catch {
     error = "Your leads couldn't be loaded right now. Please refresh in a moment.";
   }
+  const count = (stages: string[]) => (leads ? leads.filter((l) => stages.includes(l.stage)).length : null);
 
   return (
-    <div className={s.page}>
-      <header className={s.top}>
-        <div>
-          <h1>My leads</h1>
-          <p>Students interested in applying who&apos;ve been assigned to you.</p>
-        </div>
-      </header>
+    <>
+      <h1 className="sr-only">My leads</h1>
 
-      <section className={s.card} aria-labelledby="leads-title">
-        <div className={s.cardHead}>
-          <h2 id="leads-title">Assigned leads</h2>
-          <p>{leads ? `${leads.length} lead${leads.length === 1 ? "" : "s"}` : ""}</p>
-        </div>
+      <Stagger className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3 lg:gap-4">
+        <StaggerItem><StatTile href="#leads" icon={<UserPlus />} value={count(["NEW"])} label="New, not contacted" /></StaggerItem>
+        <StaggerItem><StatTile href="#leads" icon={<PhoneCall />} tone="amber" value={count(WORKING)} label="In progress" hint="Contacted to applied" /></StaggerItem>
+        <StaggerItem><StatTile href="#leads" icon={<Trophy />} tone="green" value={count(["WON"])} label="Won" /></StaggerItem>
+      </Stagger>
+
+      <SectionCard id="leads" icon={<Inbox />} title="Assigned leads"
+        description={leads ? `${leads.length} student${leads.length === 1 ? "" : "s"} interested in applying, assigned to you` : undefined}>
         {error ? (
-          <p className={s.notice} role="status">{error}</p>
+          <Alert tone="warning">{error}</Alert>
         ) : leads && leads.length ? (
           <LeadsList leads={leads} />
         ) : (
-          <p className={s.muted}>No leads are assigned to you yet.</p>
+          <EmptyBlock icon={<Inbox />} title="No leads yet">Students assigned to you will appear here.</EmptyBlock>
         )}
-      </section>
-    </div>
+      </SectionCard>
+    </>
   );
 }

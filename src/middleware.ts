@@ -22,7 +22,7 @@ const COLLEGE_ADMIN_ROLES = ["COLLEGE_ADMIN", "COLLEGE_STAFF"];
  * pathname directly (it wraps every route), so this header flags it instead: set here, read via next/headers
  * in app/layout.tsx. See https://nextjs.org/docs/app/building-your-application/routing/middleware#setting-headers
  * for the pattern — req.headers must be mutated before any NextResponse.next({ request: { headers: req.headers } }). */
-const CONSOLE_PATHS = ["/admin", "/college-admin"];
+const CONSOLE_PATHS = ["/admin", "/college-admin", "/college/dashboard", "/consultant"];
 
 const matches = (path: string, list: string[]) => list.some((p) => path === p || path.startsWith(`${p}/`));
 

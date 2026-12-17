@@ -4,14 +4,14 @@ import { ChevronDown } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useId, type ComponentProps, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
+import { controlClass } from "./control";
+
+export { controlClass };
 
 export function Label({ className, ...props }: ComponentProps<typeof LabelPrimitive.Root>) {
   return <LabelPrimitive.Root className={cn("text-[13px] font-medium text-soft", className)} {...props} />;
 }
 
-/** Shared control look: shadcn input with FormPoint focus ring. */
-export const controlClass =
-  "h-10 w-full min-w-0 rounded-lg border border-input bg-background/60 px-3 text-[15px] text-foreground shadow-xs transition-[border-color,box-shadow,background-color] outline-none placeholder:text-faint hover:border-faint focus-visible:border-primary focus-visible:bg-card focus-visible:ring-4 focus-visible:ring-primary/15 disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-destructive aria-invalid:ring-destructive/15";
 
 interface Shell {
   label: string;

@@ -1,8 +1,7 @@
-import { BellOff, CheckCheck, ChevronLeft, ChevronRight, Inbox, Settings2 } from "lucide-react";
+import { BellOff, CheckCheck, ChevronLeft, ChevronRight, Inbox } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { PageHeader } from "@/components/app-shell/PageHeader";
 import { Alert } from "@/components/shadcn/alert";
 import { Badge } from "@/components/shadcn/badge";
 import { Button, ButtonLink } from "@/components/shadcn/button";
@@ -51,8 +50,8 @@ export default async function NotificationsPage({ searchParams }: Props) {
 
   return (
     <div className="grid gap-5">
-      <PageHeader eyebrow="Inbox" title="Notifications" description="Updates on your account, applications and the exams you follow." className="mb-1"
-        actions={<ButtonLink href="/account/notifications" variant="outline" size="sm"><Settings2 aria-hidden /> Settings</ButtonLink>} />
+      {/* No visible title: the side menu already names the page and links to Alert settings. */}
+      <h1 className="sr-only">Notifications</h1>
 
       <FadeIn delay={0.05} className="flex flex-wrap items-center justify-between gap-3">
         <FilterTabs tabs={[{ href: href({ show: false, page: 1 }), label: "All", active: !unreadOnly }, { href: href({ show: true, page: 1 }), label: "Unread", active: unreadOnly }]} />

@@ -1,19 +1,26 @@
 "use client";
+import { ClipboardCheck } from "lucide-react";
 import { useState, useTransition } from "react";
+import { SectionCard } from "@/components/app-shell/SectionCard";
+import { EditorFooter, EditorRow, EditorRows, RemoveRow, rowControl } from "@/components/console/editor";
+import { cn } from "@/lib/utils";
 import { replaceQualifyingExamsAction } from "../../../actions";
-import s from "../../../college-admin.module.css";
 
-interface ExamRow { examCode: string; minScore: string; notes: string }
+interface ExamRow { key: number; examCode: string; minScore: string; notes: string }
+
+let seq = 0;
+const blank = (): ExamRow => ({ key: ++seq, examCode: "", minScore: "", notes: "" });
+const COLS = "md:grid-cols-[160px_150px_minmax(0,1fr)_36px]";
 
 /** POST/PUT .../qualifying-exams — full replace, which entrance exams this course accepts. */
 export function QualifyingExamsEditor({ institutionId, courseId, initial }: { institutionId: string; courseId: string; initial: { examCode: string; minScore: number | null; notes: string | null }[] }) {
-  const [rows, setRows] = useState<ExamRow[]>(
-    initial.length ? initial.map((r) => ({ examCode: r.examCode, minScore: r.minScore?.toString() ?? "", notes: r.notes ?? "" })) : [{ examCode: "", minScore: "", notes: "" }],
+  const [rows, setRows] = useState<ExamRow[]>(() =>
+    initial.length ? initial.map((r) => ({ key: ++seq, examCode: r.examCode, minScore: r.minScore?.toString() ?? "", notes: r.notes ?? "" })) : [blank()],
   );
   const [pending, startTransition] = useTransition();
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
-  const update = (i: number, patch: Partial<ExamRow>) => setRows((r) => r.map((row, idx) => (idx === i ? { ...row, ...patch } : row)));
+  const update = (key: number, patch: Partial<ExamRow>) => setRows((r) => r.map((row) => (row.key === key ? { ...row, ...patch } : row)));
 
   const save = () => {
     const clean = rows.filter((r) => r.examCode.trim()).map((r) => ({
@@ -26,23 +33,19 @@ export function QualifyingExamsEditor({ institutionId, courseId, initial }: { in
   };
 
   return (
-    <div className={s.card}>
-      <h2>Qualifying exams</h2>
-      {msg && <p className={msg.ok ? s.done : s.error} role={msg.ok ? "status" : "alert"}>{msg.text}</p>}
-      <div className={s.rows}>
-        {rows.map((r, i) => (
-          <div key={i} className={s.rowItem}>
-            <input value={r.examCode} onChange={(e) => update(i, { examCode: e.target.value })} placeholder="JEE_MAIN" aria-label="Exam code" style={{ width: 140 }} />
-            <input type="number" step="0.01" value={r.minScore} onChange={(e) => update(i, { minScore: e.target.value })} placeholder="Min score (optional)" aria-label="Minimum score" style={{ width: 150 }} />
-            <input value={r.notes} onChange={(e) => update(i, { notes: e.target.value })} placeholder="Notes (optional)" aria-label="Notes" style={{ flex: 1 }} />
-            <button type="button" className={s.op} onClick={() => setRows((rs) => rs.filter((_, idx) => idx !== i))} disabled={rows.length <= 1}>Remove</button>
-          </div>
+    <SectionCard icon={<ClipboardCheck />} tone="violet" title="Qualifying exams" delay={0.14}
+      description="Entrance exams this course accepts, with an optional minimum score.">
+      <EditorRows head={<div className={cn("grid gap-2", COLS)}><span>Exam code</span><span>Minimum score</span><span>Notes</span><span /></div>}>
+        {rows.map((r) => (
+          <EditorRow key={r.key} rowKey={r.key} className={cn("grid-cols-[1fr_1fr_auto]", COLS)}>
+            <input value={r.examCode} onChange={(e) => update(r.key, { examCode: e.target.value })} placeholder="JEE_MAIN" aria-label="Exam code" className={cn(rowControl, "uppercase")} />
+            <input type="number" step="0.01" value={r.minScore} onChange={(e) => update(r.key, { minScore: e.target.value })} placeholder="Optional" aria-label="Minimum score" className={rowControl} />
+            <input value={r.notes} onChange={(e) => update(r.key, { notes: e.target.value })} placeholder="Notes (optional)" aria-label="Notes" className={cn(rowControl, "col-span-2 md:col-span-1")} />
+            <RemoveRow onClick={() => setRows((rs) => rs.filter((x) => x.key !== r.key))} disabled={rows.length <= 1} label="Remove exam" />
+          </EditorRow>
         ))}
-      </div>
-      <div className={s.toolbar}>
-        <button type="button" className={s.op} onClick={() => setRows((rs) => [...rs, { examCode: "", minScore: "", notes: "" }])}>Add exam</button>
-        <button type="button" className={s.btn} onClick={save} disabled={pending}>{pending ? "Saving…" : "Save qualifying exams"}</button>
-      </div>
-    </div>
+      </EditorRows>
+      <EditorFooter addLabel="Add exam" onAdd={() => setRows((rs) => [...rs, blank()])} saveLabel="Save exams" onSave={save} saving={pending} message={msg} />
+    </SectionCard>
   );
 }

@@ -49,7 +49,11 @@ export async function saveAddressAction(_prev: FormState, fd: FormData): Promise
   const r = parseForm(addressSchema, fd);
   if (!r.ok) return r.fieldErrors.type ? { error: r.fieldErrors.type } : { fieldErrors: r.fieldErrors };
   const { type, ...body } = r.data;
-  return put(`/autofill-profile/addresses/${type}`, body satisfies Address, "/profile/address");
+  const saved = await put(`/autofill-profile/addresses/${type}`, body satisfies Address, "/profile/address");
+  // "Save as both addresses" on the permanent form: the same address is the correspondence one too.
+  if (!saved.done || type !== "PERMANENT" || fd.get("also") !== "CORRESPONDENCE") return saved;
+  const also = await put("/autofill-profile/addresses/CORRESPONDENCE", body satisfies Address, "/profile/address");
+  return also.done ? also : { error: "Your permanent address is saved, but the correspondence address couldn't be. Please press “Save as both addresses” again." };
 }
 
 export async function saveEducationAction(_prev: FormState, fd: FormData): Promise<FormState> {

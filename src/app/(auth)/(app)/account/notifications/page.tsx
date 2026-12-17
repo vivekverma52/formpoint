@@ -1,10 +1,8 @@
-import { ArrowLeft, BellRing } from "lucide-react";
+import { BellRing } from "lucide-react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { PageHeader } from "@/components/app-shell/PageHeader";
 import { SectionCard } from "@/components/app-shell/SectionCard";
 import { Alert } from "@/components/shadcn/alert";
-import { ButtonLink } from "@/components/shadcn/button";
 import { ApiError, backendFetch } from "@/lib/backend/services";
 import { getAccessToken } from "@/lib/backend/session";
 import { CATEGORIES, prettyCode, readPreferences, type Preference } from "@/lib/notifications";
@@ -33,8 +31,8 @@ export default async function NotificationSettingsPage() {
 
   return (
     <div className="grid gap-5">
-      <PageHeader eyebrow="Settings" title="Notification settings" description="Choose how you hear from FormPoint." className="mb-1"
-        actions={<ButtonLink href="/notifications" variant="outline" size="sm"><ArrowLeft aria-hidden /> Inbox</ButtonLink>} />
+      {/* No visible title: the side menu already names the page and links back to Notifications. */}
+      <h1 className="sr-only">Alert settings</h1>
       <SectionCard id="prefs" icon={<BellRing />} tone="violet" title="What we send you" description="Text message and WhatsApp alerts are coming soon.">
         {stored === null
           ? <Alert tone="warning">Notification settings aren&apos;t available right now. Please try again in a little while.</Alert>
