@@ -1,13 +1,28 @@
+import { GraduationCap, Plus } from "lucide-react";
+import { SectionCard } from "@/components/app-shell/SectionCard";
+import { SubmitButton } from "@/components/console/SubmitButton";
+import { Alert } from "@/components/shadcn/alert";
+import { controlClass } from "@/components/shadcn/control";
+import { Input, Label, Select } from "@/components/shadcn/field";
 import { backendFetch } from "@/lib/backend/services";
 import { collegeAdminGet, collegeAdminSession } from "@/lib/college-admin";
+import { cn } from "@/lib/utils";
 import { collegeAdminAction } from "../../actions";
 import { DataTable, Flash, LoadError } from "../../ui";
-import s from "../../college-admin.module.css";
 
 export const metadata = { title: "Courses & fees" };
 
 interface RefOption { id: string; name: string }
 type SP = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+const MODES = [
+  { value: "FULL_TIME", label: "Full-time" }, { value: "PART_TIME", label: "Part-time" },
+  { value: "ONLINE", label: "Online" }, { value: "DISTANCE", label: "Distance" },
+];
+const ADMISSION = [
+  { value: "", label: "Not set" }, { value: "ENTRANCE", label: "Entrance exam" }, { value: "MERIT", label: "Merit" },
+  { value: "DIRECT", label: "Direct" }, { value: "MANAGEMENT_QUOTA", label: "Management quota" },
+];
 
 /** GET/POST /colleges/{id}/courses. Fees and qualifying exams are per-course — managed on each course's own detail page, linked from the table below. */
 export default async function CoursesPage({ searchParams }: SP) {
@@ -23,49 +38,44 @@ export default async function CoursesPage({ searchParams }: SP) {
 
   return (
     <>
-      <div className={s.title}><div><h1>Courses & fees</h1><p>Each course needs a REGISTRATION fee before a student can check out for it.</p></div></div>
+      <h1 className="sr-only">Courses & fees</h1>
       <Flash sp={sp} />
+      <Alert tone="info" className="mb-5">Each course needs a <b>registration fee</b> before a student can pay for it through FormPoint.</Alert>
 
-      <div className={s.card}>
-        <h2>Add a course</h2>
-        <form action={collegeAdminAction} className={s.form}>
-          <input type="hidden" name="op" value="course.create" />
-          <input type="hidden" name="back" value={back} />
-          <input type="hidden" name="institutionId" value={id} />
-          <label>Name<input name="name" required maxLength={200} placeholder="B.Tech Computer Science" /></label>
-          <label>Degree
-            <select name="degreeId" defaultValue="">
-              <option value="">(none)</option>
-              {degrees.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-            </select>
-          </label>
-          <label>Mode
-            <select name="mode" required defaultValue="FULL_TIME">
-              <option value="FULL_TIME">Full-time</option>
-              <option value="PART_TIME">Part-time</option>
-              <option value="ONLINE">Online</option>
-              <option value="DISTANCE">Distance</option>
-            </select>
-          </label>
-          <label>Duration (months)<input name="durationMonths" type="number" min={1} /></label>
-          <label>Intake<input name="intake" type="number" min={1} /></label>
-          <label>Admission process
-            <select name="admissionProcess" defaultValue="">
-              <option value="">(none)</option>
-              <option value="ENTRANCE">Entrance exam</option>
-              <option value="MERIT">Merit</option>
-              <option value="DIRECT">Direct</option>
-              <option value="MANAGEMENT_QUOTA">Management quota</option>
-            </select>
-          </label>
-          <label style={{ flexBasis: "100%" }}>Eligibility<textarea name="eligibilityText" maxLength={500} /></label>
-          <button type="submit" className={s.btn}>Create course</button>
-        </form>
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <SectionCard icon={<GraduationCap />} title="Your courses"
+          description={courses.ok ? `${courses.data.length} course${courses.data.length === 1 ? "" : "s"} · open one to set its fees and the exams it accepts` : undefined}>
+          {!courses.ok ? <LoadError message={courses.message} /> : (
+            <DataTable rows={courses.data} link={(r) => (r.id ? `/college-admin/courses/${encodeURIComponent(String(r.id))}` : null)}
+              columns={courses.data.some((c) => "name" in c) ? ["name", "mode", "durationMonths", "intake", "status"].filter((k) => courses.data.some((c) => k in c)) : undefined}
+              empty="No courses yet. Add your first one with the form." />
+          )}
+        </SectionCard>
+
+        <SectionCard icon={<Plus />} tone="violet" title="Add a course" delay={0.14}>
+          <form action={collegeAdminAction} className="grid gap-4">
+            <input type="hidden" name="op" value="course.create" />
+            <input type="hidden" name="back" value={back} />
+            <input type="hidden" name="institutionId" value={id} />
+            <Input label="Course name" name="name" required maxLength={200} placeholder="B.Tech Computer Science" />
+            <Select label="Degree" name="degreeId" defaultValue="" options={[{ value: "", label: "Not set" }, ...degrees.map((d) => ({ value: d.id, label: d.name }))]} />
+            <div className="grid grid-cols-2 gap-3">
+              <Select label="Mode" name="mode" required defaultValue="FULL_TIME" options={MODES} />
+              <Select label="Admission" name="admissionProcess" defaultValue="" options={ADMISSION} />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <Input label="Duration (months)" name="durationMonths" type="number" min={1} placeholder="48" />
+              <Input label="Seats (intake)" name="intake" type="number" min={1} placeholder="120" />
+            </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor="eligibilityText">Eligibility</Label>
+              <textarea id="eligibilityText" name="eligibilityText" maxLength={500} rows={3} placeholder="e.g. 10+2 with PCM, 60% aggregate"
+                className={cn(controlClass, "h-auto min-h-[84px] resize-y py-2")} />
+            </div>
+            <SubmitButton pendingText="Creating…" className="justify-self-start"><Plus aria-hidden /> Create course</SubmitButton>
+          </form>
+        </SectionCard>
       </div>
-
-      {!courses.ok ? <LoadError message={courses.message} /> : (
-        <DataTable rows={courses.data} link={(r) => (r.id ? `/college-admin/courses/${encodeURIComponent(String(r.id))}` : null)} empty="No courses yet." />
-      )}
     </>
   );
 }

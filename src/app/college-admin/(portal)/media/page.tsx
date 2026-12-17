@@ -1,14 +1,22 @@
+import { FileText, ImageIcon, PlayCircle, Upload } from "lucide-react";
 import { redirect } from "next/navigation";
+import { SectionCard } from "@/components/app-shell/SectionCard";
+import { EmptyBlock } from "@/components/console/kit";
+import { SubmitButton } from "@/components/console/SubmitButton";
+import { Input, Select } from "@/components/shadcn/field";
 import { collegeAdminGet, collegeAdminSession } from "@/lib/college-admin";
 import { uploadMediaAction } from "../../actions";
 import { Flash, LoadError, OpButton } from "../../ui";
-import s from "../../college-admin.module.css";
 
-export const metadata = { title: "Media" };
+export const metadata = { title: "Photos & media" };
 
 interface MediaItem { mediaId: string; type: "LOGO" | "PHOTO" | "BROCHURE" | "VIDEO"; url: string; sortOrder: number }
 
 type SP = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+const TYPE_LABEL: Record<MediaItem["type"], string> = { LOGO: "Logo", PHOTO: "Photo", BROCHURE: "Brochure", VIDEO: "Video" };
+/** Files the service stores come back as a /colleges/… path (served through the /api proxy); links stay as they are. */
+const srcOf = (url: string) => (url.startsWith("/colleges/") ? `/api${url}` : url);
 
 /** /colleges/{id}/media[/type/{mediaId}/file]. Multiple uploads per type are just repeat submissions — the gallery below accumulates every one, sorted by sortOrder. */
 export default async function CollegeMediaPage({ searchParams }: SP) {
@@ -28,48 +36,61 @@ export default async function CollegeMediaPage({ searchParams }: SP) {
     redirect(`${back}?${result.ok ? "done" : "error"}=${encodeURIComponent(result.message)}`);
   }
 
+  const items = res.ok ? res.data.slice().sort((a, b) => a.sortOrder - b.sortOrder) : [];
+
   return (
     <>
-      <div className={s.title}><div><h1>Media</h1><p>Logo, photos, brochure and video — shown on your college's page. Images and PDFs are checked against their real file content, not just the filename.</p></div></div>
+      <h1 className="sr-only">Photos & media</h1>
       <Flash sp={sp} />
 
-      <div className={s.card}>
-        <h2>Add media</h2>
-        <form action={upload} className={s.form}>
-          <label>Type
-            <select name="type" required defaultValue="PHOTO">
-              <option value="LOGO">Logo</option>
-              <option value="PHOTO">Photo</option>
-              <option value="BROCHURE">Brochure (PDF)</option>
-              <option value="VIDEO">Video</option>
-            </select>
-          </label>
-          <label>File (image/PDF — or leave empty for a video URL below)<input name="file" type="file" accept="image/png,image/jpeg,application/pdf,video/mp4" /></label>
-          <label>Video URL (YouTube etc. — only for Video)<input name="url" type="url" placeholder="https://" /></label>
-          <label>Sort order<input name="sortOrder" type="number" defaultValue={0} min={0} /></label>
-          <button type="submit" className={s.btn}>Upload</button>
-        </form>
-      </div>
+      <div className="grid items-start gap-5 xl:grid-cols-[360px_minmax(0,1fr)]">
+        <SectionCard icon={<Upload />} title="Add media" description="Images and PDFs are checked against their real file content, not just the file name.">
+          <form action={upload} className="grid gap-4">
+            <Select label="Type" name="type" required defaultValue="PHOTO" options={[
+              { value: "LOGO", label: "Logo" }, { value: "PHOTO", label: "Photo" },
+              { value: "BROCHURE", label: "Brochure (PDF)" }, { value: "VIDEO", label: "Video" },
+            ]} />
+            <Input label="File" name="file" type="file" accept="image/png,image/jpeg,application/pdf,video/mp4" hint="PNG, JPG, PDF or MP4. For a YouTube video, leave this empty and paste the link below." />
+            <Input label="Video link" name="url" type="url" placeholder="https://youtube.com/…" hint="Only for the Video type" />
+            <Input label="Position" name="sortOrder" type="number" defaultValue={0} min={0} hint="Lower numbers show first" />
+            <SubmitButton pendingText="Uploading…" className="justify-self-start"><Upload aria-hidden /> Upload</SubmitButton>
+          </form>
+        </SectionCard>
 
-      {!res.ok ? <LoadError message={res.message} /> : res.data.length === 0 ? (
-        <p className={s.empty}>No media uploaded yet.</p>
-      ) : (
-        <div className={s.mediaGrid}>
-          {res.data.slice().sort((a, b) => a.sortOrder - b.sortOrder).map((m) => (
-            <div key={m.mediaId} className={s.mediaCard}>
-              <div className={s.mediaThumb}>
-                {m.type === "BROCHURE" ? <span>PDF</span>
-                  : m.type === "VIDEO" && !m.url.startsWith("/colleges/") ? <span>Video link</span>
-                  : <img src={m.url.startsWith("/colleges/") ? `/api${m.url}` : m.url} alt={m.type} loading="lazy" />}
-              </div>
-              <div className={s.mediaMeta}>
-                <span>{m.type} · #{m.sortOrder}</span>
-                <OpButton op="media.delete" back={back} fields={{ institutionId: id, mediaId: m.mediaId }} tone="danger">Delete</OpButton>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+        <SectionCard icon={<ImageIcon />} tone="violet" title="Your media" delay={0.14}
+          description={res.ok ? `${items.length} item${items.length === 1 ? "" : "s"}, in the order students see them` : undefined}>
+          {!res.ok ? <LoadError message={res.message} /> : items.length === 0 ? (
+            <EmptyBlock icon={<ImageIcon />} title="No media yet">Upload your logo and a few campus photos so students recognise your college.</EmptyBlock>
+          ) : (
+            <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3 2xl:grid-cols-4">
+              {items.map((m) => (
+                <li key={m.mediaId} className="group overflow-hidden rounded-xl border border-border bg-background/50 transition-colors hover:border-primary/40">
+                  <div className="relative grid aspect-[4/3] place-items-center overflow-hidden bg-muted">
+                    {m.type === "BROCHURE" ? (
+                      <a href={srcOf(m.url)} target="_blank" rel="noopener noreferrer" className="grid justify-items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground">
+                        <FileText className="size-8" aria-hidden /> Open PDF
+                      </a>
+                    ) : m.type === "VIDEO" && !m.url.startsWith("/colleges/") ? (
+                      <a href={m.url} target="_blank" rel="noopener noreferrer" className="grid justify-items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground">
+                        <PlayCircle className="size-8" aria-hidden /> Watch video
+                      </a>
+                    ) : (
+                      // eslint-disable-next-line @next/next/no-img-element -- served through the API proxy at its stored size
+                      <img src={srcOf(m.url)} alt={`${TYPE_LABEL[m.type]} ${m.sortOrder}`} loading="lazy"
+                        className={m.type === "LOGO" ? "max-h-[70%] max-w-[70%] object-contain" : "size-full object-cover transition-transform duration-500 group-hover:scale-105"} />
+                    )}
+                    <span className="absolute top-2 left-2 rounded-full bg-card/90 px-2 py-0.5 text-[11px] font-semibold text-foreground shadow-sm backdrop-blur">{TYPE_LABEL[m.type]}</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 px-3 py-2">
+                    <span className="text-xs text-muted-foreground tabular-nums">Position {m.sortOrder}</span>
+                    <OpButton op="media.delete" back={back} fields={{ institutionId: id, mediaId: m.mediaId }} tone="danger">Delete</OpButton>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </SectionCard>
+      </div>
     </>
   );
 }

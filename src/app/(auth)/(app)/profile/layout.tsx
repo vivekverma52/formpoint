@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { PageHeader } from "@/components/app-shell/PageHeader";
 import { completeness } from "@/lib/profile";
 import { bonusPaid, getWalletTransactions } from "@/lib/wallet";
 import { loadProfile } from "./load";
@@ -19,7 +18,8 @@ export default async function ProfileLayout({ children }: { children: ReactNode 
   const bonusEarned = bonusPaid(await getWalletTransactions(token));
   return (
     <div className="grid gap-5">
-      <PageHeader eyebrow="Autofill profile" title="My profile" description="Fill this once. FormPoint uses it to fill exam and college forms for you." className="mb-1" />
+      {/* No visible title: the side menu already names the page. */}
+      <h1 className="sr-only">My profile</h1>
       {!unavailable && <ProfileMeter c={completeness(profile)} bonusEarned={bonusEarned} />}
       <ProfileTabs />
       <div className="grid gap-5">{children}</div>

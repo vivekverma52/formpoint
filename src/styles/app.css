@@ -1,6 +1,7 @@
 /*
- * Signed-in area (profile, account, wallet, notifications): Tailwind v4 + shadcn/ui.
- * Imported only by src/app/(auth)/(app)/layout.tsx, so the public site never loads it.
+ * Signed-in area (profile, account, wallet, notifications) and the partner consoles (college portal,
+ * college dashboard, consultant): Tailwind v4 + shadcn/ui.
+ * Imported only by those areas' layouts, so the public site never loads it.
  *
  * - No preflight: globals.css already resets the page, and a second reset would fight it.
  * - Utilities are unlayered on purpose: globals.css styles h1/h2/p/a without a layer, and unlayered
@@ -15,6 +16,11 @@
 @source "../app/(auth)/(app)";
 @source "../components/shadcn";
 @source "../components/app-shell";
+/* Partner consoles: college portal, college dashboard, consultant (each layout imports this file too). */
+@source "../app/college-admin";
+@source "../app/(auth)/college";
+@source "../app/(auth)/consultant";
+@source "../components/console";
 
 @theme inline {
   --color-background: var(--ink);
@@ -81,4 +87,14 @@
 @utility no-scrollbar {
   scrollbar-width: none;
   &::-webkit-scrollbar { display: none; }
+}
+
+/* Partner consoles are full-page: drop the site's side gutter (body padding) and the first-visit intro
+   while one is mounted (ConsoleShell, the no-college screen and the register page carry the marker). */
+body:has([data-console-shell]) {
+  padding-left: 0;
+  padding-right: 0;
+}
+body:has([data-console-shell]) [class*="Intro_intro"] {
+  display: none !important;
 }

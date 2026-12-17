@@ -5,6 +5,7 @@
  * still scoped to that one institution (the services enforce it independently; this layer just drives the UI).
  */
 import "server-only";
+import { cache } from "react";
 import { ApiError, backendFetch, backendUpload, type Service } from "./backend/services";
 import { getAccessToken, getSessionClaims } from "./backend/session";
 
@@ -34,6 +35,13 @@ export async function collegeAdminGet<T>(service: Service, path: string, token: 
     return { ok: false, status: 0, message: "The service couldn't be reached." };
   }
 }
+
+/**
+ * The portal's own college record (GET /colleges/{id}), cached per request so the layout's sidebar card and
+ * the page reuse one call.
+ */
+export const getCollegeAdminProfile = cache((institutionId: string, token: string | null) =>
+  collegeAdminGet<Record<string, unknown>>("autofill", `/colleges/${institutionId}`, token));
 
 /** POST/PUT/DELETE for a college-admin page's own server actions — same never-throw contract, callers decide what to show. */
 export async function collegeAdminMutate<T>(service: Service, path: string, init: { method?: string; body?: unknown }, token: string | null): Promise<CollegeAdminResult<T>> {

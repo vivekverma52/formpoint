@@ -1,4 +1,4 @@
-import { ArrowRight, Check, Gift, Sparkles } from "lucide-react";
+import { ArrowRight, Check, Gift } from "lucide-react";
 import Link from "next/link";
 import { ButtonLink } from "@/components/shadcn/button";
 import { FadeIn, Ring } from "@/components/shadcn/motion";
@@ -42,14 +42,9 @@ export function ProfileMeter({ c, bonusEarned }: { c: Completeness; bonusEarned:
               )}
             </div>
 
-            {/* One-time payment-service bonus (PROFILE_COMPLETION credit), paid on the save that completes the profile. */}
-            {bonusEarned === null ? null : bonusEarned ? (
-              <Link href="/wallet" className="group flex items-center gap-3 rounded-2xl border border-success/30 bg-success/8 px-4 py-3 text-sm transition-colors hover:border-success/50">
-                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-success/15 text-success"><Sparkles className="size-4" aria-hidden /></span>
-                <span className="flex-1 text-soft"><b className="text-foreground">{PROFILE_BONUS_POINTS} points</b> earned for completing your profile.</span>
-                <span className="flex items-center gap-1 font-semibold text-success">View wallet <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden /></span>
-              </Link>
-            ) : (
+            {/* One-time payment-service bonus (PROFILE_COMPLETION credit), paid on the save that completes the profile.
+                Shown only until it's earned. */}
+            {bonusEarned === false && (
               <p className="m-0 flex items-center gap-3 rounded-2xl border border-warning/30 bg-warning/8 px-4 py-3 text-sm text-soft">
                 <span className="grid size-8 shrink-0 place-items-center rounded-full bg-warning/15 text-warning"><Gift className="size-4" aria-hidden /></span>
                 <span>
@@ -67,13 +62,13 @@ export function ProfileMeter({ c, bonusEarned }: { c: Completeness; bonusEarned:
                 return (
                   <li key={i.key}>
                     <Link href={i.href} aria-label={`${i.label}, ${pct}% filled`} title={`${i.label}: ${pct}%`}
-                      className={cn("group grid gap-2 rounded-xl border bg-background/50 p-2.5 transition-all hover:-translate-y-0.5 hover:border-primary/40",
-                        i.done ? "border-success/30" : "border-border")}>
-                      <span className="flex items-center gap-1.5 text-[12px] font-semibold text-soft">
-                        {i.done ? <Check className="size-3.5 text-success" aria-hidden /> : <Icon className="size-3.5 text-muted-foreground" aria-hidden />}
+                      className={cn("group grid gap-2 rounded-xl border p-2.5 shadow-[0_1px_2px_rgb(0_0_0/0.06)] transition-all hover:-translate-y-0.5 hover:border-primary/50",
+                        i.done ? "border-success/45 bg-success/10" : "border-input bg-muted")}>
+                      <span className="flex items-center gap-1.5 text-[12px] font-semibold text-foreground">
+                        {i.done ? <Check className="size-3.5 text-success" aria-hidden /> : <Icon className="size-3.5 text-soft" aria-hidden />}
                         <span className="truncate">{i.label.replace(" details", "").replace("Permanent address", "Address")}</span>
                       </span>
-                      <span className="block h-1.5 overflow-hidden rounded-full bg-muted">
+                      <span className="block h-1.5 overflow-hidden rounded-full bg-foreground/12">
                         <span className={cn("block h-full rounded-full", i.done ? "bg-success" : "bg-brand")} style={{ width: `${pct}%` }} />
                       </span>
                     </Link>

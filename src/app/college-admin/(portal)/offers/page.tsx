@@ -1,7 +1,11 @@
+import { BadgePercent, FileSignature, Plus } from "lucide-react";
+import { SectionCard } from "@/components/app-shell/SectionCard";
+import { EmptyBlock } from "@/components/console/kit";
+import { SubmitButton } from "@/components/console/SubmitButton";
+import { Input, Select } from "@/components/shadcn/field";
 import { collegeAdminGet, collegeAdminSession } from "@/lib/college-admin";
 import { collegeAdminAction } from "../../actions";
 import { DataTable, Flash, LoadError } from "../../ui";
-import s from "../../college-admin.module.css";
 
 export const metadata = { title: "Offers" };
 
@@ -25,53 +29,47 @@ export default async function OffersPage({ searchParams }: SP) {
 
   return (
     <>
-      <div className={s.title}><div><h1>Offers</h1><p>Discounts your coupons are built on.</p></div></div>
+      <h1 className="sr-only">Offers</h1>
       <Flash sp={sp} />
 
-      <div className={s.card}>
-        <h2>Create an offer</h2>
-        {contracts.ok && activeContracts.length === 0 ? (
-          <p className={s.empty}>No active partner contract yet — ask FormPoint ops to set one up before you can create offers.</p>
-        ) : (
-          <form action={collegeAdminAction} className={s.form}>
-            <input type="hidden" name="op" value="offer.create" />
-            <input type="hidden" name="back" value={back} />
-            <input type="hidden" name="institutionId" value={id} />
-            <label>Contract
-              <select name="contractId" required defaultValue="">
-                <option value="" disabled>Select…</option>
-                {activeContracts.map((c) => <option key={c.id} value={c.id}>{c.contractNo}</option>)}
-              </select>
-            </label>
-            <label>Course (optional — applies to all if blank)
-              <select name="courseId" defaultValue="">
-                <option value="">All courses</option>
-                {courses.ok && courses.data.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </select>
-            </label>
-            <label>Name<input name="name" required maxLength={150} placeholder="Early bird registration discount" /></label>
-            <label>Applies to
-              <select name="appliesTo" required defaultValue="REGISTRATION_FEE">
-                <option value="REGISTRATION_FEE">Registration fee</option>
-                <option value="FIRST_YEAR_FEE">First-year fee</option>
-              </select>
-            </label>
-            <label>Discount type
-              <select name="discountType" required defaultValue="PERCENT">
-                <option value="PERCENT">Percent</option>
-                <option value="FLAT">Flat (₹)</option>
-              </select>
-            </label>
-            <label>Discount value<input name="discountValue" type="number" step="0.01" required min={0} /></label>
-            <label>Max discount (₹, optional)<input name="maxDiscountRupees" type="number" min={0} step="0.01" /></label>
-            <label>Valid from<input name="validFrom" type="date" /></label>
-            <label>Valid to<input name="validTo" type="date" /></label>
-            <button type="submit" className={s.btn}>Create offer</button>
-          </form>
-        )}
-      </div>
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <SectionCard icon={<BadgePercent />} tone="violet" title="Your offers"
+          description={offers.ok ? `${offers.data.length} offer${offers.data.length === 1 ? "" : "s"} · the discounts your coupons give` : undefined}>
+          {!offers.ok ? <LoadError message={offers.message} /> : <DataTable rows={offers.data} empty="No offers yet. Create one with the form." />}
+        </SectionCard>
 
-      {!offers.ok ? <LoadError message={offers.message} /> : <DataTable rows={offers.data} empty="No offers yet." />}
+        <SectionCard icon={<Plus />} title="Create an offer" delay={0.14}>
+          {contracts.ok && activeContracts.length === 0 ? (
+            <EmptyBlock icon={<FileSignature />} title="No active partner contract yet">
+              Offers need a contract with FormPoint. Ask the FormPoint team to set one up, then come back here.
+            </EmptyBlock>
+          ) : (
+            <form action={collegeAdminAction} className="grid gap-4">
+              <input type="hidden" name="op" value="offer.create" />
+              <input type="hidden" name="back" value={back} />
+              <input type="hidden" name="institutionId" value={id} />
+              <Input label="Offer name" name="name" required maxLength={150} placeholder="Early bird registration discount" />
+              <Select label="Contract" name="contractId" required defaultValue=""
+                options={[{ value: "", label: "Choose a contract…", disabled: true }, ...activeContracts.map((c) => ({ value: c.id, label: c.contractNo }))]} />
+              <Select label="Course" name="courseId" defaultValue="" hint="Leave as “All courses” to apply it everywhere"
+                options={[{ value: "", label: "All courses" }, ...(courses.ok ? courses.data.map((c) => ({ value: c.id, label: c.name })) : [])]} />
+              <Select label="Applies to" name="appliesTo" required defaultValue="REGISTRATION_FEE"
+                options={[{ value: "REGISTRATION_FEE", label: "Registration fee" }, { value: "FIRST_YEAR_FEE", label: "First-year fee" }]} />
+              <div className="grid grid-cols-2 gap-3">
+                <Select label="Discount" name="discountType" required defaultValue="PERCENT"
+                  options={[{ value: "PERCENT", label: "Percent (%)" }, { value: "FLAT", label: "Flat (₹)" }]} />
+                <Input label="Value" name="discountValue" type="number" step="0.01" required min={0} placeholder="10" />
+              </div>
+              <Input label="Maximum discount (₹)" name="maxDiscountRupees" type="number" min={0} step="0.01" hint="Optional cap for percent discounts" />
+              <div className="grid grid-cols-2 gap-3">
+                <Input label="Valid from" name="validFrom" type="date" />
+                <Input label="Valid to" name="validTo" type="date" />
+              </div>
+              <SubmitButton pendingText="Creating…" className="justify-self-start"><Plus aria-hidden /> Create offer</SubmitButton>
+            </form>
+          )}
+        </SectionCard>
+      </div>
     </>
   );
 }

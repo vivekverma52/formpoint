@@ -8,7 +8,8 @@ export type AuthTab = "signin" | "signup";
 
 /**
  * Sign in / Create account popup, opened from the header. Same forms and server actions as the /login and
- * /register pages; on success it closes and the visitor stays on the page they were reading.
+ * /register pages; on success it closes and the visitor goes to their home (a student's account Overview).
+ * `next` is "/" here, which means "no particular page", so Google sign-in from the popup lands there too.
  */
 export function AuthModal({ open, initialTab = "signin", next, onClose, onSignedIn }: {
   open: boolean; initialTab?: AuthTab; next: string; onClose: () => void; onSignedIn: () => void;

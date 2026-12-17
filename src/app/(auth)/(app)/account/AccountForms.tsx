@@ -18,13 +18,14 @@ function Submit({ children, variant = "default", icon }: { children: string; var
   return <Button type="submit" variant={variant} loading={pending}>{!pending && icon}{children}</Button>;
 }
 
+/** Success is announced by a toast only; an error shows inline above the form (and stays until the next try). */
 function Status({ state, success }: { state: FormState; success: string }) {
-  useFormToast(state, success);
+  useFormToast(state, success, { errors: false });
   return (
     <AnimatePresence initial={false}>
-      {(state.error || state.done) && (
-        <motion.div key={state.error ? "e" : "d"} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}>
-          {state.error ? <Alert tone="error">{state.error}</Alert> : <Alert tone="success">{success}</Alert>}
+      {state.error && (
+        <motion.div key="e" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}>
+          <Alert tone="error">{state.error}</Alert>
         </motion.div>
       )}
     </AnimatePresence>
