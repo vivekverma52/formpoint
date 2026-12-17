@@ -353,7 +353,7 @@ const OPS: Record<string, Op> = {
     body: (f) => ({
       facilities: f("facilities").split("\n").map((line) => line.trim()).filter(Boolean).map((line) => {
         const [facilityCode, ...rest] = line.split("|");
-        return { facilityCode: facilityCode.trim(), detail: rest.join("|").trim() || null };
+        return { facilityCode: (facilityCode ?? "").trim(), detail: rest.join("|").trim() || null };
       }),
     }),
   },
