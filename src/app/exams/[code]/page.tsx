@@ -3,14 +3,17 @@ import { Fragment } from "react";
 import { notFound } from "next/navigation";
 import { Breadcrumbs, Container } from "@/components/ui";
 import { HelpForm } from "@/components/layout/HelpForm";
+import { FormStatus, WhenFormOpen } from "@/components/forms/FormStatus";
+import { FORM_DATES } from "@/lib/data/form-dates";
 import { examName, getExam } from "@/lib/exams";
-import { STATUS_LABEL, formatDate, pretty, tierText } from "../format";
+import { examWindow } from "@/lib/form-merge";
+import { formatDate, pretty, tierText } from "../format";
 import s from "../exams.module.css";
 
 type Props = { params: Promise<{ code: string }> };
 
-export const revalidate = 1800;
-export async function generateStaticParams() { return []; }
+// Rendered per request (its data is cached for a minute in lib/exams.ts). Don't add generateStaticParams here: the root
+// layout reads request headers, so an exam page built on demand fails with a 500 in production.
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { code } = await params;
@@ -50,9 +53,12 @@ export default async function ExamPage({ params }: Props) {
   if (!detail) notFound();
   const e = detail.summary;
   const tier = tierText(e);
+  const { href, opens, closes, status } = examWindow(e, FORM_DATES);
+  const form = { opens, closes, status };
+  const formLink = href || e.formLink;
   const dates: [string, string | null][] = [
-    ["Form opens", formatDate(e.formOpensAt)],
-    ["Form closes", formatDate(e.formClosesAt)],
+    ["Form opens", formatDate(opens)],
+    ["Form closes", formatDate(closes)],
     ["Exam starts", formatDate(e.examStartDate)],
   ];
 
@@ -64,12 +70,16 @@ export default async function ExamPage({ params }: Props) {
           <h1>{e.name}</h1>
           <div className={s.heroMeta}>
             <span>{e.conductedBy}</span>
-            {e.cycleStatus && <span className={s.status} data-s={e.cycleStatus}>{STATUS_LABEL[e.cycleStatus]}</span>}
+            <FormStatus {...form} />
             {tier && <span className={s.tier}>{tier}</span>}
           </div>
         </div>
         <div className={s.links}>
-          {e.formLink && e.cycleStatus === "OPEN" && <a href={e.formLink} target="_blank" rel="noopener noreferrer" className={`${s.btn} ${s.btnPrimary}`}>Fill the form</a>}
+          {formLink && (
+            <WhenFormOpen {...form} now={Date.now()}>
+              <a href={formLink} target="_blank" rel="noopener noreferrer" className={`${s.btn} ${s.btnPrimary}`}>Fill the form</a>
+            </WhenFormOpen>
+          )}
           {e.officialUrl && <a href={e.officialUrl} target="_blank" rel="noopener noreferrer" className={s.btn}>Official website</a>}
         </div>
       </section>

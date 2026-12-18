@@ -28,7 +28,7 @@ export function Rail({ children, itemMinWidth = 260, autoplayMs, showDots, label
 
   const measure = useCallback(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || !el.clientWidth) return; // not laid out yet (minimised window): the page count would be infinite
     const max = el.scrollWidth - el.clientWidth - 2;
     setEdge({ start: el.scrollLeft <= 2, end: el.scrollLeft >= max });
     const total = Math.max(1, Math.ceil(el.scrollWidth / el.clientWidth - 0.05));

@@ -12,6 +12,9 @@ import type {
   PredictorConfigBundle, RankedCollege,
 } from "./backend/types";
 import { CATEGORIES, type Category, type CategoryItem } from "./data/categories";
+import { FORM_DATES } from "./data/form-dates";
+import { getExams } from "./exams";
+import { windowsByName } from "./form-merge";
 
 export const getHomeContent = cache(async (): Promise<HomeContentBundle | null> => {
   try {
@@ -65,6 +68,13 @@ export const getCategoryItems = cache(async (id: string): Promise<ContentCategor
  * replace them incrementally, same posture as the rest of the Phase 4 CMS rollout.
  */
 export const getNavCategories = cache(async (): Promise<Category[]> => {
+  const [list, exams] = await Promise.all([loadNavCategories(), getExams()]);
+  // Form dates come from the same place as the forms board, so the menu can't disagree with it.
+  const windowFor = windowsByName(exams, FORM_DATES);
+  return list.map((c) => ({ ...c, forms: c.forms.map((f) => ({ ...f, ...windowFor(f.label) })) }));
+});
+
+async function loadNavCategories(): Promise<Category[]> {
   const cats = await getCategories();
   const active = cats.filter((c) => c.active);
   if (!active.length) return CATEGORIES;
@@ -80,7 +90,7 @@ export const getNavCategories = cache(async (): Promise<Category[]> => {
       counselling: byList("counselling"), colleges: byList("colleges"), courses: byList("courses"), forms: byList("forms"),
     };
   }));
-});
+}
 
 export const getGovtScholarships = cache(async (params: { stateCode?: string; schemeLevel?: string; limit?: number } = {}): Promise<GovtScholarship[]> => {
   try {

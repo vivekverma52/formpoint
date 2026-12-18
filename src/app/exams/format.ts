@@ -1,11 +1,9 @@
-import type { CycleStatus, ExamSummary } from "@/lib/backend/types";
-
-export const STATUS_LABEL: Record<CycleStatus, string> = { OPEN: "Form open", UPCOMING: "Opens soon", CLOSED: "Closed" };
+import type { ExamSummary } from "@/lib/backend/types";
 
 export const TIER_LABEL: Record<string, string> = { AUTOFILL: "Autofill available", GUIDED: "Partial autofill", MANUAL_ONLY: "Fill on the portal" };
 
 /** "2027-01-22T…" → "22 Jan 2027" (dates are shown in IST). */
-export function formatDate(iso: string | null) {
+export function formatDate(iso: string | null | undefined) {
   if (!iso) return null;
   const d = iso.length <= 10 ? new Date(`${iso}T00:00:00+05:30`) : new Date(iso);
   return Number.isNaN(d.getTime()) ? null : d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });

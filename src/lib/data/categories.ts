@@ -13,9 +13,10 @@ export interface CategoryItem {
   label: string;
   note?: string;
   href?: string;
-  /** Application window for forms, as ISO dates (YYYY-MM-DD). Leave out until announced. */
-  opens?: string;
-  closes?: string;
+  /** A form's application window. Filled in by getNavCategories from the backend or data/form-dates.ts: don't type it here. */
+  opens?: string | null;
+  closes?: string | null;
+  status?: string | null;
 }
 
 export interface Category {
@@ -39,7 +40,7 @@ export const CATEGORY_SECTIONS = [
   { key: "colleges", id: "colleges", title: "Colleges" },
 ] as const;
 
-const item = (label: string, note?: string, href?: string, window?: { opens: string; closes: string }): CategoryItem => ({ label, note, href, ...window });
+const item = (label: string, note?: string, href?: string): CategoryItem => ({ label, note, href });
 
 /** Official application portals (open in a new tab). */
 const JEE_MAIN_FORM = "https://examinationservices.nic.in/JeeMaink2027/root/Home.aspx?enc=Ei4cajBkK1gZSfgr53ImFVj34FesvYg1WX45sPjGXBr/RK0fiT9U+NCx0+00pns5";
@@ -67,8 +68,7 @@ export const CATEGORIES: Category[] = [
     colleges: [college("iit-madras"), college("iit-delhi"), college("iit-bombay"), college("nit-trichy"), college("bits-pilani"), college("iiit-hyderabad")],
     courses: [course("B.Tech"), course("M.Tech"), item("B.Arch", "Bachelor of Architecture"), item("Polytechnic diploma", "Diploma in Engineering")],
     forms: [
-      // JEE Main 2027 Session 1, Indian dates from GET /exams (JEE_MAIN). Update both when Session 2 is announced.
-      item("JEE Main", "NTA", JEE_MAIN_FORM, { opens: "2026-10-24", closes: "2026-11-22" }),
+      item("JEE Main", "NTA", JEE_MAIN_FORM),
       item("JEE Advanced", "IITs", "https://jeeadv.ac.in"),
       item("BITSAT", "BITS Pilani", "https://www.bitsadmission.com"),
       item("VITEEE", "VIT", "https://viteee.vit.ac.in"),
@@ -429,10 +429,10 @@ export const getCategory = (slug: string) => CATEGORIES.find((c) => c.slug === s
 /** Where an item goes: its own page if one exists, otherwise its section on the category page. */
 /** True for links that leave FormPoint (official portals): open them in a new tab. */
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-/** "2026-12-07" → "07 Dec 2026". Formatted by hand so server and browser always agree. */
-export function formatFormDate(iso?: string) {
+/** "2026-12-07", or an exact time read as its Indian date → "07 Dec 2026". Formatted by hand so server and browser always agree. */
+export function formatFormDate(iso?: string | null) {
   if (!iso) return null;
-  const [y, m, d] = iso.split("-");
+  const [y, m, d] = (iso.length > 10 ? new Date(Date.parse(iso) + 330 * 60_000).toISOString().slice(0, 10) : iso).split("-");
   return `${d} ${MONTHS[Number(m) - 1]} ${y}`;
 }
 

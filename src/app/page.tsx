@@ -4,7 +4,9 @@ import { ApplyButton } from "@/components/shortlist/Apply";
 import { SearchBox } from "@/components/layout/SearchBox";
 import { ExamCard, NewsCard, ScholarshipCard, StudyPlanCard, ToolCard } from "@/components/home/HomeCards";
 import { AnnouncementTicker } from "@/components/home/AnnouncementTicker";
-import { FormsBoard, groupDeadlines } from "@/components/home/FormsBoard";
+import { LiveFormsProvider } from "@/components/forms/LiveForms";
+import { FormsBoard } from "@/components/home/FormsBoard";
+import { LiveHubBanner } from "@/components/home/LiveHubBanner";
 import { CalendarBackdrop } from "@/components/home/CalendarBackdrop";
 import grid from "@/components/home/HomeCards.module.css";
 import { CouponTickets } from "@/components/home/CouponTickets";
@@ -14,7 +16,7 @@ import { LiveRankingsExplorer } from "@/components/home/LiveRankingsExplorer";
 import { getRef } from "@/lib/profile";
 import { getRankings, getStreams } from "@/lib/rankings-live";
 import { getAllColleges, getCollegeIndex, getCouponColleges, getHome } from "@/lib/api";
-import { getFormItems } from "@/lib/exams";
+import { getForms } from "@/lib/forms";
 import { getHomeContent, getNewsList } from "@/lib/content";
 import { getPartnerColleges } from "@/lib/directory";
 import { COLLEGES, COUPON_COLLEGES, STREAMS, type CouponCollege } from "@/lib/data/sample";
@@ -49,11 +51,10 @@ const toCouponCollege = (c: PartnerCollegeSummary): CouponCollege => {
 
 export default async function HomePage() {
   const [home, index, forms, allColleges, coupons, cms, liveNews, partners, ranked, streams, states] = await Promise.all([
-    getHome(), getCollegeIndex(), getFormItems(), getAllColleges(), getCouponColleges(),
+    getHome(), getCollegeIndex(), getForms(), getAllColleges(), getCouponColleges(),
     getHomeContent(), getNewsList(10), getPartnerColleges(),
     getRankings({ rankingBody: "NIRF", page: 1, size: 5 }), getStreams(), getRef("states"),
   ]);
-  const hub = groupDeadlines(forms.items);
 
   const ticker = cms?.config.tickerText || "Admissions 2027 are open. Apply to several colleges with one form and track every application in one place.";
   const tickerCta = cms?.config.tickerCtaLabel || "Talk to an advisor free";
@@ -98,18 +99,15 @@ export default async function HomePage() {
         </Container>
       </section>
 
+      {/* Banner counts and board share one live source: they update together, without a refresh. */}
+      <LiveFormsProvider initial={forms}>
       <Section id="deadlines" title="Opportunity Hub" divider={false} className={s.formsSection} header={
-        <HubBanner id="deadlines" title="Opportunity Hub" eyebrow={{ label: "Live updates", live: true }} icons={["clock", "bell"]}>
-          <ul className={s.hubStats} aria-label="Forms by status">
-            <li data-tone="closing"><b>{hub.closing.length}</b> closing soon</li>
-            <li data-tone="upcoming"><b>{hub.upcoming.length}</b> upcoming</li>
-            <li data-tone="closed"><b>{hub.closed.length}</b> recently closed</li>
-          </ul>
-        </HubBanner>
+        <LiveHubBanner id="deadlines" title="Opportunity Hub" statsClassName={s.hubStats} />
       }>
         <CalendarBackdrop />
-        <FormsBoard deadlines={forms.items} limit={4} />
+        <FormsBoard limit={8} />
       </Section>
+      </LiveFormsProvider>
 
       <div className={s.duo}>
       <Section id="plans" title="Explore stream" divider={false} className={s.duoSec} header={

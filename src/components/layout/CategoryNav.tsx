@@ -199,12 +199,12 @@ export function CategoryNav({ categories, children }: { categories: Category[]; 
                                     <span>{it.label}</span>
                                     {it.note && <small>{it.note}</small>}
                                   </span>
-                                  {it.opens && it.closes && <FormStatus opens={it.opens} closes={it.closes} />}
+                                  {(it.opens || it.closes || it.status) && <FormStatus opens={it.opens} closes={it.closes} status={it.status} />}
                                   {detail && <Icon name="chevronDown" size={16} className={s.formChevron} />}
                                 </button>
                               </th>
-                              <td data-label="Opens">{opens ? <time dateTime={it.opens}>{opens}</time> : <span className={s.tba}>To be announced</span>}</td>
-                              <td data-label="Closes">{closes ? <time dateTime={it.closes}>{closes}</time> : <span className={s.tba}>To be announced</span>}</td>
+                              <td data-label="Opens">{opens ? <time dateTime={it.opens ?? undefined}>{opens}</time> : <span className={s.tba}>To be announced</span>}</td>
+                              <td data-label="Closes">{closes ? <time dateTime={it.closes ?? undefined}>{closes}</time> : <span className={s.tba}>To be announced</span>}</td>
                               <td className={s.formAction} aria-hidden={isOpen && detail ? true : undefined} inert={isOpen && detail ? true : undefined}>
                                 <Link href={href} className={s.apply} {...(isExternal(href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                                   aria-label={isExternal(href) ? `Apply for ${it.label} on the official site (opens in a new tab)` : `${it.label} details`}>

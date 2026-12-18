@@ -182,7 +182,8 @@ export interface GovtScholarship {
 }
 
 // ---- autofill-service: exam catalog (LIVE) ----
-export type CycleStatus = "UPCOMING" | "OPEN" | "CLOSED";
+/** Values seen live on 18 Dec 2026, plus the older OPEN / UPCOMING / CLOSED. Read it through lib/form-status.ts, which also checks the dates. */
+export type CycleStatus = "ANNOUNCED" | "FORM_OPEN" | "FORM_CLOSED" | "EXAM_DONE" | "RESULT_OUT" | "UPCOMING" | "OPEN" | "CLOSED";
 /** GET /exams → ExamSummary[]. Cycle timing lives on the summary (there is no separate cycle object). */
 export interface ExamSummary {
   code: string; name: string; shortName: string; stream: string; examType: string; level: string;
