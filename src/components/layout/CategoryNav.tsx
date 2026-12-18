@@ -307,7 +307,7 @@ const monogram = (label: string) => {
   return (b ? a.charAt(0) + b.charAt(0) : a.slice(0, 2)).toUpperCase();
 };
 
-/** Panel heading: the category's icon, section name, full category name, its one-line description, and "View all". */
+/** Panel heading: the category's icon, section name, full category name, and "View all". */
 function PanelHead({ cat, sec }: { cat: Cat; sec: Sec }) {
   const [icon] = TILE_ICON[cat.slug] ?? (["cap", "#2563eb"] as const);
   return (
@@ -316,7 +316,6 @@ function PanelHead({ cat, sec }: { cat: Cat; sec: Sec }) {
       <div className={s.headText}>
         <span className={s.eyebrow}>{"title" in sec ? sec.title : "Application forms"}</span>
         <b id="category-panel-title">{cat.label}</b>
-        <p>{cat.description}</p>
       </div>
       <Link href={`/category/${cat.slug}#${sec.id}`} className={s.all}>View all <Icon name="arrowRight" size={14} /></Link>
     </div>

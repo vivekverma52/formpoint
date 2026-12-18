@@ -152,9 +152,13 @@ export const educationSchema = z
     const got = num(b.marksObtained), max = num(b.marksMax), pct = num(b.percentage), year = num(b.passingYear);
     if (b.districtId && !b.stateCode)
       ctx.addIssue({ code: "custom", path: ["stateCode"], message: "Choose the state first, then the district." });
+    // A CGPA is kept in the marks fields: marksObtained is the CGPA, marksMax its scale (10, 5 or 4).
+    const cgpa = b.marksType === "CGPA";
+    if (cgpa && max !== null && max > 10)
+      ctx.addIssue({ code: "custom", path: ["marksMax"], message: "Choose the CGPA scale from the list." });
     if (got !== null && max !== null && got > max)
-      ctx.addIssue({ code: "custom", path: ["marksObtained"], message: "Can't be more than the maximum marks." });
-    if (b.marksType === "CGPA" && pct === null && got !== null && got > 10)
+      ctx.addIssue({ code: "custom", path: ["marksObtained"], message: cgpa ? `Your CGPA can't be more than ${max}.` : "Can't be more than the maximum marks." });
+    if (cgpa && max === null && got !== null && got > 10)
       ctx.addIssue({ code: "custom", path: ["marksObtained"], message: "A CGPA is usually out of 10. Check the value." });
     const percentMarks = !b.marksType || b.marksType === "PERCENT";
     if (percentMarks && got !== null && max === null && b.marksMax === null)
@@ -172,7 +176,8 @@ export const educationSchema = z
   })
   .transform(({ level, boardId, ...b }) => ({
     level,
-    body: { ...b, boardId: SCHOOL_LEVELS.has(level) ? boardId || null : null },
+    // A grade has no marks or scale (the form shows only a percentage for it); never store stale ones with it.
+    body: { ...b, ...(b.marksType === "GRADE" && { marksObtained: null, marksMax: null }), boardId: SCHOOL_LEVELS.has(level) ? boardId || null : null },
   }));
 
 // ---------- Entrance score (PUT /entrance-scores/{examCode}) ----------

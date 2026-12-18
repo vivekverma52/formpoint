@@ -14,7 +14,7 @@ import { BLOOD_GROUP, DOC_LABEL, GENDER, MARITAL_STATUS, MARKS_TYPE, RELIGION, R
 import type { FormState } from "@/app/(auth)/actions";
 import { nameParts } from "@/lib/names";
 import { cn } from "@/lib/utils";
-import { addressSchema, coreSchema, educationSchema, scoreSchema } from "@/lib/validation/profile";
+import { addressSchema, coreSchema, educationSchema, scoreSchema, type FieldErrors } from "@/lib/validation/profile";
 import { saveAddressAction, saveCoreAction, saveEducationAction, saveScoreAction } from "./actions";
 import { useZodForm } from "./useZodForm";
 
@@ -234,6 +234,44 @@ export function AddressForm({ type, a, states, copyFrom }: { type: AddressType; 
 }
 
 // ---------- Education (PUT /autofill-profile/education/{level}) ----------
+/** CGPA scales: 10 is the norm; some universities grade out of 5 or 4. */
+const CGPA_SCALES: Opt[] = ["10", "5", "4"].map((v) => ({ value: v, label: `Out of ${v}` }));
+
+/**
+ * The result boxes for the chosen "Marks given as". The backend keeps a CGPA in the same fields as marks:
+ * marksObtained is the CGPA and marksMax its scale. It has no field for a letter grade, so a grade gets a percentage only.
+ * `e` is the saved result, passed only when it was saved as this same type.
+ */
+function MarksFields({ type, e, f }: { type: string; e: Education | null; f: FieldErrors }) {
+  if (type === "CGPA") {
+    const scale = e?.marksMax != null ? String(e.marksMax) : null;
+    return (
+      <div className={grid3}>
+        <Input name="marksObtained" type="number" inputMode="decimal" min={0} max={10} step="any" label="CGPA" placeholder="e.g. 8.6"
+          defaultValue={e?.marksObtained ?? ""} error={f.marksObtained} />
+        <Select name="marksMax" label="CGPA out of" options={withCurrent(CGPA_SCALES, scale)} defaultValue={scale ?? "10"} error={f.marksMax} />
+        <Input name="percentage" type="number" inputMode="decimal" min={0} max={100} step="any" label="Equivalent percentage (optional)"
+          hint="Only if your marksheet gives one." defaultValue={e?.percentage ?? ""} error={f.percentage} />
+      </div>
+    );
+  }
+  if (type === "GRADE") {
+    return (
+      <div className={grid3}>
+        <Input name="percentage" type="number" inputMode="decimal" min={0} max={100} step="any" label="Percentage (optional)"
+          hint="If your marksheet gives one with the grade." defaultValue={e?.percentage ?? ""} error={f.percentage} />
+      </div>
+    );
+  }
+  return (
+    <div className={grid3}>
+      <Input name="marksObtained" type="number" inputMode="decimal" min={0} step="any" label="Marks obtained" defaultValue={e?.marksObtained ?? ""} error={f.marksObtained} />
+      <Input name="marksMax" type="number" inputMode="decimal" min={0} step="any" label="Maximum marks" defaultValue={e?.marksMax ?? ""} error={f.marksMax} />
+      <Input name="percentage" type="number" inputMode="decimal" min={0} max={100} step="any" label="Percentage" defaultValue={e?.percentage ?? ""} error={f.percentage} />
+    </div>
+  );
+}
+
 export function EducationForm({ level, board, e, boards, states }: {
   level: EducationLevel; board: boolean; e: Education | null; boards: RefOption[]; states: RefOption[];
 }) {
@@ -243,6 +281,9 @@ export function EducationForm({ level, board, e, boards, states }: {
   // Where the school/college is: the district list follows the chosen state.
   const [stateCode, setStateCode] = useState(e?.stateCode ?? "");
   const where = board ? "School" : "College";
+  // "Marks given as" picks the boxes below it. Marks saved before it was asked for count as percentage / marks.
+  const savedType = e?.marksType ?? (e?.marksObtained != null || e?.percentage != null ? "PERCENT" : "");
+  const [marksType, setMarksType] = useState(savedType);
   return (
     <form action={action} {...form} className="grid gap-4" noValidate>
       <input type="hidden" name="level" value={level} />
@@ -271,13 +312,18 @@ export function EducationForm({ level, board, e, boards, states }: {
         <Select name="passingYear" label="Passing year" options={pick("Select", withCurrent(passingYearOptions(), e?.passingYear ? String(e.passingYear) : null))}
           defaultValue={e?.passingYear ? String(e.passingYear) : ""} error={f.passingYear} />
         <Select name="resultStatus" label="Result" options={pick("Select", withCurrent(RESULT_STATUS, e?.resultStatus))} defaultValue={e?.resultStatus ?? ""} error={f.resultStatus} />
-        <Select name="marksType" label="Marks given as" options={pick("Select", withCurrent(MARKS_TYPE, e?.marksType))} defaultValue={e?.marksType ?? ""} error={f.marksType} />
+        <Select name="marksType" label="Marks given as" options={pick("Select", withCurrent(MARKS_TYPE, marksType))} value={marksType}
+          onChange={(ev) => setMarksType(ev.target.value)} error={f.marksType} />
       </div>
-      <div className={grid3}>
-        <Input name="marksObtained" type="number" inputMode="decimal" min={0} step="any" label="Marks obtained" defaultValue={e?.marksObtained ?? ""} error={f.marksObtained} />
-        <Input name="marksMax" type="number" inputMode="decimal" min={0} step="any" label="Maximum marks" defaultValue={e?.marksMax ?? ""} error={f.marksMax} />
-        <Input name="percentage" type="number" inputMode="decimal" min={0} max={100} step="any" label="Percentage" defaultValue={e?.percentage ?? ""} error={f.percentage} />
-      </div>
+      {/* Only the boxes for the chosen kind of result; boxes that aren't shown aren't sent, so they save as blank. */}
+      <AnimatePresence initial={false} mode="wait">
+        {marksType && (
+          <motion.div key={marksType} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}
+            className="-m-1 overflow-hidden p-1">
+            <MarksFields type={marksType} e={marksType === savedType ? e : null} f={f} />
+          </motion.div>
+        )}
+      </AnimatePresence>
       <Actions><Save pending={pending} /></Actions>
     </form>
   );
@@ -323,7 +369,8 @@ export function DocumentUploader() {
   const router = useRouter();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  // Same rule as the other profile forms: success is a toast, an error shows inline (never both).
+  const [error, setError] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
   const [drag, setDrag] = useState(false);
 
@@ -332,26 +379,24 @@ export function DocumentUploader() {
     const form = ev.currentTarget;
     const fd = new FormData(form);
     const file = fd.get("file");
-    if (!(file instanceof File) || !file.size) { setMsg({ ok: false, text: "Choose a file to upload." }); return; }
-    if (file.size > MAX_MB * 1024 * 1024) { setMsg({ ok: false, text: `That file is over ${MAX_MB} MB. Please upload a smaller one.` }); return; }
-    setBusy(true); setMsg(null);
+    if (!(file instanceof File) || !file.size) { setError("Choose a file to upload."); return; }
+    if (file.size > MAX_MB * 1024 * 1024) { setError(`That file is over ${MAX_MB} MB. Please upload a smaller one.`); return; }
+    setBusy(true); setError(null);
     try {
       const res = await fetch("/api/documents", { method: "POST", body: fd });
       if (res.status === 401) { router.push("/login?next=/profile/documents"); return; }
       if (!res.ok) {
         const body = await res.json().catch(() => null) as { message?: string } | null;
-        setMsg({ ok: false, text: body?.message ?? "Upload failed. Please try again." });
-        toast.error(body?.message ?? "Upload failed. Please try again.", { title: "Couldn't upload" });
+        setError(body?.message ?? "Upload failed. Please try again.");
         return;
       }
       form.reset();
       setFileName(null);
-      setMsg({ ok: true, text: "Uploaded." });
       toast.success("Document uploaded.");
       window.dispatchEvent(new Event(PROFILE_UPDATED));
       router.refresh();
     } catch {
-      setMsg({ ok: false, text: "Upload failed. Check your connection and try again." });
+      setError("Upload failed. Check your connection and try again.");
     } finally {
       setBusy(false);
     }
@@ -359,7 +404,7 @@ export function DocumentUploader() {
 
   return (
     <form onSubmit={upload} className="grid gap-4" noValidate>
-      {msg && <Alert tone={msg.ok ? "success" : "error"}>{msg.text}</Alert>}
+      {error && <Alert tone="error">{error}</Alert>}
       <Select name="docType" label="Document type" options={DOC_TYPES.map((t) => ({ value: t, label: DOC_LABEL[t] ?? t }))} defaultValue="PHOTO" className="sm:max-w-sm" />
       {/* The whole drop zone is the file input's label: click or drop a file on it. */}
       <label onDragEnter={() => setDrag(true)} onDragLeave={() => setDrag(false)} onDrop={() => setDrag(false)}
