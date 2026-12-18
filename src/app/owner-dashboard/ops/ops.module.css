@@ -28,12 +28,15 @@
 .rowLink { color: var(--blue); font-weight: 600; }
 .rowLink:hover { text-decoration: underline; }
 .rowActions { white-space: nowrap; }
+/* Buttons are never cut off with "…": a wide table scrolls sideways instead. */
+.table td.rowActions { max-width: none; overflow: visible; }
 .rowActions > * + * { margin-left: 6px; }
 .empty { margin: 0; padding: 18px; text-align: center; color: var(--mute); font-size: 14px; border: 1px dashed var(--line-2); border-radius: 12px; }
 
 .opForm { display: inline-block; }
 .op { height: 32px; padding: 0 12px; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid var(--line-2); background: var(--panel); color: var(--paper); }
 .op:hover { background: var(--panel-2); }
+.op:disabled { opacity: .6; cursor: default; }
 .op[data-tone="primary"] { background: #e8f7ef; border-color: #a7f3d0; color: #047857; }
 .op[data-tone="danger"] { background: #fdecec; border-color: #fecaca; color: #b91c1c; }
 

@@ -457,7 +457,9 @@ export async function opsAction(fd: FormData): Promise<void> {
   const raw = String(fd.get("back") ?? "/owner-dashboard");
   const back = raw.startsWith("/owner-dashboard") ? (raw.split("?")[0] ?? "/owner-dashboard") : "/owner-dashboard";
   const go = (k: "done" | "error", msg: string) => redirect(`${back}?${k}=${encodeURIComponent(msg)}`);
-  const f = (k: string) => String(fd.get(k) ?? "").trim();
+  // "recordId" is "id" for forms whose buttons carry the status: a field named "id" hides the form's own id from
+  // React, which then drops the pressed button's name and value.
+  const f = (k: string) => String(fd.get(k) ?? (k === "id" ? fd.get("recordId") : null) ?? "").trim();
 
   const name = f("op");
   const op = OPS[name];
@@ -500,6 +502,39 @@ export async function opsAction(fd: FormData): Promise<void> {
     for (const tag of CONTENT_TAGS[name] ?? []) revalidateTag(tag);
   }
   return go(result.k, result.msg);
+}
+
+/**
+ * "Apply selected" on the Exam notices page: marks every ticked notice as Applied, using the same review endpoint
+ * as the row's own Apply button. One at a time, in page order, so two notices for one exam land in a fixed order.
+ */
+export async function bulkApplyNoticesAction(fd: FormData): Promise<void> {
+  const back = "/owner-dashboard/ops/notices";
+  const go = (k: "done" | "error", msg: string) => redirect(`${back}?${k}=${encodeURIComponent(msg)}`);
+  const ids = [...new Set(fd.getAll("noticeId").map((v) => String(v).trim()).filter(Boolean))];
+  if (!ids.length) return go("error", "Tick at least one notice first.");
+  if (ids.some((id) => !ID.test(id))) return go("error", "That ID doesn't look right.");
+
+  const token = await getAccessToken({ refresh: true });
+  if (!token) redirect(`/login?next=${encodeURIComponent(back)}`);
+
+  let applied = 0;
+  let reason = "";
+  for (const id of ids) {
+    try {
+      await backendFetch<unknown>("autofill", `/admin/notices/${enc(id)}/review?status=APPLIED`, { method: "POST", token });
+      applied++;
+    } catch (e) {
+      const status = e instanceof ApiError ? e.status : 0;
+      reason ||= status === 403 ? "You don't have permission to do that." : e instanceof ApiError ? e.message : "The service couldn't be reached.";
+      // Service down, signed out or not allowed: every remaining call would fail the same way.
+      if (status === 0 || status === 401 || status === 403) break;
+    }
+  }
+  revalidatePath(back);
+  const failed = ids.length - applied;
+  if (failed) return go("error", `${applied} of ${ids.length} notices applied, ${failed} not applied: ${reason}`);
+  return go("done", applied === 1 ? "1 notice applied." : `${applied} notices applied.`);
 }
 
 /** Multipart media upload for a Super Admin college detail page. */

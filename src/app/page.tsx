@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { Container, Rail, Section } from "@/components/ui";
 import { ApplyButton } from "@/components/shortlist/Apply";
 import { SearchBox } from "@/components/layout/SearchBox";
-import { ExamCard, NewsCard, ScholarshipCard, StudyPlanCard, ToolCard } from "@/components/home/HomeCards";
+import { ExamCard, NewsCard, StudyPlanCard, ToolCard } from "@/components/home/HomeCards";
 import { AnnouncementTicker } from "@/components/home/AnnouncementTicker";
 import { LiveFormsProvider } from "@/components/forms/LiveForms";
 import { FormsBoard } from "@/components/home/FormsBoard";
@@ -21,8 +21,8 @@ import { getHomeContent, getNewsList } from "@/lib/content";
 import { getPartnerColleges } from "@/lib/directory";
 import { COLLEGES, COUPON_COLLEGES, STREAMS, type CouponCollege } from "@/lib/data/sample";
 import { daysFrom } from "@/lib/format";
-import type { College, CutoffUnit, Exam, ExamKey, NewsItem, Scholarship } from "@/lib/types";
-import type { ContentExamTeaser, ContentScholarshipTeaser, NewsArticle, PartnerCollegeSummary } from "@/lib/backend/types";
+import type { College, CutoffUnit, Exam, ExamKey, NewsItem } from "@/lib/types";
+import type { ContentExamTeaser, NewsArticle, PartnerCollegeSummary } from "@/lib/backend/types";
 import s from "./home.module.css";
 
 /** Home is ISR: rebuilt at most hourly, or on demand via revalidateTag from the CMS. */
@@ -31,9 +31,6 @@ export const revalidate = 3600;
 const toExam = (t: ContentExamTeaser): Exam => ({
   key: t.key as ExamKey, fullName: t.fullName, conductedBy: t.conductedBy ?? "",
   date: t.examDate ?? "", unit: (t.unit as CutoffUnit) ?? "rank", acceptedBy: Number(t.acceptedBy) || 0,
-});
-const toScholarship = (t: ContentScholarshipTeaser): Scholarship => ({
-  name: t.name, by: t.byText ?? "", amount: t.amount ?? "", per: t.per ?? "", eligibility: t.eligibility ?? "",
 });
 const toNewsItem = (n: NewsArticle): NewsItem => ({
   slug: n.slug, category: n.category ?? "News", title: n.title, date: n.publishedAt ? n.publishedAt.slice(0, 10) : "", live: n.live,
@@ -74,8 +71,6 @@ export default async function HomePage() {
     .map(({ e }) => e);
 
   const newsItems = liveNews.length ? liveNews.map(toNewsItem) : home.news;
-  const activeScholarships = cms?.scholarships.filter((sc) => sc.active) ?? [];
-  const scholarshipTeasers = activeScholarships.length ? activeScholarships.map(toScholarship) : home.scholarships;
   const couponColleges = partners.length ? partners.map(toCouponCollege) : (coupons.length ? coupons : COUPON_COLLEGES);
 
   return (
@@ -164,15 +159,6 @@ export default async function HomePage() {
       }>
         <div className={grid.grid4}>{exams.map((e) => <ExamCard key={e.key} exam={e} />)}</div>
       </Section>
-
-      {scholarshipTeasers.length > 0 && (
-        <Section id="scholarships" title="Scholarships" header={
-          <HubBanner id="scholarships" title="Scholarships you can apply for" eyebrow={{ label: "Money for college" }} icons={["trophy", "award"]}
-            steps={["Check eligibility", "Compare amounts", "Apply"]} />
-        }>
-          <div className={grid.grid4}>{scholarshipTeasers.map((sc) => <ScholarshipCard key={sc.name} item={sc} />)}</div>
-        </Section>
-      )}
     </>
   );
 }

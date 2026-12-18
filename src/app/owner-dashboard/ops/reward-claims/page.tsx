@@ -27,7 +27,7 @@ export default async function RewardClaimsPage({ searchParams }: SP) {
               {docId && <a href={`/api/admin/documents/${encodeURIComponent(docId)}/file`} target="_blank" rel="noopener noreferrer" className={s.op}>View proof</a>}
               <input type="hidden" name="op" value="reward.review" />
               <input type="hidden" name="back" value={back} />
-              <input type="hidden" name="id" value={id} />
+              <input type="hidden" name="recordId" value={id} />
               <input name="points" type="number" min={1} step={1} placeholder="Points" aria-label="Points to award" style={{ width: 90, height: 32, borderRadius: 8, border: "1px solid var(--line)", padding: "0 8px", font: "inherit", fontSize: 13, background: "var(--panel)", color: "var(--paper)" }} />
               <button type="submit" name="status" value="APPROVED" className={s.op} data-tone="primary">Approve</button>
               <button type="submit" name="status" value="REJECTED" className={s.op} data-tone="danger">Reject</button>
