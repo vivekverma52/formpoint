@@ -199,12 +199,12 @@ export function CategoryNav({ categories, children }: { categories: Category[]; 
                                     <span>{it.label}</span>
                                     {it.note && <small>{it.note}</small>}
                                   </span>
-                                  {it.opens && it.closes && <FormStatus opens={it.opens} closes={it.closes} />}
+                                  {(it.opens || it.closes || it.status) && <FormStatus opens={it.opens} closes={it.closes} status={it.status} />}
                                   {detail && <Icon name="chevronDown" size={16} className={s.formChevron} />}
                                 </button>
                               </th>
-                              <td data-label="Opens">{opens ? <time dateTime={it.opens}>{opens}</time> : <span className={s.tba}>To be announced</span>}</td>
-                              <td data-label="Closes">{closes ? <time dateTime={it.closes}>{closes}</time> : <span className={s.tba}>To be announced</span>}</td>
+                              <td data-label="Opens">{opens ? <time dateTime={it.opens ?? undefined}>{opens}</time> : <span className={s.tba}>To be announced</span>}</td>
+                              <td data-label="Closes">{closes ? <time dateTime={it.closes ?? undefined}>{closes}</time> : <span className={s.tba}>To be announced</span>}</td>
                               <td className={s.formAction} aria-hidden={isOpen && detail ? true : undefined} inert={isOpen && detail ? true : undefined}>
                                 <Link href={href} className={s.apply} {...(isExternal(href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                                   aria-label={isExternal(href) ? `Apply for ${it.label} on the official site (opens in a new tab)` : `${it.label} details`}>
@@ -307,7 +307,7 @@ const monogram = (label: string) => {
   return (b ? a.charAt(0) + b.charAt(0) : a.slice(0, 2)).toUpperCase();
 };
 
-/** Panel heading: the category's icon, section name, full category name, its one-line description, and "View all". */
+/** Panel heading: the category's icon, section name, full category name, and "View all". */
 function PanelHead({ cat, sec }: { cat: Cat; sec: Sec }) {
   const [icon] = TILE_ICON[cat.slug] ?? (["cap", "#2563eb"] as const);
   return (
@@ -316,7 +316,6 @@ function PanelHead({ cat, sec }: { cat: Cat; sec: Sec }) {
       <div className={s.headText}>
         <span className={s.eyebrow}>{"title" in sec ? sec.title : "Application forms"}</span>
         <b id="category-panel-title">{cat.label}</b>
-        <p>{cat.description}</p>
       </div>
       <Link href={`/category/${cat.slug}#${sec.id}`} className={s.all}>View all <Icon name="arrowRight" size={14} /></Link>
     </div>

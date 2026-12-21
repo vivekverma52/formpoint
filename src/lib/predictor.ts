@@ -1,4 +1,5 @@
 /** Pure, framework-free predictor logic — unit-test this, not the UI. */
+import { count } from "./format";
 import type { Category, Chance, CutoffUnit } from "./types";
 
 /** [rank multiplier, percentile/score relaxation] per category. Sample values. */
@@ -25,8 +26,41 @@ export function chanceFor(value: number, closing: number, unit: CutoffUnit): Cha
   return value <= closing * 0.8 ? "safe" : value <= closing * 1.25 ? "likely" : "reach";
 }
 
+/**
+ * Where a value sits against last year's closing value, on a 0–100 track from "comfortably in" (0) to "well out"
+ * (100), with the cutoff at 50. Zone edges are chanceFor()'s thresholds, and the marker is kept inside the zone of
+ * the chance it's given, so the picture always matches the Safe / Likely / Reach label (even on a rounding edge).
+ */
+export function chanceTrack(value: number, closing: number, unit: CutoffUnit, chance: Chance) {
+  let pos: number, safeEnd: number, likelyEnd: number;
+  if (unit === "rank") {
+    // ratio 0 → 0, 1 (at the cutoff) → 50, 2 or worse → 100
+    [pos, safeEnd, likelyEnd] = [(value / closing) * 50, 0.8 * 50, 1.25 * 50];
+  } else {
+    // pct / score: how far below the cutoff, scaled so ±span fills the track
+    const span = unit === "pct" ? 1.5 : 50;
+    const at = (below: number) => 50 + (below / span) * 50;
+    [pos, safeEnd, likelyEnd] = unit === "pct" ? [at(closing - value), at(-0.3), at(0.4)] : [at(closing - value), at(-15), at(10)];
+  }
+  const [lo, hi] = chance === "safe" ? [0, safeEnd] : chance === "likely" ? [safeEnd, likelyEnd] : [likelyEnd, 100];
+  return { pos: Math.max(lo, Math.min(hi, pos)), safeEnd, likelyEnd };
+}
+
+/** "1,456 ranks inside the cutoff", "0.4 percentile below the cutoff"… in plain words. */
+export function marginText(value: number, closing: number, unit: CutoffUnit): string {
+  if (unit === "rank") {
+    const d = closing - value;
+    if (d === 0) return "Exactly at last year's cutoff";
+    return `${count(Math.abs(d))} rank${Math.abs(d) === 1 ? "" : "s"} ${d > 0 ? "inside" : "outside"} the cutoff`;
+  }
+  const d = unit === "pct" ? Math.round((value - closing) * 10) / 10 : Math.round(value - closing);
+  if (d === 0) return "Exactly at last year's cutoff";
+  const what = unit === "pct" ? "percentile" : Math.abs(d) === 1 ? "mark" : "marks";
+  return `${Math.abs(d)} ${what} ${d > 0 ? "above" : "below"} the cutoff`;
+}
+
 /** Sample JEE Main marks→percentile curve: [marks, percentile], descending. */
-const JEE_CURVE: [number, number][] = [
+export const JEE_CURVE: [number, number][] = [
   [300, 100], [250, 99.99], [200, 99.6], [180, 99.2], [150, 98.4], [120, 96.6],
   [100, 94.2], [80, 89], [60, 79], [40, 58], [20, 25], [0, 0],
 ];

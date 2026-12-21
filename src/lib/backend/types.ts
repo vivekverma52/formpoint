@@ -182,7 +182,8 @@ export interface GovtScholarship {
 }
 
 // ---- autofill-service: exam catalog (LIVE) ----
-export type CycleStatus = "UPCOMING" | "OPEN" | "CLOSED";
+/** Values seen live on 18 Dec 2026, plus the older OPEN / UPCOMING / CLOSED. Read it through lib/form-status.ts, which also checks the dates. */
+export type CycleStatus = "ANNOUNCED" | "FORM_OPEN" | "FORM_CLOSED" | "EXAM_DONE" | "RESULT_OUT" | "UPCOMING" | "OPEN" | "CLOSED";
 /** GET /exams → ExamSummary[]. Cycle timing lives on the summary (there is no separate cycle object). */
 export interface ExamSummary {
   code: string; name: string; shortName: string; stream: string; examType: string; level: string;
@@ -208,13 +209,23 @@ export type EducationLevel = "CLASS_10" | "CLASS_12" | "DIPLOMA" | "UG" | "PG";
 export interface Address { type?: AddressType; line1: string; line2: string; city: string; districtId: string | null; district?: string | null; taluka: string; village: string; stateCode: string; stateName?: string | null; pincode: string }
 export interface Education {
   /** EducationDto returns the board *name* (`boardName`), not its id. */
-  level?: EducationLevel; boardId: string | null; boardName?: string | null; universityName: string; institutionName: string; passingYear: number | null;
+  level?: EducationLevel; boardId: string | null; boardName?: string | null; universityName: string | null; institutionName: string;
+  /** Board roll / enrolment number. Unlike entrance-score roll numbers, this one is returned on read. */
+  rollNumber: string | null;
+  passingYear: number | null;
   resultStatus: string | null; marksType: string | null; marksObtained: number | null; marksMax: number | null; percentage: number | null;
+  /** Where the school/college is. Sent as ids/codes; read back with the names joined in (`district`, `stateName`), like Address. */
+  districtId: string | null; district?: string | null; stateCode: string | null; stateName?: string | null;
 }
 export interface ProfileDocument { docType: string; documentId: string; status: string }
 /** GET /autofill-profile → AutofillProfile (PII decrypted server-side; never log it whole). */
 export interface AutofillProfile {
-  studentId: string; fullName: string; fatherName: string | null; motherName: string | null;
+  studentId: string;
+  firstName: string | null; middleName: string | null; lastName: string | null;
+  /** Read-only, built server-side from first + middle + last (blanks skipped), for portals with one "Full name" box.
+   *  Profiles saved before the name split may have only this. */
+  fullName: string | null;
+  fatherName: string | null; motherName: string | null;
   email: string | null; phone: string | null; dateOfBirth: string | null; gender: string | null;
   categoryCode: string | null; subCategory: string | null; isPwd: boolean; pwdType: string | null; pwdPercent: number | null;
   nationality: string | null; domicileStateCode: string | null; domicileStateName: string | null;
@@ -226,7 +237,7 @@ export interface AutofillProfile {
 }
 /** PUT /autofill-profile/core → ProfileUpdateRequest. FULL OVERWRITE: always send every field. */
 export interface ProfileUpdateRequest {
-  fullName: string | null; fatherName: string | null; motherName: string | null; dateOfBirth: string | null; gender: string | null;
+  firstName: string; middleName: string | null; lastName: string | null; fatherName: string | null; motherName: string | null; dateOfBirth: string | null; gender: string | null;
   categoryCode: string | null; subCategory: string | null; isPwd: boolean; pwdType: string | null; pwdPercent: number | null;
   domicileStateCode: string | null; religion: string | null; minorityStatus: string | null;
   /** Write-only; null leaves the stored hash untouched. We never collect it in the UI. */

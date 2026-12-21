@@ -1,11 +1,12 @@
-import { CheckCircle2, ExternalLink, FileCheck2, FileText, FolderOpen, ScanSearch, UploadCloud } from "lucide-react";
+import { CheckCircle2, ChevronDown, ExternalLink, FileCheck2, FileText, FolderOpen, Ruler, ScanSearch, UploadCloud } from "lucide-react";
 import type { Metadata } from "next";
 import { Alert } from "@/components/shadcn/alert";
 import { Badge } from "@/components/shadcn/badge";
 import { Button } from "@/components/shadcn/button";
-import { controlClass } from "@/components/shadcn/field";
+import { controlClass } from "@/components/shadcn/control";
 import { Stagger, StaggerLi } from "@/components/shadcn/motion";
 import { SectionCard } from "@/components/app-shell/SectionCard";
+import { getDocumentSpecs, type PortalDocumentSpec } from "@/lib/document-specs";
 import { examName, getExam, getExams } from "@/lib/exams";
 import { DOC_LABEL } from "@/lib/profile-options";
 import type { DocumentSpec, ExamDetail } from "@/lib/backend/types";
@@ -28,20 +29,30 @@ const specText = (d: DocumentSpec) =>
  * "Check for an exam" shows that exam's document rules (GET /exams/{code} → documents) against what's uploaded.
  * Resized copies (POST /documents/{id}/variants?examCycleId=) need the exam's cycle id, which /exams doesn't
  * return yet: the button appears on its own once it does.
+ * "Size guide for every exam" lists all portals' rules at once from GET /document-specs; it stays hidden while that
+ * endpoint can't be read (see lib/document-specs.ts).
  */
 export default async function DocumentsPage({ searchParams }: Props) {
   const sp = await searchParams;
-  const [{ profile, unavailable, reason }, exams] = await Promise.all([loadProfile(), getExams()]);
+  const [{ token, profile, unavailable, reason }, exams] = await Promise.all([loadProfile(), getExams()]);
   const docs = profile?.documents ?? [];
   const code = exams?.some((e) => e.code === sp.exam) ? sp.exam! : null;
-  let exam: ExamDetail | null = null;
-  if (code) exam = await getExam(code).catch(() => null);
+  const [exam, guide] = await Promise.all([
+    code ? getExam(code).catch(() => null) : Promise.resolve<ExamDetail | null>(null),
+    getDocumentSpecs(token),
+  ]);
 
   const specs = exam?.documents ?? [];
   const active = (type: string) => docs.find((d) => d.docType === type && (!d.status || d.status.toUpperCase() === "ACTIVE"));
   const sources: CopySource[] = [...new Set(specs.map((d) => d.docType))]
     .flatMap((t) => { const d = active(t); return d ? [{ documentId: d.documentId, label: DOC_LABEL[t] ?? t }] : []; });
   const cycleId = exam?.summary.examCycleId ?? null;
+
+  // Size guide: one group per exam (named from the exam list), alphabetical; rules without an exam go last.
+  const names = new Map((exams ?? []).map((e) => [e.code, examName(e)]));
+  const groups = [...(guide ?? []).reduce((m, s) => m.set(s.examCode ?? "", [...(m.get(s.examCode ?? "") ?? []), s]), new Map<string, PortalDocumentSpec[]>())]
+    .map(([key, rows]) => ({ key, label: key ? names.get(key) ?? key.replace(/_/g, " ") : "Other exams", rows }))
+    .sort((a, b) => (a.key ? 0 : 1) - (b.key ? 0 : 1) || a.label.localeCompare(b.label));
 
   return (
     <>
@@ -114,6 +125,40 @@ export default async function DocumentsPage({ searchParams }: Props) {
                   : "Ready-sized copies for this exam are coming soon. Until then, use the sizes above."}</p>}
             </>
           )}
+        </SectionCard>
+      )}
+
+      {groups.length > 0 && (
+        <SectionCard id="size-guide" icon={<Ruler />} title="Size guide for every exam" delay={0.17} contentClassName="grid gap-2.5"
+          description="The photo, signature and file rules each exam portal checks. Open an exam to see what you still need.">
+          {groups.map(({ key, label, rows }) => {
+            const types = [...new Set(rows.map((r) => r.docType))];
+            const have = types.filter((t) => active(t)).length;
+            return (
+              <details key={key || "other"} className="group rounded-2xl border border-border bg-background/40 transition-colors open:border-primary/30 open:bg-card">
+                <summary className="flex cursor-pointer list-none items-center gap-3 rounded-2xl px-4 py-3 select-none hover:bg-muted/60 [&::-webkit-details-marker]:hidden">
+                  <span className="min-w-0 flex-1 truncate text-[15px] font-semibold text-foreground">{label}</span>
+                  <Badge variant={have === types.length ? "success" : "secondary"}>{have}/{types.length} uploaded</Badge>
+                  <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform duration-300 group-open:rotate-180" aria-hidden />
+                </summary>
+                <ul className="m-0 grid list-none gap-2 border-t border-border p-3">
+                  {rows.map((d, i) => {
+                    const ok = active(d.docType);
+                    return (
+                      <li key={`${d.docType}-${i}`} className={cn("flex items-center gap-3 rounded-xl border p-3", ok ? "border-success/30 bg-success/5" : "border-border")}>
+                        {ok ? <CheckCircle2 className="size-5 shrink-0 text-success" aria-hidden /> : <UploadCloud className="size-5 shrink-0 text-muted-foreground" aria-hidden />}
+                        <div className="min-w-0 flex-1">
+                          <p className="m-0 text-sm font-semibold text-foreground">{DOC_LABEL[d.docType] ?? d.docType.replace(/_/g, " ").toLowerCase()}</p>
+                          <p className="m-0 text-[13px] text-muted-foreground">{[specText(d), d.notes].filter(Boolean).join(" · ") || "No size rules given"}</p>
+                        </div>
+                        <span className="sr-only">{ok ? "Uploaded" : "Not uploaded yet"}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </details>
+            );
+          })}
         </SectionCard>
       )}
 

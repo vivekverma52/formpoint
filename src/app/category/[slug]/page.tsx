@@ -40,10 +40,10 @@ function FormsTable({ items }: { items: CategoryItem[] }) {
                 <th scope="row">
                   <span className={s.name}>{it.label}</span>
                   {it.note && <span className={s.note}>{it.note}</span>}
-                  {it.opens && it.closes && <FormStatus opens={it.opens} closes={it.closes} className={s.statusGap} />}
+                  {(it.opens || it.closes || it.status) && <FormStatus opens={it.opens} closes={it.closes} status={it.status} className={s.statusGap} />}
                 </th>
-                <td data-label="Opens">{opens ? <time dateTime={it.opens}>{opens}</time> : <span className={s.tba}>To be announced</span>}</td>
-                <td data-label="Closes">{closes ? <time dateTime={it.closes}>{closes}</time> : <span className={s.tba}>To be announced</span>}</td>
+                <td data-label="Opens">{opens ? <time dateTime={it.opens ?? undefined}>{opens}</time> : <span className={s.tba}>To be announced</span>}</td>
+                <td data-label="Closes">{closes ? <time dateTime={it.closes ?? undefined}>{closes}</time> : <span className={s.tba}>To be announced</span>}</td>
                 <td className={s.action}>
                   {it.href && isExternal(it.href) ? (
                     <Button href={it.href} size="sm" variant="primary" iconRight="arrowRight" aria-label={`Apply for ${it.label} on the official site (opens in a new tab)`}>Apply</Button>

@@ -23,6 +23,15 @@ async function token() {
 }
 
 /** Shared error mapping: expired session → sign-in; server down → friendly retry; else the backend's message. */
+/**
+ * auth-service answers a wrong current password with 401 "Current password is incorrect" (checked 18 Dec 2026),
+ * the same status as an expired session. Without this check fail() treated it as a lost session and sent the
+ * student to the login page. A 401 that mentions the password is a wrong password; any other 401 still means
+ * the session is gone.
+ */
+const wrongPassword = (e: unknown) =>
+  e instanceof ApiError && (e.status === 403 || (e.status === 401 && /password/i.test(e.message)));
+
 function fail(e: unknown, fallback: string): FormState {
   if (e instanceof ApiError && e.status === 401) redirect("/login?next=/account");
   if (e instanceof ApiError && e.status >= 500) return { error: "This is temporarily unavailable. Please try again in a moment." };
@@ -61,7 +70,7 @@ export async function changePasswordAction(_prev: FormState, fd: FormData): Prom
   try {
     await backendFetch("auth", "/account/change-password", { body, token: t });
   } catch (e) {
-    if (e instanceof ApiError && (e.status === 400 || e.status === 403)) return { fieldErrors: { currentPassword: "Your current password is incorrect." } };
+    if (wrongPassword(e) || (e instanceof ApiError && e.status === 400)) return { fieldErrors: { currentPassword: "Your current password is incorrect." } };
     return fail(e, "Couldn't change your password.");
   }
   return { done: true };
@@ -79,7 +88,7 @@ export async function changeEmailAction(_prev: FormState, fd: FormData): Promise
     await backendFetch("auth", "/account/change-email", { body, token: t });
   } catch (e) {
     if (e instanceof ApiError && e.status === 409) return { fieldErrors: { newEmail: "That email is already used by another account." }, values };
-    if (e instanceof ApiError && e.status === 403) return { fieldErrors: { currentPassword: "Your password is incorrect." }, values };
+    if (wrongPassword(e)) return { fieldErrors: { currentPassword: "Your password is incorrect." }, values };
     return { ...fail(e, "Couldn't start the email change."), values };
   }
   return { done: true, values };

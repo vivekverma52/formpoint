@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Education" };
 export const dynamic = "force-dynamic";
 
 export default async function EducationPage() {
-  const [{ profile, unavailable, reason }, boards] = await Promise.all([loadProfile(), getRef("boards")]);
+  const [{ profile, unavailable, reason }, boards, states] = await Promise.all([loadProfile(), getRef("boards"), getRef("states")]);
   if (unavailable) return <LoadNotice reason={reason}>Your education details couldn&apos;t be loaded right now. Please refresh in a moment.</LoadNotice>;
   return (
     <SectionCard id="edu" icon={<GraduationCap />} title="Education" description="Add each level you've completed or are appearing for." contentClassName="grid gap-3">
@@ -32,7 +32,7 @@ export default async function EducationPage() {
               <ChevronDown className="size-4 text-muted-foreground transition-transform duration-300 group-open:rotate-180" aria-hidden />
             </summary>
             <div className="border-t border-border px-4 pt-4 pb-5">
-              <EducationForm level={l.level} board={l.board} e={e} boards={boards} />
+              <EducationForm level={l.level} board={l.board} e={e} boards={boards} states={states} />
             </div>
           </details>
         );

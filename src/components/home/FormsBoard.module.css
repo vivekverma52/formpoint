@@ -1,7 +1,10 @@
-.board { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; align-items: stretch; }
+/* One column on phones, two on tablets and small laptops, four once each card has room for a full row. */
+.board { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: stretch; }
+@media (min-width: 700px) { .board { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .board { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .card {
   min-width: 0; display: flex; flex-direction: column; gap: 6px; scroll-margin-top: calc(var(--header-h) + 16px);
-  background: var(--panel); box-shadow: var(--card-shadow); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 18px 20px;
+  background: var(--panel); box-shadow: var(--card-shadow); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 18px;
 }
 
 .head { display: flex; justify-content: space-between; align-items: center; gap: 8px 16px; flex-wrap: wrap; min-height: 32px; }
@@ -11,8 +14,8 @@
 .more:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-/* Every row the same height so the three cards line up row by row; titles clamp to two lines. */
-.row { display: flex; align-items: center; gap: 12px; min-height: 66px; box-sizing: border-box; padding: 8px 0; border-top: 1px solid var(--line); }
+/* Every row the same height so the cards line up row by row; names clamp to two lines. */
+.row { display: flex; align-items: center; gap: 12px; min-height: 72px; box-sizing: border-box; padding: 8px 0; border-top: 1px solid var(--line); }
 .date {
   flex: none; width: 46px; padding: 5px 0; border-radius: 9px; text-align: center;
   display: flex; flex-direction: column; line-height: 1.1;
@@ -20,9 +23,10 @@
 .date b { font-size: 16px; }
 .date span { font-size: 11px; font-weight: 600; }
 /* One light colour per group, shared by the date badge and the action pill:
-   orange = closing soon, green = upcoming, red = closed. Text shades are dark enough for 4.5:1 on the light tint. */
+   orange = closing soon, green = open now, blue = upcoming, red = closed. Text shades are dark enough for 4.5:1 on the light tint. */
 .card[data-group="closing"] { --g-bg: #fff1e6; --g-fg: #c2410c; --g-bd: #fed7aa; }
-.card[data-group="upcoming"] { --g-bg: #e8f7ef; --g-fg: #047857; --g-bd: #a7f3d0; }
+.card[data-group="open"] { --g-bg: #e8f7ef; --g-fg: #047857; --g-bd: #a7f3d0; }
+.card[data-group="upcoming"] { --g-bg: #eaf1ff; --g-fg: #1d4ed8; --g-bd: #bfdbfe; }
 .card[data-group="closed"] { --g-bg: #fdecec; --g-fg: #b91c1c; --g-bd: #fecaca; }
 .date { background: var(--g-bg); color: var(--g-fg); }
 
@@ -32,7 +36,9 @@
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
 }
 .what span { font-size: 12.5px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.card[data-group="closed"] .what strong { color: var(--mute); }
+.what .when { font-weight: 600; color: var(--soft); }
+.card[data-group="closing"] .what .when { color: var(--amber); }
+.card[data-group="closed"] .what strong, .card[data-group="closed"] .what .when { color: var(--mute); }
 /* Row action: a light rounded pill in the group colour. "Closed" is a label, not a button. */
 .apply, .closed {
   flex: none; min-width: 66px; height: 30px; box-sizing: border-box; padding: 0 12px; border-radius: 999px;
@@ -51,16 +57,16 @@
 /* Extension hint under the organiser, e.g. "Autofill available". */
 .what .note { font-size: 12px; font-weight: 600; color: var(--blue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* Homepage: cards rise from below one by one; then each card's rows scroll upward in an endless loop.
-   The rows are rendered twice. Each run is at least as tall as the window, so a form never shows twice at once. */
+/* Homepage: cards rise from below one by one. A card with more than four rows scrolls them upward in an endless loop
+   (the rows are rendered twice); one that fits stays still, so a form never shows twice. */
 .window { height: 290px; overflow: clip; border-top: 1px solid var(--line); }
-.loop .list { min-height: 290px; }
 .window .row:first-child { border-top-color: transparent; }
 @media (prefers-reduced-motion: no-preference) {
   .board[data-reveal="wait"] .card { opacity: 0; }
   .board[data-reveal="play"] .card { animation: riseIn .6s var(--ease) var(--d, 0s) backwards; }
-  .board .card:nth-child(2) { --d: .25s; }
-  .board .card:nth-child(3) { --d: .5s; }
+  .board .card:nth-child(2) { --d: .15s; }
+  .board .card:nth-child(3) { --d: .3s; }
+  .board .card:nth-child(4) { --d: .45s; }
   .board[data-reveal="play"] .loop { animation: loopUp calc(var(--n) * 3s) linear 1.5s infinite; }
   /* Hold still to read or click; keyboard focus returns to the first run so the focused row is in view. */
   .board .window:hover .loop { animation-play-state: paused; }

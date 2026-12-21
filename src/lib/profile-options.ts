@@ -31,6 +31,17 @@ export const DOC_LABEL: Record<string, string> = {
 };
 
 /** Adds the current value to a list if it isn't already there, so unknown API values are never lost on save. */
+/** Passing years on offer: the last 100 years, plus the next two for students still appearing. */
+export function passingYearRange() {
+  const y = new Date().getFullYear();
+  return { min: y - 99, max: y + 2 };
+}
+/** Passing-year dropdown, newest first. */
+export function passingYearOptions(): Opt[] {
+  const { min, max } = passingYearRange();
+  return Array.from({ length: max - min + 1 }, (_, i) => String(max - i)).map((v) => ({ value: v, label: v }));
+}
+
 export function withCurrent(options: Opt[], current: string | null | undefined): Opt[] {
   return current && !options.some((o) => o.value === current) ? [...options, { value: current, label: current }] : options;
 }

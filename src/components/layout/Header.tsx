@@ -43,7 +43,6 @@ export async function Header() {
           <AccountButton className={s.login} />
         </div>
         <CategoryNav categories={categories}>
-          <Link href="/rankings"><Icon name="trophy" size={16} style={{ "--ic": "var(--amber)" } as CSSProperties} />Rankings</Link>
           <Link href="/predictor"><Icon name="target" size={16} style={{ "--ic": "#ec4899" } as CSSProperties} />Predictor</Link>
           <Link href="/compare"><Icon name="compare" size={16} style={{ "--ic": "#14b8a6" } as CSSProperties} />Compare</Link>
           <Link href="/shortlist"><Icon name="check" size={16} style={{ "--ic": "var(--red)" } as CSSProperties} />Applications</Link>

@@ -21,7 +21,8 @@ function Submit() {
 /** Claim reward points for a submitted government exam form, with the confirmation page as proof. */
 export function ClaimForm({ exams, documents }: { exams: Opt[]; documents: Opt[] }) {
   const [state, action] = useActionState(submitRewardClaimAction, {} as FormState);
-  useFormToast(state, "Claim submitted. Points are added once it's approved.");
+  // The thank-you panel below replaces the form and errors show inline, so only "fix the highlighted fields" is a toast.
+  useFormToast(state, "Claim submitted. Points are added once it's approved.", { success: false, errors: false });
   const f = state.fieldErrors ?? {};
   if (state.done) {
     return (

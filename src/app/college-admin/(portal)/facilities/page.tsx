@@ -1,6 +1,5 @@
 import { collegeAdminGet, collegeAdminSession } from "@/lib/college-admin";
 import { LoadError } from "../../ui";
-import s from "../../college-admin.module.css";
 import { FacilitiesEditor } from "./FacilitiesEditor";
 import { HighlightsEditor } from "./HighlightsEditor";
 
@@ -21,11 +20,13 @@ export default async function FacilitiesPage() {
 
   return (
     <>
-      <div className={s.title}><div><h1>Facilities & highlights</h1><p>What students see on your college's page, below the photos.</p></div></div>
-      {!facilities.ok ? <LoadError message={facilities.message} /> : (
-        <FacilitiesEditor institutionId={id} initial={facilities.data.map((f) => ({ facilityCode: f.facilityCode, detail: f.detail ?? "" }))} />
-      )}
-      {!highlightsRaw.ok ? <LoadError message={highlightsRaw.message} /> : <HighlightsEditor institutionId={id} initial={highlights} />}
+      <h1 className="sr-only">Facilities & highlights</h1>
+      <div className="grid items-start gap-5 xl:grid-cols-2">
+        {!facilities.ok ? <LoadError message={facilities.message} /> : (
+          <FacilitiesEditor institutionId={id} initial={facilities.data.map((f) => ({ facilityCode: f.facilityCode, detail: f.detail ?? "" }))} />
+        )}
+        {!highlightsRaw.ok ? <LoadError message={highlightsRaw.message} /> : <HighlightsEditor institutionId={id} initial={highlights} />}
+      </div>
     </>
   );
 }

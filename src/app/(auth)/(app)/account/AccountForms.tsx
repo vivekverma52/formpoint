@@ -1,7 +1,7 @@
 "use client";
 import { KeyRound, Mail, Save, Send, Trash2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { useFormToast } from "@/components/ui";
 import { Alert } from "@/components/shadcn/alert";
@@ -18,13 +18,14 @@ function Submit({ children, variant = "default", icon }: { children: string; var
   return <Button type="submit" variant={variant} loading={pending}>{!pending && icon}{children}</Button>;
 }
 
+/** Success is announced by a toast only; an error shows inline above the form (and stays until the next try). */
 function Status({ state, success }: { state: FormState; success: string }) {
-  useFormToast(state, success);
+  useFormToast(state, success, { errors: false });
   return (
     <AnimatePresence initial={false}>
-      {(state.error || state.done) && (
-        <motion.div key={state.error ? "e" : "d"} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}>
-          {state.error ? <Alert tone="error">{state.error}</Alert> : <Alert tone="success">{success}</Alert>}
+      {state.error && (
+        <motion.div key="e" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}>
+          <Alert tone="error">{state.error}</Alert>
         </motion.div>
       )}
     </AnimatePresence>
@@ -84,34 +85,74 @@ export function ResendVerification() {
   );
 }
 
+/**
+ * Change-email and change-password stay closed behind a button until asked for. Shown open, the browser autofilled
+ * them on every visit (current email in "New email", the saved password in "Current password"), which looked like
+ * a change in progress. They close again after a successful change; Cancel closes without saving.
+ */
+function Reveal({ open, onOpen, label, icon, children }: { open: boolean; onOpen: () => void; label: string; icon: ReactNode; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const wasOpen = useRef(open);
+  // Keyboard focus follows the change: into the first box on open, back to the button on Cancel or after saving.
+  useEffect(() => {
+    if (open !== wasOpen.current) {
+      box.current?.querySelector<HTMLElement>(open ? "input:not([type=hidden]):not([disabled])" : "button")?.focus();
+      wasOpen.current = open;
+    }
+  }, [open]);
+  return (
+    <div ref={box}>
+      {open ? children : <div className="flex justify-end"><Button type="button" variant="outline" onClick={onOpen}>{icon}{label}</Button></div>}
+    </div>
+  );
+}
+
 export function ChangeEmailForm() {
   const [state, action] = useActionState(changeEmailAction, initial);
+  const [open, setOpen] = useState(false);
+  useEffect(() => { if (state.done) setOpen(false); }, [state]);
   const f = state.fieldErrors ?? {};
   return (
-    <form action={action} className="grid gap-4" noValidate>
+    <div className="grid gap-4">
       <Status state={state} success={`We've sent a confirmation link to ${state.values?.newEmail ?? "your new email"}. Your email changes once you open it.`} />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Input name="newEmail" type="email" label="New email" autoComplete="email" inputMode="email" defaultValue={state.values?.newEmail} error={f.newEmail} />
-        <Input name="currentPassword" type="password" label="Current password" autoComplete="current-password" error={f.currentPassword} />
-      </div>
-      <div className={footer}><Submit variant="outline" icon={<Mail aria-hidden />}>Change email</Submit></div>
-    </form>
+      <Reveal open={open} onOpen={() => setOpen(true)} label="Change email" icon={<Mail aria-hidden />}>
+        <form action={action} className="grid gap-4" noValidate>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Input name="newEmail" type="email" label="New email" autoComplete="off" inputMode="email" defaultValue={state.values?.newEmail} error={f.newEmail} />
+            <Input name="currentPassword" type="password" label="Current password" autoComplete="current-password" error={f.currentPassword} />
+          </div>
+          <div className={footer}>
+            <Button type="button" variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
+            <Submit variant="outline" icon={<Mail aria-hidden />}>Change email</Submit>
+          </div>
+        </form>
+      </Reveal>
+    </div>
   );
 }
 
 export function ChangePasswordForm() {
   const [state, action] = useActionState(changePasswordAction, initial);
+  const [open, setOpen] = useState(false);
+  useEffect(() => { if (state.done) setOpen(false); }, [state]);
   const f = state.fieldErrors ?? {};
   return (
-    <form action={action} className="grid gap-4" noValidate>
+    <div className="grid gap-4">
       <Status state={state} success="Your password has been changed." />
-      <Input name="currentPassword" type="password" label="Current password" autoComplete="current-password" error={f.currentPassword} className="sm:max-w-[calc(50%-8px)]" />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Input name="newPassword" type="password" label="New password" autoComplete="new-password" hint="At least 8 characters." error={f.newPassword} />
-        <Input name="confirm" type="password" label="Confirm new password" autoComplete="new-password" error={f.confirm} />
-      </div>
-      <div className={footer}><Submit variant="outline" icon={<KeyRound aria-hidden />}>Change password</Submit></div>
-    </form>
+      <Reveal open={open} onOpen={() => setOpen(true)} label="Change password" icon={<KeyRound aria-hidden />}>
+        <form action={action} className="grid gap-4" noValidate>
+          <Input name="currentPassword" type="password" label="Current password" autoComplete="current-password" error={f.currentPassword} className="sm:max-w-[calc(50%-8px)]" />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Input name="newPassword" type="password" label="New password" autoComplete="new-password" hint="At least 8 characters." error={f.newPassword} />
+            <Input name="confirm" type="password" label="Confirm new password" autoComplete="new-password" error={f.confirm} />
+          </div>
+          <div className={footer}>
+            <Button type="button" variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
+            <Submit variant="outline" icon={<KeyRound aria-hidden />}>Change password</Submit>
+          </div>
+        </form>
+      </Reveal>
+    </div>
   );
 }
 

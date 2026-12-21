@@ -2,7 +2,6 @@ import { ArrowDownLeft, ArrowRight, ArrowUpRight, Banknote, ClipboardCheck, File
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { PageHeader } from "@/components/app-shell/PageHeader";
 import { SectionCard } from "@/components/app-shell/SectionCard";
 import { Alert } from "@/components/shadcn/alert";
 import { Badge } from "@/components/shadcn/badge";
@@ -43,7 +42,8 @@ export default async function WalletPage() {
 
   return (
     <div className="grid gap-5">
-      <PageHeader eyebrow="Rewards" title="Wallet & rewards" description="Earn points for exam forms you submit, and use them to pay college registration fees." className="mb-1" />
+      {/* No visible title: the side menu already names the page. */}
+      <h1 className="sr-only">Wallet</h1>
 
       {/* ---------- Balance ---------- */}
       <FadeIn delay={0.05}>

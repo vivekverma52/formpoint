@@ -95,6 +95,7 @@ section.duoSec { padding-block: 40px; }
 }
 .hubStats b { font-size: 14px; font-weight: 700; }
 .hubStats [data-tone="closing"] { --g-bg: #fff1e6; --g-fg: #c2410c; --g-bd: #fed7aa; }
-.hubStats [data-tone="upcoming"] { --g-bg: #e8f7ef; --g-fg: #047857; --g-bd: #a7f3d0; }
+.hubStats [data-tone="open"] { --g-bg: #e8f7ef; --g-fg: #047857; --g-bd: #a7f3d0; }
+.hubStats [data-tone="upcoming"] { --g-bg: #eaf1ff; --g-fg: #1d4ed8; --g-bd: #bfdbfe; }
 .hubStats [data-tone="closed"] { --g-bg: #fdecec; --g-fg: #b91c1c; --g-bd: #fecaca; }
 @media (max-width: 520px) { .hubStats li { padding: 3px 9px; font-size: 12px; } }

@@ -75,8 +75,8 @@ export function AccountButton({ className }: { className?: string }) {
   const onSignedIn = useCallback(() => {
     setOpen(false);
     setSignedIn(true);
-    // A student keeps browsing where they were; an admin/college-admin goes straight to their console instead,
-    // since "stay on the page you were reading" doesn't make sense for them the way it does for a student.
+    // Everyone lands on their home after signing in: a student on the account Overview, an admin or
+    // college admin on their console (same targets as defaultLanding on the /login page).
     fetch("/api/session", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((d: { roles?: string[] } | null) => {
@@ -84,9 +84,9 @@ export function AccountButton({ className }: { className?: string }) {
         setRoles(rs);
         if (rs.some((r) => PLATFORM_ADMIN_ROLES.includes(r))) router.push("/admin");
         else if (rs.some((r) => COLLEGE_ADMIN_ROLES.includes(r))) router.push("/college-admin");
-        else router.refresh(); // pick up signed-in state on the current page
+        else router.push("/account");
       })
-      .catch(() => router.refresh());
+      .catch(() => router.push("/account"));
   }, [router]);
 
   if (signedIn) {
@@ -159,7 +159,7 @@ export function AccountButton({ className }: { className?: string }) {
   return (
     <>
       <button type="button" className={className} onClick={() => setOpen(true)} aria-haspopup="dialog">Login</button>
-      {open && <AuthModal open={open} next={pathname || "/"} onClose={close} onSignedIn={onSignedIn} />}
+      {open && <AuthModal open={open} next="/" onClose={close} onSignedIn={onSignedIn} />}
     </>
   );
 }

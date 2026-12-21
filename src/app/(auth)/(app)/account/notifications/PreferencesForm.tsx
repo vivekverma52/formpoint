@@ -34,11 +34,10 @@ function Switch({ name, label, defaultChecked, disabled, aria }: { name: string;
 /** One card per category with a switch per channel. Locked categories are always on (the action enforces that too). */
 export function PreferencesForm({ rows }: { rows: CategoryRow[] }) {
   const [state, action] = useActionState(savePreferencesAction, {} as FormState);
-  useFormToast(state, "Notification settings saved.");
+  useFormToast(state, "Notification settings saved.", { errors: false }); // success: toast only; errors: inline below
   return (
     <form action={action} className="grid gap-4">
       {state.error && <Alert tone="error">{state.error}</Alert>}
-      {state.done && <Alert tone="success">Your notification settings have been saved.</Alert>}
       <Stagger className="grid gap-2.5" delay={0.1}>
         {rows.map((r) => {
           const Icon = ICON[r.code] ?? BellRing;
