@@ -16,6 +16,7 @@ import { getWallet } from "@/lib/wallet";
 import { AccountNav, type NavItem } from "./AccountNav";
 import { logoutAllAction, removeDeviceAction } from "./actions";
 import { ChangeEmailForm, ChangePasswordForm, DeleteAccountForm, ProfileForm, ResendVerification } from "./AccountForms";
+import { ConnectExtensionButton } from "./ConnectExtensionButton";
 
 export const metadata: Metadata = { title: "My account", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -135,6 +136,7 @@ export default async function AccountPage() {
             ))}
           </Stagger>
         )}
+        <ConnectExtensionButton />
         <form action={logoutAllAction} className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
           <span className="text-[13px] text-muted-foreground">Including this one. You&apos;ll need to sign in again.</span>
           <Button type="submit" variant="outline"><LogOut aria-hidden /> Sign out of all devices</Button>
