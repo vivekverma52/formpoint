@@ -68,7 +68,12 @@ export async function Footer() {
           ))}
         </div>
 
-        <p className={s.bottom}>© {new Date().getFullYear()} FormPoint. All rights reserved. Figures shown are sample data.</p>
+        <div className={s.bottom}>
+          <p>© {new Date().getFullYear()} FormPoint. All rights reserved. Figures shown are sample data.</p>
+          <nav className={s.legal} aria-label="Legal">
+            <Link href="/privacy">Privacy Policy</Link>
+          </nav>
+        </div>
       </div>
 
       {/* Large striped wordmark, edge to edge, showing only the top part of the letters (fading out at the

@@ -1,0 +1,20 @@
+.article h2 {
+  margin-bottom: 8px;
+  font-size: 1.1rem;
+}
+.article p {
+  margin-bottom: 8px;
+}
+.article p:last-child,
+.article ul:last-child {
+  margin-bottom: 0;
+}
+.article ul {
+  margin: 0 0 8px;
+  padding-left: 1.25em;
+  display: grid;
+  gap: 4px;
+}
+.article a {
+  text-decoration: underline;
+}
