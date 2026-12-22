@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Breadcrumbs, ChipLink, Container, PageHeader } from "@/components/ui";
+import { Breadcrumbs, ChipLink, Container } from "@/components/ui";
 import { SaveButton } from "@/components/shortlist/ShortlistControls";
+import { ToolHero } from "@/components/tools/ToolHero";
 import { searchColleges } from "@/lib/api";
 import { getRankedColleges } from "@/lib/content";
 import { STREAMS } from "@/lib/data/sample";
@@ -42,7 +43,13 @@ export default async function RankingsPage({ searchParams }: Props) {
   return (
     <Container>
       <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "Rankings" }]} />
-      <PageHeader eyebrow="Four agencies, one table" title={`Top ${stream} colleges 2026`} description="Every major ranking side by side, so you can see where agencies agree and where a college only looks good on one list." />
+      <ToolHero
+        icon="trophy"
+        eyebrow="Four agencies, one table"
+        title={<>Top {stream} colleges <em>2026</em></>}
+        description="Every major ranking side by side, so you can see where agencies agree and where a college only looks good on one list."
+        className={s.heroGap}
+      />
       <nav className={s.streams} aria-label="Stream">
         {STREAMS.map((x) => (
           <ChipLink key={x.key} href={x.key === "Engineering" ? "/rankings" : `/rankings?stream=${x.key}`} className={x.key === stream ? s.on : undefined}>{x.label}</ChipLink>

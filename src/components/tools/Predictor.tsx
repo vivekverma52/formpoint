@@ -10,6 +10,7 @@ import { CATEGORIES, CATEGORY_RELAX, chanceFor, chanceTrack, closingFor, JEE_CAN
 import type { Category, Chance, CutoffUnit, Exam, ExamKey, Ownership, Stream } from "@/lib/types";
 import type { PredictorConfigBundle } from "@/lib/backend/types";
 import { MarksCurve } from "./MarksCurve";
+import { ToolHero } from "./ToolHero";
 import s from "./Predictor.module.css";
 
 type RelaxTable = Record<Category, [number, number]>;
@@ -86,21 +87,18 @@ export function Predictor({ exams, colleges, predictorConfig }: { exams: Exam[];
 
   return (
     <div className={s.page}>
-      <header className={s.hero}>
-        <div className={s.heroText}>
-          <span className={s.eyebrow}><Icon name={mode === "rank" ? "calculator" : "target"} size={14} />{mode === "rank" ? "Rank predictor" : "College predictor"}</span>
-          <h1 className={s.title}>
-            {mode === "rank" ? <>Turn your marks into a <em>rank</em></> : <>Find colleges that match your <em>rank</em></>}
-          </h1>
-          <p className={s.lede}>
-            {mode === "rank"
-              ? "Estimate your JEE Main percentile and rank from expected marks, then see the colleges in reach."
-              : "Pick your exam and category, enter your rank, and see where you're Safe, Likely or a Reach against last year's cutoffs."}
-          </p>
-        </div>
-        <Segmented label="Predictor type" value={mode} onChange={(m) => setParam({ mode: m === "rank" ? "rank" : null })} className={s.modes}
-          options={[{ value: "college", label: "College predictor" }, { value: "rank", label: "Rank predictor" }]} />
-      </header>
+      <ToolHero
+        icon={mode === "rank" ? "calculator" : "target"}
+        eyebrow={mode === "rank" ? "Rank predictor" : "College predictor"}
+        title={mode === "rank" ? <>Turn your marks into a <em>rank</em></> : <>Find colleges that match your <em>rank</em></>}
+        description={mode === "rank"
+          ? "Estimate your JEE Main percentile and rank from expected marks, then see the colleges in reach."
+          : "Pick your exam and category, enter your rank, and see where you're Safe, Likely or a Reach against last year's cutoffs."}
+        right={
+          <Segmented label="Predictor type" value={mode} onChange={(m) => setParam({ mode: m === "rank" ? "rank" : null })} className={s.modes}
+            options={[{ value: "college", label: "College predictor" }, { value: "rank", label: "Rank predictor" }]} />
+        }
+      />
 
       {mode === "rank" ? (
         <RankMode jee={jee} marks={marks} setMarks={setMarks} onFind={(rank) => { setValue(String(rank)); setParam({ mode: null, exam: "JEE Main" }); }} />

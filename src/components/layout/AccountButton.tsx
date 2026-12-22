@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Bell, LayoutDashboard, LogOut, Shield, UserRound, Wallet } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { logoutAction } from "@/app/(auth)/actions";
+import { SESSION_CHANGED } from "@/lib/session-event";
 import { AuthModal } from "./AuthModal";
 import m from "./AccountMenu.module.css";
 import { NotificationBell } from "./NotificationBell";
@@ -33,7 +34,7 @@ export function AccountButton({ className }: { className?: string }) {
 
   useEffect(() => {
     let live = true;
-    fetch("/api/session", { cache: "no-store" })
+    const load = () => fetch("/api/session", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : { signedIn: false }))
       .then((d: { signedIn?: boolean; roles?: string[] }) => {
         if (!live) return;
@@ -41,7 +42,9 @@ export function AccountButton({ className }: { className?: string }) {
         setRoles(d.roles ?? []);
       })
       .catch(() => undefined);
-    return () => { live = false; };
+    load();
+    window.addEventListener(SESSION_CHANGED, load);
+    return () => { live = false; window.removeEventListener(SESSION_CHANGED, load); };
   }, [pathname]);
 
   // Profile completion for the ring: on sign-in, on navigation, and after each profile save.

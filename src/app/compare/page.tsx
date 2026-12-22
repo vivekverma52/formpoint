@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Breadcrumbs, Container, EmptyState, Icon, PageHeader } from "@/components/ui";
+import { Breadcrumbs, Container, EmptyState, Icon } from "@/components/ui";
 import {
   directoryCollegeHref, getCollegeCourses, getCollegePlacements, getCollegeRankings, getDirectoryCollege,
   ownershipLabel, searchDirectory, typeLabel,
@@ -8,6 +8,7 @@ import {
 } from "@/lib/directory";
 import type { CollegeDetail } from "@/lib/backend/types";
 import { rupees } from "@/lib/format";
+import { ToolHero } from "@/components/tools/ToolHero";
 import s from "./compare.module.css";
 
 export const metadata: Metadata = {
@@ -92,10 +93,13 @@ export default async function ComparePage({ searchParams }: Props) {
   return (
     <Container>
       <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "Compare" }]} />
-      <PageHeader
+      <ToolHero
+        icon="compare"
         eyebrow="Tools · live directory"
-        title="Compare colleges"
+        title={<>Compare colleges, <em>side by side</em></>}
         description="Search the real 88,000+ college directory and pick up to three. Fee and placement rows read “Not available yet” until that college publishes the figure — never a guess."
+        right={<span className={s.slots}>{items.length} / {MAX_COMPARE} slots</span>}
+        className={s.heroGap}
       />
 
       <form action="/compare" method="get" className={s.search} role="search">
@@ -112,11 +116,11 @@ export default async function ComparePage({ searchParams }: Props) {
               <li key={c.id}>
                 <span>{c.name} <span className="mute">· {[c.districtName, c.stateName].filter(Boolean).join(", ")}</span></span>
                 {ids.includes(c.id) ? (
-                  <Link href={idsHref(ids, { remove: c.id }, q)}>Remove</Link>
+                  <Link href={idsHref(ids, { remove: c.id }, q)} className={s.remove}>Remove</Link>
                 ) : ids.length >= MAX_COMPARE ? (
                   <span className="mute">Slots full</span>
                 ) : (
-                  <Link href={idsHref(ids, { add: c.id }, q)}>Add to compare</Link>
+                  <Link href={idsHref(ids, { add: c.id }, q)} className={s.add}>Add to compare</Link>
                 )}
               </li>
             ))}
