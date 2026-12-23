@@ -54,7 +54,7 @@ export async function updateProfileAction(_prev: FormState, fd: FormData): Promi
   try {
     await backendFetch("auth", "/account/me", { method: "PUT", body, token: t });
   } catch (e) { return fail(e, "Couldn't save your details."); }
-  revalidatePath("/account");
+  revalidatePath("/profile/account");
   return { done: true };
 }
 
@@ -106,7 +106,7 @@ export async function removeDeviceAction(fd: FormData): Promise<void> {
   const id = str(fd, "id");
   if (!id) return;
   await backendFetch("auth", `/account/devices/${encodeURIComponent(id)}`, { method: "DELETE", token: await token() }).catch(() => undefined);
-  revalidatePath("/account");
+  revalidatePath("/profile/account");
 }
 
 export async function logoutAllAction(): Promise<void> {

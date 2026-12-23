@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Bell, LayoutDashboard, LogOut, Shield, UserRound, Wallet } from "lucide-react";
+import { Bell, LayoutDashboard, LogOut, Settings, Shield, UserRound, Wallet } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { logoutAction } from "@/app/(auth)/actions";
 import { SESSION_CHANGED } from "@/lib/session-event";
@@ -78,7 +78,7 @@ export function AccountButton({ className }: { className?: string }) {
   const onSignedIn = useCallback(() => {
     setOpen(false);
     setSignedIn(true);
-    // Everyone lands on their home after signing in: a student on the account Overview, an admin or
+    // Everyone lands on their home after signing in: a student on My profile, an admin or
     // college admin on their console (same targets as defaultLanding on the /login page).
     fetch("/api/session", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
@@ -87,9 +87,9 @@ export function AccountButton({ className }: { className?: string }) {
         setRoles(rs);
         if (rs.some((r) => PLATFORM_ADMIN_ROLES.includes(r))) router.push("/admin");
         else if (rs.some((r) => COLLEGE_ADMIN_ROLES.includes(r))) router.push("/college-admin");
-        else router.push("/account");
+        else router.push("/profile");
       })
-      .catch(() => router.push("/account"));
+      .catch(() => router.push("/profile"));
   }, [router]);
 
   if (signedIn) {
@@ -98,17 +98,10 @@ export function AccountButton({ className }: { className?: string }) {
       <>
         <NotificationBell />
         <span className={m.wrap} ref={menuRef}>
-          {/* Avatar with the completion arc and the % underneath; opens the account menu. */}
+          {/* 3D avatar; opens the account menu (profile completion is shown inside the menu). */}
           <button type="button" className={className} data-signed-in aria-label={label} title={label}
             aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>
-            <span data-ring data-full={percent !== null && percent >= 100 ? true : undefined} style={{ "--p": percent ?? 0 } as React.CSSProperties} aria-hidden>
-              <span data-face>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                  <circle cx="12" cy="7.5" r="4.5" /><path d="M3.5 21c0-4.7 3.8-8 8.5-8s8.5 3.3 8.5 8z" />
-                </svg>
-              </span>
-            </span>
-            {percent !== null && <span data-pct aria-hidden>{percent}%</span>}
+            <span data-avatar aria-hidden><Avatar3D /></span>
           </button>
           {menuOpen && (
             <div className={m.menu} role="menu" aria-label="My account">
@@ -134,13 +127,13 @@ export function AccountButton({ className }: { className?: string }) {
                 </>
               )}
               {isCollegeAdmin ? (
-                // /account is the student self-service page (blocked for this role by middleware anyway) — a
+                // Account settings are the student self-service page (blocked for this role by middleware anyway) — a
                 // college admin's equivalent "my data, with an update button" is their institution's own profile.
                 <Link href="/college-admin/profile" className={m.item} role="menuitem"><LayoutDashboard aria-hidden />College profile</Link>
               ) : !isPlatformAdmin && (
                 // A platform admin manages *other* accounts from the admin console above; there's no separate
                 // self-service "my account" page for them yet, so this item is student-only.
-                <Link href="/account" className={m.item} role="menuitem"><LayoutDashboard aria-hidden />My account</Link>
+                <Link href="/profile/account" className={m.item} role="menuitem"><Settings aria-hidden />Account settings</Link>
               )}
               {!isPlatformAdmin && !isCollegeAdmin && (
                 <>
@@ -164,5 +157,45 @@ export function AccountButton({ className }: { className?: string }) {
       <button type="button" className={className} onClick={() => setOpen(true)} aria-haspopup="dialog">Login</button>
       {open && <AuthModal open={open} next="/" onClose={close} onSignedIn={onSignedIn} />}
     </>
+  );
+}
+
+/** Shaded "3D" avatar: a glossy disc with a lit head and shoulders. Gradient ids are fixed: only one avatar renders. */
+function Avatar3D() {
+  return (
+    <svg width="42" height="42" viewBox="0 0 42 42" aria-hidden>
+      <defs>
+        <radialGradient id="av-bg" cx="35%" cy="28%" r="80%">
+          <stop offset="0" stopColor="#c7d7ff" /><stop offset=".55" stopColor="#6d8dff" /><stop offset="1" stopColor="#3b4fd8" />
+        </radialGradient>
+        <radialGradient id="av-skin" cx="38%" cy="32%" r="75%">
+          <stop offset="0" stopColor="#ffe3cc" /><stop offset=".6" stopColor="#f2b48c" /><stop offset="1" stopColor="#c9835a" />
+        </radialGradient>
+        <linearGradient id="av-hair" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#4a3b36" /><stop offset="1" stopColor="#1f1715" />
+        </linearGradient>
+        <radialGradient id="av-shirt" cx="40%" cy="20%" r="90%">
+          <stop offset="0" stopColor="#ffb08a" /><stop offset=".55" stopColor="#ff7a45" /><stop offset="1" stopColor="#d9531f" />
+        </radialGradient>
+        <linearGradient id="av-gloss" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity=".55" /><stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+        <clipPath id="av-clip"><circle cx="21" cy="21" r="20" /></clipPath>
+      </defs>
+      <circle cx="21" cy="21" r="20" fill="url(#av-bg)" />
+      <g clipPath="url(#av-clip)">
+        {/* shoulders, then neck shadow */}
+        <path d="M5 44c0-9 7-14.5 16-14.5S37 35 37 44z" fill="url(#av-shirt)" />
+        <path d="M17.5 26h7v4.5c-1 1.6-6 1.6-7 0z" fill="#c9835a" />
+        {/* head, ears and hair */}
+        <ellipse cx="12.6" cy="19" rx="1.6" ry="2.2" fill="#e5a07a" />
+        <ellipse cx="29.4" cy="19" rx="1.6" ry="2.2" fill="#e5a07a" />
+        <ellipse cx="21" cy="18.5" rx="8.2" ry="9" fill="url(#av-skin)" />
+        <path d="M12.6 17.5c-.4-6 3.6-9.6 8.6-9.6 5.2 0 8.8 3.4 8.2 9.4-1.6-3-4.4-4.6-8.4-4.6-4 0-6.8 1.6-8.4 4.8z" fill="url(#av-hair)" />
+        <ellipse cx="18" cy="15.5" rx="3" ry="1.6" fill="#fff" opacity=".35" />
+      </g>
+      <ellipse cx="21" cy="9.5" rx="14" ry="8" fill="url(#av-gloss)" />
+      <circle cx="21" cy="21" r="19.5" fill="none" stroke="#fff" strokeOpacity=".7" />
+    </svg>
   );
 }

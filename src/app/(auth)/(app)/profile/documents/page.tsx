@@ -95,7 +95,7 @@ export default async function DocumentsPage({ searchParams }: Props) {
               <option value="" disabled>Choose an exam</option>
               {[...exams].sort((a, b) => examName(a).localeCompare(examName(b))).map((e) => <option key={e.code} value={e.code}>{examName(e)}</option>)}
             </select>
-            <Button type="submit" variant="outline"><ScanSearch aria-hidden /> Check</Button>
+            <Button type="submit" variant="secondary"><ScanSearch aria-hidden /> Check</Button>
           </form>
 
           {code && !exam && <Alert tone="warning">This exam&apos;s document rules couldn&apos;t be loaded right now.</Alert>}

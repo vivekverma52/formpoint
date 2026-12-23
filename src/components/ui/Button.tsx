@@ -4,7 +4,11 @@ import { cx } from "@/lib/cx";
 import { Icon, type IconName } from "./Icon";
 import s from "./Button.module.css";
 
-export type ButtonVariant = "primary" | "success" | "solid" | "outline" | "ghost" | "danger";
+/**
+ * primary, secondary and ghost are the three button types (landing page and signed-in area use only these).
+ * success, solid, outline and danger are older variants other pages still use.
+ */
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "success" | "solid" | "outline" | "danger";
 export type ButtonSize = "sm" | "md" | "lg";
 
 interface Common {

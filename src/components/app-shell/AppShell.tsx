@@ -1,5 +1,5 @@
 "use client";
-import { Bell, ChevronRight, Compass, Gift, LayoutDashboard, LogOut, Settings2, ShieldCheck, UserRound, Wallet } from "lucide-react";
+import { Bell, ChevronRight, Compass, Gift, LogOut, Settings2, ShieldCheck, UserRound, Wallet } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -25,7 +25,6 @@ export function AppShell({ user, percent, points, bonusEarned, children }: {
 }) {
   const path = usePathname();
   const nav: NavItem[] = [
-    { href: "/account", label: "Overview", icon: LayoutDashboard, match: (p) => p === "/account" },
     { href: "/profile", label: "My profile", icon: UserRound, match: (p) => p === "/profile" || p.startsWith("/profile/"), badge: percent !== null && percent < 100 ? `${percent}%` : null },
     { href: "/wallet", label: "Wallet", icon: Wallet, match: (p) => p.startsWith("/wallet"), badge: points !== null ? `${points.toLocaleString("en-IN")} pts` : null },
     { href: "/notifications", label: "Notifications", icon: Bell, match: (p) => p.startsWith("/notifications") },

@@ -23,7 +23,7 @@ export function CourseTabs({ tabs }: { tabs: CourseTab[] }) {
               aria-controls={`${id}-panel`} onClick={() => setActive(t.key)}>{t.key}</Chip>
           ))}
         </div>
-        {current && <Button size="sm" href={current.href} iconRight="arrowRight">See all {current.key}</Button>}
+        {current && <Button variant="secondary" size="sm" href={current.href} iconRight="arrowRight">See all {current.key}</Button>}
       </div>
       {tabs.map((t) => (
         <div key={t.key} id={t.key === active ? `${id}-panel` : undefined} role="tabpanel" aria-labelledby={tid(t.key)} hidden={t.key !== active}>

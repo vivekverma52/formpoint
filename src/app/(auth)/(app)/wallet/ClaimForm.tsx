@@ -15,7 +15,7 @@ type Opt = { value: string; label: string; disabled?: boolean };
 
 function Submit() {
   const { pending } = useFormStatus();
-  return <Button type="submit" loading={pending}>{!pending && <Send aria-hidden />}Submit for review</Button>;
+  return <Button variant="primary" type="submit" loading={pending}>{!pending && <Send aria-hidden />}Submit for review</Button>;
 }
 
 /** Claim reward points for a submitted government exam form, with the confirmation page as proof. */
@@ -48,7 +48,7 @@ export function ClaimForm({ exams, documents }: { exams: Opt[]; documents: Opt[]
       )}
       {usable.length === 0 && <p className="m-0 text-[13px] text-muted-foreground">Claims open as soon as exams are enabled for rewards.</p>}
       <div className="flex justify-end border-t border-border pt-4">
-        {documents.length > 0 && usable.length > 0 ? <Submit /> : <Button type="button" disabled><Send aria-hidden />Submit for review</Button>}
+        {documents.length > 0 && usable.length > 0 ? <Submit /> : <Button variant="primary" type="button" disabled><Send aria-hidden />Submit for review</Button>}
       </div>
     </form>
   );

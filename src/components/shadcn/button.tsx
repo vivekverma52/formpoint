@@ -10,11 +10,14 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
+        /* The three button types (signed-in area and landing page): primary = the main action, secondary = everything
+           else, ghost = quiet toolbar/icon actions. The variants after these are older ones other areas still use. */
+        primary: "rounded-full bg-primary text-primary-foreground shadow-sm hover:brightness-110 hover:shadow-md hover:shadow-primary/25",
+        secondary: "rounded-full border border-input bg-card text-foreground shadow-xs hover:border-primary/50 hover:bg-muted",
         default: "bg-primary text-primary-foreground shadow-sm hover:brightness-110 hover:shadow-md hover:shadow-primary/25",
         brand: "bg-brand text-white shadow-md shadow-brand-violet/25 hover:shadow-lg hover:shadow-brand-violet/35 hover:brightness-110",
         destructive: "bg-destructive text-white shadow-sm hover:brightness-110",
         outline: "border border-input bg-card text-foreground shadow-xs hover:border-primary/50 hover:bg-muted",
-        secondary: "bg-muted text-foreground hover:bg-muted/70",
         ghost: "text-soft hover:bg-muted hover:text-foreground",
         link: "h-auto px-0 text-primary underline-offset-4 hover:underline",
       },

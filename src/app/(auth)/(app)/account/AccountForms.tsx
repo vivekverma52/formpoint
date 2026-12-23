@@ -13,9 +13,9 @@ import { changeEmailAction, changePasswordAction, requestDeletionAction, resendV
 
 const initial: FormState = {};
 
-function Submit({ children, variant = "default", icon }: { children: string; variant?: ButtonProps["variant"]; icon?: React.ReactNode }) {
+function Submit({ children, variant = "primary", icon, className }: { children: string; variant?: ButtonProps["variant"]; icon?: React.ReactNode; className?: string }) {
   const { pending } = useFormStatus();
-  return <Button type="submit" variant={variant} loading={pending}>{!pending && icon}{children}</Button>;
+  return <Button type="submit" variant={variant} loading={pending} className={className}>{!pending && icon}{children}</Button>;
 }
 
 /** Success is announced by a toast only; an error shows inline above the form (and stays until the next try). */
@@ -80,7 +80,7 @@ export function ResendVerification() {
           : state.error ? <span className="font-medium text-destructive" role="alert">{state.error}</span>
           : <span className="text-soft">Verify your email so colleges and exam updates reach you.</span>}
       </span>
-      <Submit variant="outline" icon={<Send aria-hidden />}>Resend verification email</Submit>
+      <Submit variant="secondary" icon={<Send aria-hidden />}>Resend verification email</Submit>
     </form>
   );
 }
@@ -102,7 +102,7 @@ function Reveal({ open, onOpen, label, icon, children }: { open: boolean; onOpen
   }, [open]);
   return (
     <div ref={box}>
-      {open ? children : <div className="flex justify-end"><Button type="button" variant="outline" onClick={onOpen}>{icon}{label}</Button></div>}
+      {open ? children : <div className="flex justify-end"><Button type="button" variant="secondary" onClick={onOpen}>{icon}{label}</Button></div>}
     </div>
   );
 }
@@ -123,7 +123,7 @@ export function ChangeEmailForm() {
           </div>
           <div className={footer}>
             <Button type="button" variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
-            <Submit variant="outline" icon={<Mail aria-hidden />}>Change email</Submit>
+            <Submit variant="secondary" icon={<Mail aria-hidden />}>Change email</Submit>
           </div>
         </form>
       </Reveal>
@@ -148,7 +148,7 @@ export function ChangePasswordForm() {
           </div>
           <div className={footer}>
             <Button type="button" variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
-            <Submit variant="outline" icon={<KeyRound aria-hidden />}>Change password</Submit>
+            <Submit variant="secondary" icon={<KeyRound aria-hidden />}>Change password</Submit>
           </div>
         </form>
       </Reveal>
@@ -166,7 +166,7 @@ export function DeleteAccountForm() {
         <Input name="reason" label="Why are you leaving? (optional)" maxLength={500} />
         <Input name="confirmText" label='Type "DELETE" to confirm' autoComplete="off" error={state.fieldErrors?.confirmText} />
       </div>
-      <div className="flex justify-end"><Submit variant="destructive" icon={<Trash2 aria-hidden />}>Request account deletion</Submit></div>
+      <div className="flex justify-end"><Submit variant="secondary" className="border-destructive/40 text-destructive hover:border-destructive hover:bg-destructive/8" icon={<Trash2 aria-hidden />}>Request account deletion</Submit></div>
     </form>
   );
 }

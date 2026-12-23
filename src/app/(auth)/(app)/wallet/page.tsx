@@ -47,32 +47,33 @@ export default async function WalletPage() {
 
       {/* ---------- Balance ---------- */}
       <FadeIn delay={0.05}>
-        <section aria-labelledby="balance-title" className="relative overflow-hidden rounded-3xl bg-brand p-6 text-white shadow-[0_24px_60px_-24px_rgb(124_58_237/0.6)] sm:p-8">
-          <div className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-white/10 blur-2xl" aria-hidden />
-          <div className="pointer-events-none absolute -bottom-28 left-1/3 size-64 rounded-full bg-black/10 blur-2xl" aria-hidden />
-          <div className="pointer-events-none absolute top-6 right-6 opacity-20 sm:top-8 sm:right-8" aria-hidden><WalletIcon className="size-24 sm:size-28" strokeWidth={1.2} /></div>
+        <section aria-labelledby="balance-title" className="relative overflow-hidden rounded-3xl border border-border bg-card p-6 text-foreground sm:p-8">
+          {/* Same light card as the profile completion meter: soft brand glow over a faint grid. */}
+          <div className="glow pointer-events-none absolute inset-0" aria-hidden />
+          <div className="grid-texture pointer-events-none absolute inset-0" aria-hidden />
+          <div className="pointer-events-none absolute top-6 right-6 text-brand-violet opacity-15 sm:top-8 sm:right-8" aria-hidden><WalletIcon className="size-24 sm:size-28" strokeWidth={1.2} /></div>
           <h2 id="balance-title" className="sr-only">Your balance</h2>
           <div className="relative grid gap-6">
             <div>
-              <p className="m-0 flex items-center gap-2 text-sm font-medium text-white/80"><Sparkles className="size-4" aria-hidden /> Points balance</p>
+              <p className="m-0 flex items-center gap-2 text-sm font-medium text-muted-foreground"><Sparkles className="size-4 text-brand-violet" aria-hidden /> Points balance</p>
               {wallet ? (
                 <>
                   <p className="m-0 mt-2 flex items-baseline gap-2">
-                    <CountUp value={wallet.pointsBalance} className="text-[clamp(44px,7vw,64px)] leading-none font-bold tracking-tight" />
-                    <span className="text-lg font-semibold text-white/80">points</span>
+                    <CountUp value={wallet.pointsBalance} className="text-[clamp(44px,7vw,64px)] leading-none font-bold tracking-tight text-foreground tabular-nums" />
+                    <span className="text-lg font-semibold text-muted-foreground">points</span>
                   </p>
-                  <p className="m-0 mt-2 text-[15px] text-white/85">Worth <b className="text-white">{rupees(wallet.pointsValueInrPaise)}</b> off college registration fees.</p>
+                  <p className="m-0 mt-2 text-[15px] text-muted-foreground">Worth <b className="text-foreground">{rupees(wallet.pointsValueInrPaise)}</b> off college registration fees.</p>
                 </>
-              ) : <p className="m-0 mt-2 text-[15px] text-white/85">Your wallet isn&apos;t available yet. Points you earn will appear here.</p>}
+              ) : <p className="m-0 mt-2 text-[15px] text-muted-foreground">Your wallet isn&apos;t available yet. Points you earn will appear here.</p>}
             </div>
             {txRes && (
               <dl className="m-0 grid max-w-md grid-cols-3 gap-2">
                 {[["Earned", earned, ArrowDownLeft], ["Used", used, ArrowUpRight], ["Activity", tx.length, History]].map(([k, v, Icon]) => {
                   const I = Icon as LucideIcon;
                   return (
-                    <div key={k as string} className="rounded-2xl bg-white/12 px-3 py-2.5 ring-1 ring-white/15 backdrop-blur-sm">
-                      <dt className="flex items-center gap-1 text-[11px] font-semibold tracking-wide text-white/75 uppercase"><I className="size-3" aria-hidden />{k as string}</dt>
-                      <dd className="m-0 mt-0.5 text-lg font-bold tabular-nums">{(v as number).toLocaleString("en-IN")}</dd>
+                    <div key={k as string} className="rounded-2xl border border-border bg-background/70 px-3 py-2.5 backdrop-blur-sm">
+                      <dt className="flex items-center gap-1 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase"><I className="size-3 text-brand-violet" aria-hidden />{k as string}</dt>
+                      <dd className="m-0 mt-0.5 text-lg font-bold text-foreground tabular-nums">{(v as number).toLocaleString("en-IN")}</dd>
                     </div>
                   );
                 })}

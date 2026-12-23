@@ -76,13 +76,13 @@ export function StatusView({ id, initial }: { id: string; initial: ApplicationSt
           <div className="mt-2 flex flex-wrap justify-center gap-2.5">
             {st.receiptAvailable && (
               // Plain link through the /api proxy (adds the session); the PDF opens or downloads.
-              <Button asChild>
+              <Button variant="primary" asChild>
                 <a href={`/api/applications/${encodeURIComponent(id)}/receipt`} download={`FormPoint-receipt-${st.applicationNo ?? id}.pdf`}><Download aria-hidden /> Download receipt (PDF)</a>
               </Button>
             )}
             {done && !st.receiptAvailable && <span className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" aria-hidden /> Your receipt is being prepared…</span>}
-            {gaveUp && <Button variant="outline" onClick={() => { polls.current = 0; setGaveUp(false); }}><RefreshCw aria-hidden /> Check again</Button>}
-            <ButtonLink href="/directory" variant="outline"><Compass aria-hidden /> Browse more colleges</ButtonLink>
+            {gaveUp && <Button variant="secondary" onClick={() => { polls.current = 0; setGaveUp(false); }}><RefreshCw aria-hidden /> Check again</Button>}
+            <ButtonLink href="/directory" variant="secondary"><Compass aria-hidden /> Browse more colleges</ButtonLink>
           </div>
         </CardContent>
       </Card>

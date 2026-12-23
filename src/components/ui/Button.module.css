@@ -15,6 +15,9 @@
 .lg { padding: 12px 20px; font-size: 15px; min-height: 46px; }
 .full { width: 100%; }
 
+/* secondary: outlined, full-strength text (the outline variant below is its older, softer form). */
+.secondary { --_fg: var(--paper); --_bd: var(--line-2); font-weight: 600; }
+.secondary:hover:not(:disabled) { --_bg: var(--panel-2); --_bd: color-mix(in srgb, var(--blue) 45%, var(--line-2)); }
 .outline:hover:not(:disabled) { --_bg: var(--panel-2); --_bd: var(--line-2); }
 .ghost { --_bd: transparent; }
 .ghost:hover:not(:disabled) { --_bg: var(--panel-2); }

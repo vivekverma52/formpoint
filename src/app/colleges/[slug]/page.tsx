@@ -4,7 +4,6 @@ import { ListingView, listingTitle } from "@/components/college/ListingView";
 import { searchColleges } from "@/lib/api";
 import { parseFilters } from "@/lib/filters";
 import { allSeoCombos, MIN_RESULTS_TO_INDEX, parseSeoSlug, seoSlug } from "@/lib/seo-paths";
-import { breadcrumbJsonLd } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -41,14 +40,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function SeoListingPage({ params }: Props) {
-  const { slug } = await params;
-  const r = await resolve(slug);
+  const r = await resolve((await params).slug);
   if (!r) notFound();
-  const crumbs = breadcrumbJsonLd([{ name: "Home", href: "/" }, { name: "Colleges", href: "/colleges" }, { name: listingTitle(r.seo), href: `/colleges/${slug}` }]);
-  return (
-    <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbs) }} />
-      <ListingView filters={r.filters} seed={r.seo} />
-    </>
-  );
+  // ListingView's breadcrumbs emit the BreadcrumbList JSON-LD.
+  return <ListingView filters={r.filters} seed={r.seo} />;
 }

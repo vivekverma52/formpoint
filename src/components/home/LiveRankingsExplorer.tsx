@@ -163,13 +163,13 @@ export function LiveRankingsExplorer({ initial, initialHasNext, streams, states 
         {state === "error" && (
           <div className={s.empty}>
             <p>Rankings couldn&apos;t be loaded just now.</p>
-            <Button size="sm" onClick={() => setF((p) => ({ ...p }))}>Try again</Button>
+            <Button variant="secondary" size="sm" onClick={() => setF((p) => ({ ...p }))}>Try again</Button>
           </div>
         )}
         {state !== "error" && shown.length === 0 && (
           <div className={s.empty}>
             <p>No ranked colleges match these filters.</p>
-            <Button size="sm" onClick={clearAll}>Clear all filters</Button>
+            <Button variant="secondary" size="sm" onClick={clearAll}>Clear all filters</Button>
           </div>
         )}
       </div>

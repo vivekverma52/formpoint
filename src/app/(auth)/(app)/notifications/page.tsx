@@ -103,8 +103,8 @@ export default async function NotificationsPage({ searchParams }: Props) {
 
       {(page > 1 || more) && (
         <nav className="flex items-center justify-between" aria-label="More notifications">
-          {page > 1 ? <ButtonLink href={href({ page: page - 1 })} variant="outline" size="sm"><ChevronLeft aria-hidden /> Newer</ButtonLink> : <span />}
-          {more && <ButtonLink href={href({ page: page + 1 })} variant="outline" size="sm">Older <ChevronRight aria-hidden /></ButtonLink>}
+          {page > 1 ? <ButtonLink href={href({ page: page - 1 })} variant="secondary" size="sm"><ChevronLeft aria-hidden /> Newer</ButtonLink> : <span />}
+          {more && <ButtonLink href={href({ page: page + 1 })} variant="secondary" size="sm">Older <ChevronRight aria-hidden /></ButtonLink>}
         </nav>
       )}
     </div>

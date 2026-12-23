@@ -12,8 +12,14 @@ import s from "../exams.module.css";
 
 type Props = { params: Promise<{ code: string }> };
 
-// Rendered per request (its data is cached for a minute in lib/exams.ts). Don't add generateStaticParams here: the root
-// layout reads request headers, so an exam page built on demand fails with a 500 in production.
+/** ISR: none are built ahead (keeps the build fast); each exam page is built on its first visit, then served from
+ * cache and rebuilt in the background at most every minute, matching how fresh lib/exams.ts keeps form dates.
+ * This only works because the root layout reads no request headers or cookies. */
+export const revalidate = 60;
+export const dynamicParams = true;
+export async function generateStaticParams(): Promise<{ code: string }[]> {
+  return [];
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { code } = await params;

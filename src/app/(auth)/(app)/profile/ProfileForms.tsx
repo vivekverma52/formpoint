@@ -26,12 +26,13 @@ const ref = (list: RefOption[]): Opt[] => list.map((r) => ({ value: r.code, labe
 const idFor = (list: RefOption[], id: string | null | undefined, name: string | null | undefined) =>
   id || (name ? list.find((r) => r.name.trim().toLowerCase() === name.trim().toLowerCase())?.code : undefined) || null;
 
-const grid2 = "grid gap-4 sm:grid-cols-2";
-const grid3 = "grid gap-4 sm:grid-cols-2 lg:grid-cols-3";
+/** Every profile field sits on this one grid (3 columns on desktop, 2 on tablets, 1 on phones), so all fields are the
+ * same width and line up across sections and tabs. A section's fields flow through one grid; don't mix in 2-column rows. */
+const fields = "grid gap-4 sm:grid-cols-2 lg:grid-cols-3";
 const formCls = "grid gap-7";
 
 function Save({ children = "Save", pending }: { children?: string; pending: boolean }) {
-  return <Button type="submit" loading={pending} size="lg">{!pending && <SaveIcon aria-hidden />}{children}</Button>;
+  return <Button variant="primary" type="submit" loading={pending} size="lg">{!pending && <SaveIcon aria-hidden />}{children}</Button>;
 }
 
 /** Form footer: a hairline, an optional note, the submit button on the right. */
@@ -74,19 +75,15 @@ export function PersonalForm({ p, states, categories }: { p: AutofillProfile | n
         {saved.guessed && (
           <Alert tone="info">We&apos;ve split your saved name, <b>{p?.fullName}</b>, into first, middle and last name. Check it and save.</Alert>
         )}
-        <div className={grid3}>
+        <div className={fields}>
           <Input name="firstName" label="First name" hint="As on your Class 10 marksheet." autoComplete="given-name" maxLength={50}
             defaultValue={saved.first} error={f.firstName} />
           <Input name="middleName" label="Middle name (optional)" autoComplete="additional-name" maxLength={50}
             defaultValue={saved.middle} error={f.middleName} />
           <Input name="lastName" label="Last name (optional)" hint="Leave blank if you have only one name." autoComplete="family-name" maxLength={50}
             defaultValue={saved.last} error={f.lastName} />
-        </div>
-        <div className={grid2}>
           <Input name="fatherName" label="Father's name" maxLength={100} defaultValue={p?.fatherName ?? ""} error={f.fatherName} />
           <Input name="motherName" label="Mother's name" maxLength={100} defaultValue={p?.motherName ?? ""} error={f.motherName} />
-        </div>
-        <div className={grid3}>
           <Input name="dateOfBirth" type="date" label="Date of birth" autoComplete="bday" defaultValue={p?.dateOfBirth ?? ""} error={f.dateOfBirth} />
           <Select name="gender" label="Gender" options={pick("Select", withCurrent(GENDER, p?.gender))} defaultValue={p?.gender ?? ""} error={f.gender} />
           <Select name="bloodGroup" label="Blood group" options={pick("Select", withCurrent(BLOOD_GROUP, p?.bloodGroup))} defaultValue={p?.bloodGroup ?? ""} error={f.bloodGroup} />
@@ -94,40 +91,36 @@ export function PersonalForm({ p, states, categories }: { p: AutofillProfile | n
       </FieldGroup>
 
       <FieldGroup title="Category and reservation" icon={<HeartHandshake />}>
-        <div className={grid2}>
+        <div className={fields}>
           {categories.length
             ? <Select name="categoryCode" label="Category" options={pick("Select", withCurrent(ref(categories), p?.categoryCode))} defaultValue={p?.categoryCode ?? ""} error={f.categoryCode} />
             : <Input name="categoryCode" label="Category" placeholder="e.g. GEN, OBC-NCL, SC, ST, EWS" defaultValue={p?.categoryCode ?? ""} error={f.categoryCode} />}
           <Input name="subCategory" label="Sub-category (if any)" defaultValue={p?.subCategory ?? ""} error={f.subCategory} />
-        </div>
-        <Checkbox name="isPwd" checked={pwd} onChange={(e) => setPwd(e.target.checked)} label="I am a person with a disability (PwD)"
-          description="Many exams have reserved seats and fee waivers for PwD candidates." />
-        <AnimatePresence initial={false}>
-          {pwd && (
-            <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
-              <div className={grid2}>
-                <Input name="pwdType" label="Type of disability" defaultValue={p?.pwdType ?? ""} error={f.pwdType} />
-                <Input name="pwdPercent" type="number" inputMode="decimal" min={0} max={100} label="Disability percentage" defaultValue={p?.pwdPercent ?? ""} error={f.pwdPercent} />
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-        <div className={grid3}>
           {states.length
             ? <Select name="domicileStateCode" label="Domicile state" options={pick("Select", withCurrent(ref(states), p?.domicileStateCode))} defaultValue={p?.domicileStateCode ?? ""} error={f.domicileStateCode} />
             : <Input name="domicileStateCode" label="Domicile state code" defaultValue={p?.domicileStateCode ?? ""} error={f.domicileStateCode} />}
           <Select name="religion" label="Religion" options={pick("Select", withCurrent(RELIGION, p?.religion))} defaultValue={p?.religion ?? ""} error={f.religion} />
           <Input name="minorityStatus" label="Minority status (if any)" defaultValue={p?.minorityStatus ?? ""} error={f.minorityStatus} />
         </div>
+        <Checkbox name="isPwd" checked={pwd} onChange={(e) => setPwd(e.target.checked)} label="I am a person with a disability (PwD)"
+          description="Many exams have reserved seats and fee waivers for PwD candidates." />
+        <AnimatePresence initial={false}>
+          {pwd && (
+            <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
+              <div className={fields}>
+                <Input name="pwdType" label="Type of disability" defaultValue={p?.pwdType ?? ""} error={f.pwdType} />
+                <Input name="pwdPercent" type="number" inputMode="decimal" min={0} max={100} label="Disability percentage" defaultValue={p?.pwdPercent ?? ""} error={f.pwdPercent} />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </FieldGroup>
 
       <FieldGroup title="Other details" icon={<IdCard />}>
-        <div className={grid3}>
+        <div className={fields}>
           <Input name="panNumber" label="PAN (optional)" autoCapitalize="characters" maxLength={10} defaultValue={p?.panNumber ?? ""} error={f.panNumber} />
           <Input name="dlNumber" label="Driving licence (optional)" autoCapitalize="characters" maxLength={20} defaultValue={p?.dlNumber ?? ""} error={f.dlNumber} />
           <Select name="maritalStatus" label="Marital status" options={pick("Select", withCurrent(MARITAL_STATUS, p?.maritalStatus))} defaultValue={p?.maritalStatus ?? ""} error={f.maritalStatus} />
-        </div>
-        <div className={grid2}>
           <Input name="parentAltPhone" type="tel" inputMode="tel" label="Parent's mobile number" placeholder="98765 43210" defaultValue={p?.parentAltPhone ?? ""} error={f.parentAltPhone} />
           <Input name="annualFamilyIncomeInr" type="number" inputMode="numeric" min={0} label="Annual family income (₹)" defaultValue={p?.annualFamilyIncomeInr ?? ""} error={f.annualFamilyIncomeInr} />
         </div>
@@ -193,22 +186,18 @@ export function AddressForm({ type, a, states, copyFrom }: { type: AddressType; 
       <Status state={state} success={both ? "Saved as both your permanent and correspondence address." : "Address saved."} />
       {copyFrom && (
         <div>
-          <Button type="button" variant="outline" size="sm" onClick={copy} className="rounded-full"><Copy aria-hidden /> Same as permanent address</Button>
+          <Button type="button" variant="secondary" size="sm" onClick={copy} className="rounded-full"><Copy aria-hidden /> Same as permanent address</Button>
         </div>
       )}
       {/* Keyed so a copied or newly saved address re-fills the fields; the form and its status stay mounted. */}
       <Fragment key={formKey}>
         <Input name="line1" label="House no., building, street" autoComplete="address-line1" defaultValue={vals?.line1 ?? ""} error={f.line1} />
         <Input name="line2" label="Area, locality (optional)" autoComplete="address-line2" defaultValue={vals?.line2 ?? ""} error={f.line2} />
-        <div className={grid2}>
+        <div className={fields}>
           <Input name="village" label="Village (optional)" defaultValue={vals?.village ?? ""} error={f.village} />
           <Input name="taluka" label="Taluka / tehsil (optional)" defaultValue={vals?.taluka ?? ""} error={f.taluka} />
-        </div>
-        <div className={grid2}>
           <Input name="city" label="City / town" autoComplete="address-level2" defaultValue={vals?.city ?? ""} error={f.city} />
           <Input name="pincode" label="PIN code" inputMode="numeric" maxLength={6} autoComplete="postal-code" defaultValue={vals?.pincode ?? ""} error={f.pincode} />
-        </div>
-        <div className={grid2}>
           {states.length
             ? <Select name="stateCode" label="State" options={pick("Select", withCurrent(ref(states), stateCode))} value={stateCode} onChange={(e) => setStateCode(e.target.value)} error={f.stateCode} />
             : <Input name="stateCode" label="State code" defaultValue={stateCode} onChange={(e) => setStateCode(e.target.value)} error={f.stateCode} />}
@@ -219,11 +208,11 @@ export function AddressForm({ type, a, states, copyFrom }: { type: AddressType; 
       <Actions note={type === "PERMANENT" ? "Get your post at this address too? Save it as both, and your correspondence address is filled in for you." : undefined}>
         {/* "Save address" comes first in the markup, so Enter in a field presses it; row-reverse shows it on the right. */}
         <div className="flex flex-row-reverse flex-wrap gap-2">
-          <Button type="submit" size="lg" loading={pending && !both} disabled={pending} onClick={() => setBoth(false)}>
+          <Button variant="primary" type="submit" size="lg" loading={pending && !both} disabled={pending} onClick={() => setBoth(false)}>
             {!(pending && !both) && <SaveIcon aria-hidden />}Save address
           </Button>
           {type === "PERMANENT" && (
-            <Button type="submit" name="also" value="CORRESPONDENCE" variant="outline" size="lg" loading={pending && both} disabled={pending} onClick={() => setBoth(true)}>
+            <Button type="submit" name="also" value="CORRESPONDENCE" variant="secondary" size="lg" loading={pending && both} disabled={pending} onClick={() => setBoth(true)}>
               {!(pending && both) && <CopyCheck aria-hidden />}Save as both addresses
             </Button>
           )}
@@ -246,7 +235,7 @@ function MarksFields({ type, e, f }: { type: string; e: Education | null; f: Fie
   if (type === "CGPA") {
     const scale = e?.marksMax != null ? String(e.marksMax) : null;
     return (
-      <div className={grid3}>
+      <div className={fields}>
         <Input name="marksObtained" type="number" inputMode="decimal" min={0} max={10} step="any" label="CGPA" placeholder="e.g. 8.6"
           defaultValue={e?.marksObtained ?? ""} error={f.marksObtained} />
         <Select name="marksMax" label="CGPA out of" options={withCurrent(CGPA_SCALES, scale)} defaultValue={scale ?? "10"} error={f.marksMax} />
@@ -257,14 +246,14 @@ function MarksFields({ type, e, f }: { type: string; e: Education | null; f: Fie
   }
   if (type === "GRADE") {
     return (
-      <div className={grid3}>
+      <div className={fields}>
         <Input name="percentage" type="number" inputMode="decimal" min={0} max={100} step="any" label="Percentage (optional)"
           hint="If your marksheet gives one with the grade." defaultValue={e?.percentage ?? ""} error={f.percentage} />
       </div>
     );
   }
   return (
-    <div className={grid3}>
+    <div className={fields}>
       <Input name="marksObtained" type="number" inputMode="decimal" min={0} step="any" label="Marks obtained" defaultValue={e?.marksObtained ?? ""} error={f.marksObtained} />
       <Input name="marksMax" type="number" inputMode="decimal" min={0} step="any" label="Maximum marks" defaultValue={e?.marksMax ?? ""} error={f.marksMax} />
       <Input name="percentage" type="number" inputMode="decimal" min={0} max={100} step="any" label="Percentage" defaultValue={e?.percentage ?? ""} error={f.percentage} />
@@ -288,7 +277,7 @@ export function EducationForm({ level, board, e, boards, states }: {
     <form action={action} {...form} className="grid gap-4" noValidate>
       <input type="hidden" name="level" value={level} />
       <Status state={state} success="Education details saved." />
-      <div className={grid2}>
+      <div className={fields}>
         {board
           ? boards.length
             ? <Select name="boardId" label="Board" options={pick("Select", withCurrent(ref(boards), boardId))} defaultValue={boardId ?? ""} error={f.boardId} />
@@ -297,8 +286,6 @@ export function EducationForm({ level, board, e, boards, states }: {
                 <input type="hidden" name="boardId" value={boardId ?? ""} /></>
           : <Input name="universityName" label="University" defaultValue={e?.universityName ?? ""} error={f.universityName} />}
         <Input name="institutionName" label={board ? "School name" : "College / institute name"} defaultValue={e?.institutionName ?? ""} error={f.institutionName} />
-      </div>
-      <div className={grid3}>
         <Input name="rollNumber" label={board ? "Board roll number (optional)" : "Roll / enrolment number (optional)"} autoComplete="off" maxLength={30}
           defaultValue={e?.rollNumber ?? ""} error={f.rollNumber} />
         {states.length
@@ -307,8 +294,6 @@ export function EducationForm({ level, board, e, boards, states }: {
           : <Input name="stateCode" label={`${where} state code`} defaultValue={stateCode} onChange={(ev) => setStateCode(ev.target.value)} error={f.stateCode} />}
         <DistrictSelect label={`${where} district`} stateCode={stateCode} currentId={e?.districtId ?? null} error={f.districtId}
           currentName={e && e.stateCode === stateCode ? e.district ?? null : null} />
-      </div>
-      <div className={grid3}>
         <Select name="passingYear" label="Passing year" options={pick("Select", withCurrent(passingYearOptions(), e?.passingYear ? String(e.passingYear) : null))}
           defaultValue={e?.passingYear ? String(e.passingYear) : ""} error={f.passingYear} />
         <Select name="resultStatus" label="Result" options={pick("Select", withCurrent(RESULT_STATUS, e?.resultStatus))} defaultValue={e?.resultStatus ?? ""} error={f.resultStatus} />
@@ -338,7 +323,7 @@ export function ScoreForm({ exams }: { exams: Opt[] }) {
     <form action={action} {...form} className={formCls} noValidate>
       <Status state={state} success="Score saved." />
       <FieldGroup title="Exam" icon={<CalendarDays />}>
-        <div className={grid3}>
+        <div className={fields}>
           {exams.length
             ? <Select name="examCode" label="Exam" options={pick("Select", exams)} defaultValue={v.examCode ?? ""} error={f.examCode} />
             : <Input name="examCode" label="Exam code" placeholder="e.g. JEE_MAIN" defaultValue={v.examCode} error={f.examCode} />}
@@ -347,11 +332,9 @@ export function ScoreForm({ exams }: { exams: Opt[] }) {
         </div>
       </FieldGroup>
       <FieldGroup title="Result" icon={<Trophy />}>
-        <div className={grid2}>
+        <div className={fields}>
           <Input name="score" type="number" inputMode="decimal" step="any" min={0} label="Score / marks" error={f.score} />
           <Input name="percentile" type="number" inputMode="decimal" step="any" min={0} max={100} label="Percentile" error={f.percentile} />
-        </div>
-        <div className={grid3}>
           <Input name="rankOverall" type="number" inputMode="numeric" min={0} label="Overall rank" error={f.rankOverall} />
           <Input name="rankCategory" type="number" inputMode="numeric" min={0} label="Category rank" error={f.rankCategory} />
           <Input name="rollNumber" label="Roll number (optional)" hint="Stored securely, never shown again." autoComplete="off" maxLength={30} error={f.rollNumber} />
@@ -419,7 +402,7 @@ export function DocumentUploader() {
           onChange={(e) => setFileName(e.target.files?.[0]?.name ?? null)}
           className="absolute inset-0 cursor-pointer opacity-0" aria-label={`File (JPG, PNG or PDF, up to ${MAX_MB} MB)`} />
       </label>
-      <Actions note="Clear, well-lit scans work best."><Button type="submit" size="lg" loading={busy}>{!busy && <UploadCloud aria-hidden />}Upload</Button></Actions>
+      <Actions note="Clear, well-lit scans work best."><Button variant="primary" type="submit" size="lg" loading={busy}>{!busy && <UploadCloud aria-hidden />}Upload</Button></Actions>
     </form>
   );
 }

@@ -42,7 +42,7 @@ const initialsOf = (text: string) =>
  * Full-page frame for the partner consoles (college portal, college dashboard, consultant): a sticky sidebar with
  * the workspace card, grouped navigation (the active item's highlight glides between items), quick links and the
  * signed-in user; on phones, a top strip with a slide-down menu. The public site header and footer are hidden on
- * these routes by middleware (CONSOLE_PATHS), so this is the whole page.
+ * these routes (lib/console-paths.ts, applied by components/layout/PublicOnly.tsx), so this is the whole page.
  */
 export function ConsoleShell({ workspace, groups, links = [], user, children }: {
   workspace: ConsoleWorkspace; groups: ConsoleNavGroup[]; links?: ConsoleNavItem[]; user: ConsoleUser; children: ReactNode;

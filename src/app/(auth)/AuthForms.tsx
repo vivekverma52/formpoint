@@ -112,7 +112,7 @@ export function ForgotPasswordForm() {
     return (
       <div className={s.form}>
         <p className={s.success} role="status">If an account exists for <strong>{state.values?.email}</strong>, we&apos;ve sent a link to reset your password. Check your inbox and spam folder.</p>
-        <Button href="/login" variant="outline" size="lg" fullWidth>Back to sign in</Button>
+        <Button href="/login" variant="secondary" size="lg" fullWidth>Back to sign in</Button>
       </div>
     );
   }

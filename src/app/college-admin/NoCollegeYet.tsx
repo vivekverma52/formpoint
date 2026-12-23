@@ -36,7 +36,7 @@ export function NoCollegeYet() {
             </ol>
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <ButtonLink href="/college-admin/register" variant="brand" size="lg">Register a college <ArrowRight aria-hidden /></ButtonLink>
-              <Link href="/account" className="text-sm font-medium text-muted-foreground hover:text-foreground">Go to my account</Link>
+              <Link href="/profile" className="text-sm font-medium text-muted-foreground hover:text-foreground">Go to my profile</Link>
             </div>
           </div>
         </div>

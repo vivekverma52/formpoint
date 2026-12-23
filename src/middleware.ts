@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isIndexableSlug, seoSlug } from "@/lib/seo-paths";
 import { COURSES, CITIES } from "@/lib/data/sample";
-import { ACCESS_COOKIE, CONSOLE_HEADER, REFRESH_COOKIE, defaultLanding, readClaims, refreshTokens, secondsLeft, sessionCookies } from "@/lib/backend/session-core";
+import { ACCESS_COOKIE, REFRESH_COOKIE, defaultLanding, readClaims, refreshTokens, secondsLeft, sessionCookies } from "@/lib/backend/session-core";
 import type { CourseKey } from "@/lib/types";
 
 /** Pages that need a signed-in user. */
@@ -17,19 +17,13 @@ const GUEST_ONLY = ["/login", "/register"];
 const STUDENT_ONLY = ["/account", "/profile", "/wallet"];
 const PLATFORM_ADMIN_ROLES = ["OPS", "DATA_TEAM", "SUPER_ADMIN"];
 const COLLEGE_ADMIN_ROLES = ["COLLEGE_ADMIN", "COLLEGE_STAFF"];
-/** A console page (staff/college-admin dashboard) wants none of the public site's own chrome — header, footer,
- * compare tray, visitor tracking are all marketing/student concepts. The root layout can't read the current
- * pathname directly (it wraps every route), so this header flags it instead: set here, read via next/headers
- * in app/layout.tsx. See https://nextjs.org/docs/app/building-your-application/routing/middleware#setting-headers
- * for the pattern — req.headers must be mutated before any NextResponse.next({ request: { headers: req.headers } }). */
-const CONSOLE_PATHS = ["/admin", "/college-admin", "/college/dashboard", "/consultant"];
+// Console pages hide the public site's chrome: see lib/console-paths.ts and components/layout/PublicOnly.tsx.
 
 const matches = (path: string, list: string[]) => list.some((p) => path === p || path.startsWith(`${p}/`));
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   if (pathname === "/colleges") return canonicalListing(req);
-  if (matches(pathname, CONSOLE_PATHS)) req.headers.set(CONSOLE_HEADER, "1");
   if (matches(pathname, PROTECTED)) {
     const res = await requireSession(req);
     if (res.status !== 307 && matches(pathname, STUDENT_ONLY)) {
@@ -66,8 +60,8 @@ async function requireSession(req: NextRequest) {
   // (the cookie can outlive the token, e.g. after a clock skew or a shorter server-side lifetime).
   const at = req.cookies.get(ACCESS_COOKIE)?.value;
   const left = at ? secondsLeft(at) : null;
-  // { request: { headers: req.headers } }, not a bare next(): carries forward the console-page marker (and
-  // any other request header) set earlier in middleware() into the Server Component render.
+  // { request: { headers: req.headers } }, not a bare next(): carries request changes made here (such as
+  // refreshed cookies) into the Server Component render.
   if (at && (left === null || left > 60)) return NextResponse.next({ request: { headers: req.headers } });
 
   const rt = req.cookies.get(REFRESH_COOKIE)?.value;

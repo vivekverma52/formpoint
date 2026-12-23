@@ -1,15 +1,12 @@
-import { ArrowRight, Check, Gift } from "lucide-react";
-import Link from "next/link";
+import { ArrowRight, Gift } from "lucide-react";
 import { ButtonLink } from "@/components/shadcn/button";
 import { FadeIn, Ring } from "@/components/shadcn/motion";
 import { PROFILE_BONUS_POINTS } from "@/lib/backend/types";
 import type { completeness } from "@/lib/profile";
-import { cn } from "@/lib/utils";
-import { SECTION_ICON } from "./sections";
 
 type Completeness = ReturnType<typeof completeness>;
 
-/** Hero shown on every profile tab: animated completion ring, reward hint, next step, one chip per section. */
+/** Hero shown on every profile tab: animated completion ring, reward hint and the next step. */
 export function ProfileMeter({ c, bonusEarned }: { c: Completeness; bonusEarned: boolean | null }) {
   const ready = c.percent >= 100;
   return (
@@ -36,7 +33,7 @@ export function ProfileMeter({ c, bonusEarned }: { c: Completeness; bonusEarned:
                 </p>
               </div>
               {!ready && c.next && (
-                <ButtonLink href={c.next.href} variant="brand" size="sm" className="rounded-full">
+                <ButtonLink href={c.next.href} variant="primary" size="sm" className="rounded-full">
                   Next: {c.next.label} <ArrowRight aria-hidden />
                 </ButtonLink>
               )}
@@ -54,28 +51,6 @@ export function ProfileMeter({ c, bonusEarned }: { c: Completeness; bonusEarned:
                 </span>
               </p>
             )}
-
-            <ol className="m-0 grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-3 xl:grid-cols-6">
-              {c.items.map((i) => {
-                const Icon = SECTION_ICON[i.key] ?? Check;
-                const pct = Math.round(i.score * 100);
-                return (
-                  <li key={i.key}>
-                    <Link href={i.href} aria-label={`${i.label}, ${pct}% filled`} title={`${i.label}: ${pct}%`}
-                      className={cn("group grid gap-2 rounded-xl border p-2.5 shadow-[0_1px_2px_rgb(0_0_0/0.06)] transition-all hover:-translate-y-0.5 hover:border-primary/50",
-                        i.done ? "border-success/45 bg-success/10" : "border-input bg-muted")}>
-                      <span className="flex items-center gap-1.5 text-[12px] font-semibold text-foreground">
-                        {i.done ? <Check className="size-3.5 text-success" aria-hidden /> : <Icon className="size-3.5 text-soft" aria-hidden />}
-                        <span className="truncate">{i.label.replace(" details", "").replace("Permanent address", "Address")}</span>
-                      </span>
-                      <span className="block h-1.5 overflow-hidden rounded-full bg-foreground/12">
-                        <span className={cn("block h-full rounded-full", i.done ? "bg-success" : "bg-brand")} style={{ width: `${pct}%` }} />
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ol>
           </div>
         </div>
       </section>

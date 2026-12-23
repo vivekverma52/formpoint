@@ -8,7 +8,7 @@ import { CampusMap, CollegeHero, CourseFees, CutoffTable, DetailSection, Faq, Pl
 import { getAllCollegeSlugs, getCollege, getHome, getNearbyColleges } from "@/lib/api";
 import { collegesHref } from "@/lib/filters";
 import { cutoffLabel, inr, lakh, paybackLabel, paybackMonths, paybackTone, totalFee } from "@/lib/format";
-import { breadcrumbJsonLd, collegeJsonLd, faqJsonLd } from "@/lib/site";
+import { collegeJsonLd, faqJsonLd, jsonLd, OG_BASE } from "@/lib/site";
 import s from "./college.module.css";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${c.name}: Fees ${fee}, Placements ${c.averageLpa ? `₹${c.averageLpa} LPA avg` : ""}, Cutoff 2026`,
     description: `${c.fullName}, ${c.city}: courses and fees, ${c.cutoff ? `${c.cutoff.exam} cutoff, ` : ""}placements, NIRF #${c.nirf} ranking and ratings. Apply with one form.`,
     alternates: { canonical: `/college/${c.slug}` },
-    openGraph: { title: c.fullName, type: "website" },
+    openGraph: { ...OG_BASE, title: c.fullName, type: "website", url: `/college/${c.slug}` },
   };
 }
 
@@ -46,13 +46,13 @@ export default async function CollegePage({ params }: Props) {
     { q: "What is the average package?", a: c.averageLpa ? `₹${c.averageLpa} LPA for the 2026 batch, with a highest offer of ₹${c.highestLpa} LPA.` : "Campus placement figures are not reported for this institution." },
     { q: `Is ${c.name} government or private?`, a: `${c.name} is a ${c.ownership.toLowerCase()} institution, established in ${c.established}.` },
   ];
-  const crumbs = [{ name: "Home", href: "/" }, { name: `${c.stream} colleges`, href: collegesHref({ stream: c.stream }) }, { name: c.name, href: `/college/${c.slug}` }];
+  const crumbs = [{ name: "Home", href: "/" }, { name: `${c.stream} colleges`, href: collegesHref({ stream: c.stream }) }, { name: c.name }];
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([collegeJsonLd(c), breadcrumbJsonLd(crumbs), faqJsonLd(faq)]) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd([collegeJsonLd(c), faqJsonLd(faq)]) }} />
       <Container>
-        <Breadcrumbs items={crumbs.map((x, i) => (i === crumbs.length - 1 ? { name: x.name } : x))} />
+        <Breadcrumbs items={crumbs} />
         <CollegeHero college={c} />
       </Container>
 

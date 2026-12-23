@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { HTMLAttributes, ReactNode } from "react";
 import { cx } from "@/lib/cx";
+import { breadcrumbJsonLd, jsonLd } from "@/lib/site";
 import type { Tone } from "@/lib/types";
 import { Icon } from "./Icon";
 import s from "./Layout.module.css";
@@ -47,9 +48,12 @@ export function Section({ id, eyebrow, eyebrowTone, title, as: H = "h2", action,
 
 export interface Crumb { name: string; href?: string }
 
+/** Also emits BreadcrumbList JSON-LD for search results when every crumb but the current page has a link. */
 export function Breadcrumbs({ items }: { items: Crumb[] }) {
+  const linked = items.length > 1 && items.slice(0, -1).every((c) => c.href);
   return (
     <nav aria-label="Breadcrumb" className={s.crumbs}>
+      {linked && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbJsonLd(items)) }} />}
       <ol>
         {items.map((c, i) => (
           <li key={c.name}>

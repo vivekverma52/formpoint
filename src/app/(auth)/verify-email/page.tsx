@@ -29,7 +29,7 @@ export default async function VerifyEmailPage({ searchParams }: Props) {
         {result === "ok" && <p className={s.success} role="status">Thanks! Your email address is confirmed.</p>}
         {result === "invalid" && <p className={s.alert} role="alert">This link is invalid or has expired. Sign in and request a new verification email from your account.</p>}
         {result === "unavailable" && <p className={s.alert} role="alert">Verification is temporarily unavailable. Please open the link again in a few minutes.</p>}
-        <Button href={result === "ok" ? "/" : "/account"} variant="primary" size="lg" fullWidth>{result === "ok" ? "Continue to FormPoint" : "Go to my account"}</Button>
+        <Button href={result === "ok" ? "/" : "/profile/account"} variant="primary" size="lg" fullWidth>{result === "ok" ? "Continue to FormPoint" : "Go to account settings"}</Button>
       </section>
     </div>
   );

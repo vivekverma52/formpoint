@@ -16,7 +16,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       <Container>
         <div className={s.forbidden}>
           <EmptyState title="You don't have access to the admin console." description="It's for FormPoint operations and data team members."
-            action={<Button href="/account" variant="primary">Go to my account</Button>} />
+            action={<Button href="/profile" variant="primary">Go to my profile</Button>} />
         </div>
       </Container>
     );

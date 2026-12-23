@@ -156,8 +156,8 @@ export function CategoryNav({ categories, children }: { categories: Category[]; 
                         className={cx(s.cat, on && s.catOn)}
                         style={{ "--ic": color } as CSSProperties}
                         aria-pressed={on}
+                        // Click only: switching on hover changed the list when the pointer merely crossed a category.
                         onClick={() => setCatSlug(c.slug)}
-                        onPointerEnter={(e) => e.pointerType === "mouse" && setCatSlug(c.slug)}
                       >
                         {on && <motion.span layoutId="category-pill" className={s.catPill} transition={{ type: "spring", stiffness: 500, damping: 38 }} aria-hidden />}
                         <span className={s.catIcon}><Icon name={icon} size={16} /></span>

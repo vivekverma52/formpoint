@@ -17,7 +17,7 @@ const ICON: Record<string, LucideIcon> = { TRANSACTIONAL: ShieldCheck, REMINDER:
 
 function SaveButton() {
   const { pending } = useFormStatus();
-  return <Button type="submit" loading={pending}>{!pending && <Save aria-hidden />}Save settings</Button>;
+  return <Button variant="primary" type="submit" loading={pending}>{!pending && <Save aria-hidden />}Save settings</Button>;
 }
 
 /** On/off switch drawn over a native checkbox, so the form posts exactly as before. */

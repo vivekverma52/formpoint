@@ -19,7 +19,7 @@ export default async function OwnerDashboardLayout({ children }: { children: Rea
       <Container>
         <div style={{ padding: "48px 0" }}>
           <EmptyState title="You don't have access to the owner dashboard." description="It's for FormPoint operations and data team members."
-            action={<Button href="/account" variant="primary">Go to my account</Button>} />
+            action={<Button href="/profile" variant="primary">Go to my profile</Button>} />
         </div>
       </Container>
     );

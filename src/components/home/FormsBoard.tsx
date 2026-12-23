@@ -2,6 +2,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import { useLiveForms } from "@/components/forms/LiveForms";
+import { cx } from "@/lib/cx";
 import { ApplyButton } from "@/components/shortlist/Apply";
 import { CLOSING_SOON_DAYS, dateTile, formLine, keyDate, type FormItem, type FormState } from "@/lib/form-status";
 import { RevealOnScroll } from "./RevealOnScroll";
@@ -22,18 +23,27 @@ const FIT = 4;
  * the cards as dates pass or change. On the homepage each shows a few rows and a "View all" link to its group on
  * /forms. The /forms page uses layout="stack": one full-width card per group, with its forms flowing into equal
  * columns, so short and long groups never sit side by side at mismatched sizes.
+ *
+ * `mergeClosing` drops the "Closing soon" card and lists those forms at the top of "Open now" instead (both are
+ * sorted by closing date, so the order holds), for three cards. Each row still says how many days are left.
  */
-export function FormsBoard({ limit, viewAll = true, layout = "columns" }: {
+export function FormsBoard({ limit, viewAll = true, layout = "columns", mergeClosing = false }: {
   limit?: number;
   viewAll?: boolean;
   layout?: "columns" | "stack";
+  mergeClosing?: boolean;
 }) {
-  const { groups, now } = useLiveForms();
+  const live = useLiveForms();
+  const { now } = live;
+  const groups = mergeClosing ? { ...live.groups, open: [...live.groups.closing, ...live.groups.open] } : live.groups;
+  const shown = mergeClosing
+    ? GROUPS.filter((g) => g.key !== "closing").map((g) => (g.key === "open" ? { ...g, empty: "No forms are open right now." } : g))
+    : GROUPS;
   // Only the homepage columns animate in; the full /forms page stays still.
   const Board = layout === "columns" ? RevealOnScroll : StaticBoard;
   return (
-    <Board className={s.board} layout={layout}>
-      {GROUPS.map((g) => {
+    <Board className={cx(s.board, mergeClosing && s.three)} layout={layout}>
+      {shown.map((g) => {
         const all = groups[g.key];
         const rows = limit ? all.slice(0, limit) : all;
         const loop = layout === "columns" && rows.length > FIT;

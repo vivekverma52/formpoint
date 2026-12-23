@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "@/components/ui";
 import { cx } from "@/lib/cx";
 import { CITIES, COURSES } from "@/lib/data/sample";
@@ -37,6 +37,15 @@ export function SearchBox({ index, variant = "header", placeholder = "Search col
     ].slice(0, 8);
   }, [q, index]);
 
+  // Navigation here goes through router.push, which Next doesn't prefetch the way it does <Link>. So prefetch the
+  // suggestions once typing pauses, and a suggestion at once when it's hovered or arrowed to: picking one is then instant.
+  // (Prefetching only runs in production builds, not under `next dev`.)
+  useEffect(() => {
+    if (!items.length) return;
+    const t = window.setTimeout(() => items.forEach((it) => router.prefetch(it.href)), 250);
+    return () => window.clearTimeout(t);
+  }, [items, router]);
+
   const go = (href: string) => { setOpen(false); setQ(""); router.push(href); };
   const submit = () => { const v = q.trim(); if (v) go(collegesHref({ q: v })); };
 
@@ -44,7 +53,9 @@ export function SearchBox({ index, variant = "header", placeholder = "Search col
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       if (!items.length) return;
       e.preventDefault(); setOpen(true);
-      setActive((i) => (i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length);
+      const next = (active + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+      setActive(next);
+      router.prefetch(items[next]!.href);
     } else if (e.key === "Enter") {
       e.preventDefault();
       const pick = items[active];
@@ -79,7 +90,7 @@ export function SearchBox({ index, variant = "header", placeholder = "Search col
       <ul id={listId} role="listbox" className={s.list} hidden={!showList}>
         {items.map((it, i) => (
           <li key={it.href + it.label} id={`${id}-opt-${i}`} role="option" aria-selected={i === active}
-            onMouseDown={(e) => e.preventDefault()} onClick={() => go(it.href)} className={s.option}>
+            onMouseDown={(e) => e.preventDefault()} onMouseEnter={() => router.prefetch(it.href)} onClick={() => go(it.href)} className={s.option}>
             <Icon name={it.kind === "College" ? "cap" : it.kind === "City" ? "pin" : "arrowRight"} />
             <span className={s.label}>{it.label}</span>
             <span className={s.kind}>{it.kind}</span>

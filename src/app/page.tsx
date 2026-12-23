@@ -1,8 +1,9 @@
+import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { Container, Rail, Section } from "@/components/ui";
 import { ApplyButton } from "@/components/shortlist/Apply";
 import { SearchBox } from "@/components/layout/SearchBox";
-import { ExamCard, NewsCard, StudyPlanCard, ToolCard } from "@/components/home/HomeCards";
+import { NewsCard, StudyPlanCard, ToolCard } from "@/components/home/HomeCards";
 import { AnnouncementTicker } from "@/components/home/AnnouncementTicker";
 import { LiveFormsProvider } from "@/components/forms/LiveForms";
 import { FormsBoard } from "@/components/home/FormsBoard";
@@ -20,18 +21,17 @@ import { getForms } from "@/lib/forms";
 import { getHomeContent, getNewsList } from "@/lib/content";
 import { getPartnerColleges } from "@/lib/directory";
 import { COLLEGES, COUPON_COLLEGES, STREAMS, type CouponCollege } from "@/lib/data/sample";
-import { daysFrom } from "@/lib/format";
-import type { College, CutoffUnit, Exam, ExamKey, NewsItem } from "@/lib/types";
-import type { ContentExamTeaser, NewsArticle, PartnerCollegeSummary } from "@/lib/backend/types";
+import type { College, NewsItem } from "@/lib/types";
+import type { NewsArticle, PartnerCollegeSummary } from "@/lib/backend/types";
+import { jsonLd, OG_BASE, siteJsonLd } from "@/lib/site";
 import s from "./home.module.css";
 
 /** Home is ISR: rebuilt at most hourly, or on demand via revalidateTag from the CMS. */
 export const revalidate = 3600;
 
-const toExam = (t: ContentExamTeaser): Exam => ({
-  key: t.key as ExamKey, fullName: t.fullName, conductedBy: t.conductedBy ?? "",
-  date: t.examDate ?? "", unit: (t.unit as CutoffUnit) ?? "rank", acceptedBy: Number(t.acceptedBy) || 0,
-});
+/** Title and description come from the root layout. */
+export const metadata: Metadata = { alternates: { canonical: "/" }, openGraph: { type: "website", ...OG_BASE, url: "/" } };
+
 const toNewsItem = (n: NewsArticle): NewsItem => ({
   slug: n.slug, category: n.category ?? "News", title: n.title, date: n.publishedAt ? n.publishedAt.slice(0, 10) : "", live: n.live,
 });
@@ -63,18 +63,12 @@ export default async function HomePage() {
     : [];
   const explorerColleges = cmsFeatured.length ? [...cmsFeatured, ...allColleges.filter((c) => !cmsFeatured.some((f) => f.slug === c.slug))] : allColleges;
 
-  const activeExams = cms?.exams.filter((e) => e.active) ?? [];
-  const examSource = activeExams.length ? activeExams.map(toExam).filter((e) => e.date) : home.exams;
-  const exams = examSource
-    .map((e) => ({ e, d: daysFrom(e.date) }))
-    .sort((a, b) => (a.d < 0) !== (b.d < 0) ? (a.d < 0 ? 1 : -1) : a.d < 0 ? b.d - a.d : a.d - b.d)
-    .map(({ e }) => e);
-
   const newsItems = liveNews.length ? liveNews.map(toNewsItem) : home.news;
   const couponColleges = partners.length ? partners.map(toCouponCollege) : (coupons.length ? coupons : COUPON_COLLEGES);
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(siteJsonLd()) }} />
       <section className={s.hero}>
         <AnnouncementTicker>
           <span>{ticker}</span>
@@ -84,7 +78,7 @@ export default async function HomePage() {
           <h1 className={s.h1}>{heroLine1}<br /><span>{heroLine2}</span></h1>
           <SearchBox index={index} variant="hero" placeholder="Try “IIT Bombay”, “MBA in Bengaluru” or “Chennai”" />
           <div className={s.heroCtas}>
-            <ApplyButton variant="success">Get free counselling</ApplyButton>
+            <ApplyButton variant="primary">Get free counselling</ApplyButton>
           </div>
         </Container>
         <Container className={s.ticker}>
@@ -100,7 +94,7 @@ export default async function HomePage() {
         <LiveHubBanner id="deadlines" title="Opportunity Hub" statsClassName={s.hubStats} />
       }>
         <CalendarBackdrop />
-        <FormsBoard limit={8} />
+        <FormsBoard limit={8} mergeClosing />
       </Section>
       </LiveFormsProvider>
 
@@ -121,8 +115,8 @@ export default async function HomePage() {
         <div className={grid.grid5}>
           <ToolCard href="/predictor" title="College predictor" description="See where your rank gets you, by category." icon="target" tone="blue" />
           <ToolCard href="/predictor?mode=rank" title="Rank predictor" description="Turn JEE Main marks into an expected rank." icon="calculator" tone="green" />
-          <ToolCard href="/rankings" title="Rankings, side by side" description="Four agencies in one table, by stream and zone." icon="trophy" tone="blue" />
-          <ToolCard href="/compare" title="Compare colleges" description="Fees, packages and payback for up to three." icon="compare" tone="amber" />
+          <ToolCard href="/rankings" prefetch title="Rankings, side by side" description="Four agencies in one table, by stream and zone." icon="trophy" tone="blue" />
+          <ToolCard href="/compare" prefetch title="Compare colleges" description="Fees, packages and payback for up to three." icon="compare" tone="amber" />
           <ToolCard href="/shortlist" title="One-form apply" description="Shortlist colleges and apply to all at once." icon="form" tone="red" />
         </div>
         <div className={s.trail} aria-hidden>
@@ -151,13 +145,6 @@ export default async function HomePage() {
         {ranked.ok
           ? <LiveRankingsExplorer initial={ranked.items} initialHasNext={ranked.hasNext} streams={streams} states={states} />
           : <UniversityExplorer colleges={explorerColleges} />}
-      </Section>
-
-      <Section id="exams" title="Top entrance exams" header={
-        <HubBanner id="exams" title="Top entrance exams" eyebrow={{ label: "Calendar · dates tentative" }} icons={["clock", "target"]}
-          steps={["Pick an exam", "Check cutoffs", "Find colleges"]} />
-      }>
-        <div className={grid.grid4}>{exams.map((e) => <ExamCard key={e.key} exam={e} />)}</div>
       </Section>
     </>
   );

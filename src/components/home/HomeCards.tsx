@@ -15,12 +15,13 @@ const STREAM_ICON: Record<Stream, IconName> = {
   Engineering: "gear", Management: "briefcase", Medical: "stethoscope", Law: "gavel", Commerce: "rupee",
 };
 
-/** One card per stream: the whole card opens the stream; course chips jump straight to a course. */
+/** One card per stream: the whole card opens the stream; course chips jump straight to a course.
+ * prefetch: the stream listing is rendered per request, so by default only its loading skeleton would be prefetched. */
 export function StudyPlanCard({ stream, label, collegeCount }: { stream: Stream; label: string; collegeCount: number }) {
   return (
     <article className={s.plan} data-stream={stream.toLowerCase()}>
       <span className={s.planIcon}><Icon name={STREAM_ICON[stream]} size={22} /></span>
-      <h3><Link href={collegesHref({ stream })} className={s.planLink}>{label}</Link></h3>
+      <h3><Link href={collegesHref({ stream })} prefetch className={s.planLink}>{label}</Link></h3>
       <p className={s.planCount}><span className="num">{count(collegeCount)}</span> colleges</p>
       <span className={s.planCta} aria-hidden>Explore<Icon name="arrowRight" size={14} /></span>
     </article>
@@ -103,9 +104,10 @@ export function NewsCard({ item }: { item: NewsItem }) {
   );
 }
 
-export function ToolCard({ href, title, description, icon, tone }: { href: string; title: string; description: string; icon: IconName; tone: Tone }) {
+/** Set `prefetch` for a tool rendered per request (ƒ in the build output): links to cached pages prefetch in full anyway. */
+export function ToolCard({ href, title, description, icon, tone, prefetch }: { href: string; title: string; description: string; icon: IconName; tone: Tone; prefetch?: boolean }) {
   return (
-    <Link href={href} className={s.tool} data-tone={tone}>
+    <Link href={href} prefetch={prefetch} className={s.tool} data-tone={tone}>
       <IconTile tone={tone}><Icon name={icon} /></IconTile>
       <span><h3>{title}</h3><p>{description}</p></span>
       <span className={s.toolGo}>Open <Icon name="arrowRight" /></span>

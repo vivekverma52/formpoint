@@ -57,7 +57,7 @@ export function ExamCopies({ examCycleId, examLabel, sources }: { examCycleId: s
 
   return (
     <div className="grid gap-3">
-      <div><Button type="button" variant="brand" loading={busy} onClick={make}>{!busy && <Wand2 aria-hidden />}Make copies for {examLabel}</Button></div>
+      <div><Button type="button" variant="primary" loading={busy} onClick={make}>{!busy && <Wand2 aria-hidden />}Make copies for {examLabel}</Button></div>
       {results && (
         <ul className="m-0 grid list-none gap-2 p-0" aria-live="polite">
           {results.map((r) => (

@@ -26,7 +26,7 @@ export default async function ApplicationPage({ params }: Props) {
               <span className="grid size-16 place-items-center rounded-2xl bg-warning/12 text-warning"><Hourglass className="size-8" aria-hidden /></span>
               <h1 className="m-0 text-xl font-bold tracking-tight text-foreground">{r.message}</h1>
               <p className="m-0 max-w-sm text-sm text-muted-foreground">If you just paid, your money is safe; the confirmation will appear here once it&apos;s processed.</p>
-              <ButtonLink href="/account" className="mt-2">Go to my account <ArrowRight aria-hidden /></ButtonLink>
+              <ButtonLink variant="primary" href="/profile" className="mt-2">Go to my profile <ArrowRight aria-hidden /></ButtonLink>
             </CardContent>
           </Card>
         </FadeIn>

@@ -262,7 +262,7 @@ export function UniversityExplorer({ colleges }: { colleges: College[] }) {
         {rows.length === 0 && (
           <div className={s.empty}>
             <p>No colleges match these filters.</p>
-            <Button size="sm" onClick={clearAll}>Clear all filters</Button>
+            <Button variant="secondary" size="sm" onClick={clearAll}>Clear all filters</Button>
           </div>
         )}
       </div>
@@ -343,7 +343,7 @@ function QuickCompare({ colleges, picked, onToggle }: { colleges: College[]; pic
       {extra > 0 && <span className={s.extra}>+{extra}</span>}
       {picked.length >= 2
         ? <Button href="/compare" size="sm" variant="primary" iconRight="arrowRight">Compare</Button>
-        : <Button size="sm" disabled title="Pick two colleges to compare">Compare</Button>}
+        : <Button variant="secondary" size="sm" disabled title="Pick two colleges to compare">Compare</Button>}
     </div>
   );
 }

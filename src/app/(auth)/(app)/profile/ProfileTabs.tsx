@@ -1,17 +1,17 @@
 "use client";
-import { BookOpenCheck, FileText, GraduationCap, LayoutGrid, MapPin, UserRound } from "lucide-react";
+import { BookOpenCheck, FileText, GraduationCap, MapPin, Settings, UserRound } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 const TABS = [
-  { href: "/profile", label: "Overview", icon: LayoutGrid },
   { href: "/profile/personal", label: "Personal", icon: UserRound },
   { href: "/profile/address", label: "Address", icon: MapPin },
   { href: "/profile/education", label: "Education", icon: GraduationCap },
   { href: "/profile/scores", label: "Entrance scores", icon: BookOpenCheck },
   { href: "/profile/documents", label: "Documents", icon: FileText },
+  { href: "/profile/account", label: "Account", icon: Settings },
 ];
 
 /** Section tabs; the active highlight slides between tabs. Sticks under the site header while scrolling. */

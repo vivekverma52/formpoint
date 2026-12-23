@@ -54,7 +54,7 @@ export default async function RegisterCollegePage({ searchParams }: SP) {
             </svg>
             <span className="text-lg leading-none font-semibold tracking-[-0.02em]">FormPoint<i className="ml-px inline-block size-[0.2em] rounded-full bg-primary" aria-hidden /></span>
           </Link>
-          <Link href="/account" className="text-sm font-medium text-muted-foreground hover:text-foreground">My account</Link>
+          <Link href="/profile" className="text-sm font-medium text-muted-foreground hover:text-foreground">My profile</Link>
         </div>
       </header>
 

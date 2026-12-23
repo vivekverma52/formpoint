@@ -4,7 +4,8 @@
   "private": true,
   "description": "FormPoint — college discovery, comparison and one-form applications. Frontend (Next.js App Router).",
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --turbopack",
+    "dev:webpack": "next dev",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit"

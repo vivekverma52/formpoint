@@ -32,7 +32,7 @@ export function ConnectExtensionButton() {
       <span className="flex items-center gap-2 text-sm text-soft">
         <Puzzle className="size-4 text-muted-foreground" aria-hidden /> Connect the FormPoint Autofill browser extension to this account.
       </span>
-      <Button type="button" variant="outline" size="sm" loading={pending} onClick={handleClick}>
+      <Button type="button" variant="secondary" size="sm" loading={pending} onClick={handleClick}>
         Connect extension
       </Button>
     </div>

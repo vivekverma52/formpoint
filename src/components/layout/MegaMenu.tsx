@@ -34,7 +34,7 @@ export function MegaMenu() {
 
   return (
     <div ref={root} className={s.root}>
-      <Button iconLeft="grid" aria-expanded={open} aria-controls="mega-panel" onClick={() => setOpen((o) => !o)}>
+      <Button variant="secondary" iconLeft="grid" aria-expanded={open} aria-controls="mega-panel" onClick={() => setOpen((o) => !o)}>
         <span className={s.label}>Explore</span>
       </Button>
       <div id="mega-panel" className={s.panel} hidden={!open}>

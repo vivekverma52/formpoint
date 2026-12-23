@@ -4,6 +4,7 @@ import { Badge, Breadcrumbs, Button, Container, LiveBadge, PageHeader } from "@/
 import { getHome } from "@/lib/api";
 import { getNewsBySlug, getNewsList } from "@/lib/content";
 import { dateShort } from "@/lib/format";
+import { articleJsonLd, excerpt, jsonLd, OG_BASE, SITE } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
 export const revalidate = 600;
@@ -27,9 +28,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const n = await findArticle(slug);
   if (!n) return {};
-  // Headline-only items (no body yet) are thin content: keep them out of the index.
-  return { title: n.title, robots: n.body ? undefined : { index: false, follow: true } };
+  const description = describe(n);
+  return {
+    title: n.title,
+    description,
+    alternates: { canonical: `/news/${slug}` },
+    openGraph: { ...OG_BASE, type: "article", title: n.title, description, url: `/news/${slug}`, section: n.category, ...(n.date ? { publishedTime: n.date } : {}) },
+    // Headline-only items (no body yet) are thin content: keep them out of the index.
+    robots: n.body ? undefined : { index: false, follow: true },
+  };
 }
+
+const describe = (n: { title: string; category: string; body: string | null }) =>
+  n.body ? excerpt(n.body) : `${n.category}: ${n.title}. Admissions news from ${SITE.name}.`;
 
 export default async function NewsPage({ params }: Props) {
   const { slug } = await params;
@@ -38,7 +49,10 @@ export default async function NewsPage({ params }: Props) {
   const paras = (n.body ?? "").split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
   return (
     <Container>
-      <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "News" }, { name: n.category }]} />
+      {n.body && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(articleJsonLd({ title: n.title, description: describe(n), href: `/news/${slug}`, publishedAt: n.date || undefined, category: n.category })) }} />
+      )}
+      <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "News", href: "/news" }, { name: n.category }]} />
       <PageHeader
         eyebrow={`${n.category}${n.date ? ` · ${dateShort(n.date)}` : ""}`}
         title={n.title}
