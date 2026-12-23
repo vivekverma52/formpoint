@@ -8,11 +8,11 @@
   border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
   font-family: var(--f-display); font-weight: 700; line-height: 1; letter-spacing: -.03em;
   font-size: clamp(40px, 7.4vw, 140px); padding-top: .06em;
-  color: rgba(17, 24, 39, .05); /* fallback */
-  color: color-mix(in srgb, var(--paper) 6%, transparent);
+  color: rgba(17, 24, 39, .018); /* fallback */
+  color: color-mix(in srgb, var(--paper) 2%, transparent);
 }
 /* Days from the neighbouring months are fainter still. */
-.cell[data-in="false"] { color: color-mix(in srgb, var(--paper) 3.5%, transparent); }
+.cell[data-in="false"] { color: color-mix(in srgb, var(--paper) 1.2%, transparent); }
 .cell:nth-child(7n) { border-right: 0; }
 @media (max-width: 760px) { .cell { font-size: 13vw; } }
 

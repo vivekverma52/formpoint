@@ -27,14 +27,26 @@ export function ConnectExtensionButton() {
     }
   }
 
+  // Highlighted card: the extension is how the profile gets used, so this is the page's most important action.
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-border px-4 py-3.5">
-      <span className="flex items-center gap-2 text-sm text-soft">
-        <Puzzle className="size-4 text-muted-foreground" aria-hidden /> Connect the FormPoint Autofill browser extension to this account.
+    <section aria-labelledby="connect-extension-title"
+      className="relative flex flex-wrap items-center gap-4 overflow-hidden rounded-2xl border border-primary/35 bg-card p-4 shadow-[0_18px_40px_-24px_rgb(37_99_235/0.55)] sm:p-5">
+      <div className="glow pointer-events-none absolute inset-0 opacity-80" aria-hidden />
+      <span className="relative grid size-12 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground shadow-md shadow-primary/30">
+        <Puzzle className="size-6" aria-hidden />
       </span>
-      <Button type="button" variant="secondary" size="sm" loading={pending} onClick={handleClick}>
-        Connect extension
+      <div className="relative min-w-[220px] flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 id="connect-extension-title" className="m-0 text-base font-semibold text-foreground">Connect the browser extension</h2>
+          <span className="rounded-full bg-primary/12 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-primary uppercase">Important</span>
+        </div>
+        <p className="m-0 mt-1 text-[13.5px] leading-relaxed text-muted-foreground">
+          FormPoint Autofill fills exam and college forms from this profile. Connect it to your account once on this browser.
+        </p>
+      </div>
+      <Button type="button" variant="primary" loading={pending} onClick={handleClick} className="relative">
+        <Puzzle aria-hidden /> Connect extension
       </Button>
-    </div>
+    </section>
   );
 }

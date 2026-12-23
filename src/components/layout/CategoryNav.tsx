@@ -37,6 +37,9 @@ export function CategoryNav({ categories, children }: { categories: Category[]; 
   const reduce = useReducedMotion();
   /** The exam whose fact sheet is open in the Forms panel, as "category-slug:label". */
   const [openForm, setOpenForm] = useState<string | null>(null);
+  /** Forms search: while it has text, the table lists matching forms from every category. */
+  const [q, setQ] = useState("");
+  useEffect(() => { if (!tab) setQ(""); }, [tab]);
 
   useEffect(() => setTab(null), [pathname]);
   // Which stream the home "All streams" table is showing (from ?stream=), to highlight its tile in the College menu.
@@ -76,6 +79,10 @@ export function CategoryNav({ categories, children }: { categories: Category[]; 
 
   const sec = CATEGORY_SECTIONS.find((x) => x.key === tab);
   const cat = categories.find((c) => c.slug === catSlug) ?? categories[0];
+  const needle = q.trim().toLowerCase();
+  const formRows = !cat ? [] : needle
+    ? categories.flatMap((c) => c.forms.filter((it) => `${it.label} ${it.note ?? ""}`.toLowerCase().includes(needle)).map((it) => ({ c, it })))
+    : cat.forms.map((it) => ({ c: cat, it }));
 
   return (
     <div ref={root} className={s.root}>
@@ -172,24 +179,30 @@ export function CategoryNav({ categories, children }: { categories: Category[]; 
             <section className={s.items} aria-labelledby="category-panel-title" style={{ "--ic": (TILE_ICON[cat.slug] ?? ["cap", "#2563eb"])[1] } as CSSProperties}>
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div key={`${sec.key}-${cat.slug}`} initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={reduce ? undefined : { opacity: 0, y: -6 }} transition={{ duration: 0.18 }}>
-                  <PanelHead cat={cat} sec={sec} />
+                  <PanelHead cat={cat} sec={sec} search={sec.key === "forms" && (
+                    <label className={s.search}>
+                      <Icon name="search" size={16} />
+                      <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search forms, e.g. JEE, NEET"
+                        aria-label="Search application forms" aria-controls="category-forms" />
+                    </label>
+                  )} />
                   {sec.key === "forms" ? (
-                    <table className={s.formTable}>
+                    <table id="category-forms" className={s.formTable}>
                       <thead>
                         <tr><th scope="col">Exam form</th><th scope="col">Opening date</th><th scope="col">Closing date</th><th scope="col"><span className="sr-only">Link</span></th></tr>
                       </thead>
                       <motion.tbody initial={reduce ? false : "hidden"} animate="show"
                         variants={{ hidden: {}, show: { transition: { staggerChildren: 0.035, delayChildren: 0.05 } } }}>
-                        {cat.forms.map((it) => {
-                          const href = itemHref(cat, sec, it);
+                        {formRows.map(({ c, it }) => {
+                          const href = itemHref(c, sec, it);
                           const opens = formatFormDate(it.opens);
                           const closes = formatFormDate(it.closes);
                           const detail = getFormDetail(it.label);
-                          const formKey = `${cat.slug}:${it.label}`;
+                          const formKey = `${c.slug}:${it.label}`;
                           const isOpen = openForm === formKey;
-                          const detailId = `form-detail-${cat.slug}-${it.label.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`;
+                          const detailId = `form-detail-${c.slug}-${it.label.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`;
                           return (
-                            <Fragment key={it.label}>
+                            <Fragment key={formKey}>
                             <motion.tr className={isOpen ? s.rowOpen : undefined} variants={{ hidden: { opacity: 0, y: 6 }, show: { opacity: 1, y: 0, transition: { duration: 0.2 } } }}>
                               <th scope="row">
                                 <button type="button" className={s.formName} aria-expanded={isOpen} aria-controls={detail ? detailId : undefined}
@@ -197,7 +210,7 @@ export function CategoryNav({ categories, children }: { categories: Category[]; 
                                   <span className={s.mono} aria-hidden>{monogram(it.label)}</span>
                                   <span className={s.itemText}>
                                     <span>{it.label}</span>
-                                    {it.note && <small>{it.note}</small>}
+                                    {(it.note || needle) && <small>{[it.note, needle && c.short].filter(Boolean).join(" · ")}</small>}
                                   </span>
                                   {(it.opens || it.closes || it.status) && <FormStatus opens={it.opens} closes={it.closes} status={it.status} />}
                                   {detail && <Icon name="chevronDown" size={16} className={s.formChevron} />}
@@ -248,6 +261,9 @@ export function CategoryNav({ categories, children }: { categories: Category[]; 
                             </Fragment>
                           );
                         })}
+                        {formRows.length === 0 && (
+                          <tr><td colSpan={4} className={s.noMatch}>No forms match “{q.trim()}”. Try the exam name or the body that runs it.</td></tr>
+                        )}
                       </motion.tbody>
                     </table>
                   ) : (
@@ -308,7 +324,7 @@ const monogram = (label: string) => {
 };
 
 /** Panel heading: the category's icon, section name, full category name, and "View all". */
-function PanelHead({ cat, sec }: { cat: Cat; sec: Sec }) {
+function PanelHead({ cat, sec, search }: { cat: Cat; sec: Sec; search?: ReactNode }) {
   const [icon] = TILE_ICON[cat.slug] ?? (["cap", "#2563eb"] as const);
   return (
     <div className={s.head}>
@@ -317,6 +333,7 @@ function PanelHead({ cat, sec }: { cat: Cat; sec: Sec }) {
         <span className={s.eyebrow}>{"title" in sec ? sec.title : "Application forms"}</span>
         <b id="category-panel-title">{cat.label}</b>
       </div>
+      {search}
       <Link href={`/category/${cat.slug}#${sec.id}`} className={s.all}>View all <Icon name="arrowRight" size={14} /></Link>
     </div>
   );

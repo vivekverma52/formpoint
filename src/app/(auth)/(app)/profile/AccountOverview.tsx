@@ -1,6 +1,4 @@
 import { CheckCircle2, Database, Download, KeyRound, LogOut, Mail, MonitorSmartphone, ShieldAlert, ShieldCheck, UserRound } from "lucide-react";
-import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { SectionCard } from "@/components/app-shell/SectionCard";
 import { Alert } from "@/components/shadcn/alert";
 import { Badge } from "@/components/shadcn/badge";
@@ -8,28 +6,21 @@ import { Button } from "@/components/shadcn/button";
 import { Stagger, StaggerLi } from "@/components/shadcn/motion";
 import { getMe } from "@/lib/account";
 import { backendFetch } from "@/lib/backend/services";
-import { getAccessToken, getSessionClaims } from "@/lib/backend/session";
+import { getSessionClaims } from "@/lib/backend/session";
 import type { AccountDevice, AccountMe } from "@/lib/backend/types";
-import { logoutAllAction, removeDeviceAction } from "../../account/actions";
-import { ChangeEmailForm, ChangePasswordForm, DeleteAccountForm, ProfileForm, ResendVerification } from "../../account/AccountForms";
-import { ConnectExtensionButton } from "../../account/ConnectExtensionButton";
-
-export const metadata: Metadata = { title: "Account" };
-export const dynamic = "force-dynamic";
+import { logoutAllAction, removeDeviceAction } from "../account/actions";
+import { ChangeEmailForm, ChangePasswordForm, DeleteAccountForm, ProfileForm, ResendVerification } from "../account/AccountForms";
 
 const dateTime = (iso?: string) =>
   iso ? new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }) : null;
 
 /**
- * Account settings (auth-service /account/*), a tab of My profile. It used to be a separate "Overview" page whose
- * shortcut tiles (profile %, wallet points, notifications) only repeated the sidebar, so they're gone.
- * If /account/me is unreachable, the page still works from the token's claims.
+ * Account settings (auth-service /account/*), shown below the personal form in My profile's Personal tab.
+ * No shortcut tiles or section menu here: the completion meter, the tabs and the sidebar already cover them.
+ * If /account/me is unreachable, this still works from the token's claims.
  */
-export default async function AccountSettingsPage() {
-  const token = await getAccessToken();
-  if (!token) redirect("/login?next=/profile/account");
+export async function AccountSettings({ token }: { token: string }) {
   const claims = await getSessionClaims();
-
   const [meRes, devicesRes] = await Promise.all([
     getMe(token).then((v) => ({ ok: true as const, v })).catch(() => ({ ok: false as const })),
     backendFetch<AccountDevice[]>("auth", "/account/devices", { token }).catch(() => null),
@@ -42,7 +33,7 @@ export default async function AccountSettingsPage() {
     <>
       {!meRes.ok && <Alert tone="warning">Some account details couldn&apos;t be loaded right now. You can still make changes; try refreshing in a moment.</Alert>}
 
-      <SectionCard id="details" icon={<UserRound />} title="Account details" description="The name and mobile number on your FormPoint account.">
+      <SectionCard id="details" icon={<UserRound />} title="Mobile Details" description="The mobile number and language on your FormPoint account.">
         <ProfileForm me={me} />
       </SectionCard>
 
@@ -81,7 +72,6 @@ export default async function AccountSettingsPage() {
             ))}
           </Stagger>
         )}
-        <ConnectExtensionButton />
         <form action={logoutAllAction} className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
           <span className="text-[13px] text-muted-foreground">Including this one. You&apos;ll need to sign in again.</span>
           <Button type="submit" variant="secondary"><LogOut aria-hidden /> Sign out of all devices</Button>

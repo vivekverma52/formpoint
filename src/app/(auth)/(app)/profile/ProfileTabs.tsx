@@ -1,5 +1,5 @@
 "use client";
-import { BookOpenCheck, FileText, GraduationCap, MapPin, Settings, UserRound } from "lucide-react";
+import { BookOpenCheck, FileText, GraduationCap, MapPin, UserRound } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -11,7 +11,6 @@ const TABS = [
   { href: "/profile/education", label: "Education", icon: GraduationCap },
   { href: "/profile/scores", label: "Entrance scores", icon: BookOpenCheck },
   { href: "/profile/documents", label: "Documents", icon: FileText },
-  { href: "/profile/account", label: "Account", icon: Settings },
 ];
 
 /** Section tabs; the active highlight slides between tabs. Sticks under the site header while scrolling. */

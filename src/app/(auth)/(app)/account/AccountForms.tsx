@@ -37,35 +37,18 @@ const footer = "flex flex-wrap items-center justify-end gap-3 border-t border-bo
 /** preferredLanguage values aren't enumerated in the API doc; these codes are our assumption (confirm with backend). */
 const LANGUAGES = [{ value: "", label: "No preference" }, { value: "en", label: "English" }, { value: "hi", label: "हिन्दी (Hindi)" }];
 
-const GENDER_LABEL: Record<string, string> = { MALE: "Male", FEMALE: "Female", OTHER: "Other" };
-const dob = (iso: string | null) => (iso ? new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : null);
-
-/** PUT /account/me accepts displayName, phone and preferredLanguage only; date of birth and gender are shown read-only. */
+/** PUT /account/me accepts displayName, phone and preferredLanguage only. Name, date of birth and gender aren't
+ * shown: the personal form on the same page already has them (no displayName sent = the stored one is kept). */
 export function ProfileForm({ me }: { me: Partial<AccountMe> }) {
   const [state, action] = useActionState(updateProfileAction, initial);
   const f = state.fieldErrors ?? {};
-  const fixed = [
-    ["Date of birth", dob(me.dateOfBirth ?? null)],
-    ["Gender", me.gender ? GENDER_LABEL[me.gender] ?? me.gender : null],
-  ].filter(([, v]) => v) as [string, string][];
   return (
     <form action={action} className="grid gap-4" noValidate>
       <Status state={state} success="Your details have been saved." />
-      <Input name="displayName" label="Full name" autoComplete="name" required defaultValue={me.displayName ?? ""} error={f.displayName} />
       <div className="grid gap-4 sm:grid-cols-2">
         <Input name="phone" type="tel" label="Mobile number" autoComplete="tel" inputMode="tel" placeholder="98765 43210" defaultValue={me.phone ?? ""} error={f.phone} />
         <Select name="preferredLanguage" label="Preferred language" options={LANGUAGES} defaultValue={me.preferredLanguage ?? ""} />
       </div>
-      {fixed.length > 0 && (
-        <dl className="m-0 grid gap-2 sm:grid-cols-2">
-          {fixed.map(([k, v]) => (
-            <div key={k} className="rounded-xl bg-muted px-4 py-2.5">
-              <dt className="text-[12px] font-medium text-muted-foreground">{k}</dt>
-              <dd className="m-0 text-sm font-semibold text-foreground">{v}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
       <div className={footer}><Submit icon={<Save aria-hidden />}>Save changes</Submit></div>
     </form>
   );

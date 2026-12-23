@@ -33,7 +33,7 @@
 .login {
   display: inline-flex; align-items: center; justify-content: center; flex: none;
   height: 42px; padding: 0 28px; border-radius: 999px;
-  background: #ff7a45; color: #fff; font-size: 15px; font-weight: 600; line-height: 1;
+  background: #2563eb; color: #fff; box-shadow: 0 6px 14px -6px rgb(37 99 235 / .55); font-size: 15px; font-weight: 600; line-height: 1;
   transition: filter .15s var(--ease), transform .1s var(--ease);
 }
 .login:hover { filter: brightness(1.06); }

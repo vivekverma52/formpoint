@@ -98,7 +98,7 @@ export default async function HomePage() {
       </Section>
       </LiveFormsProvider>
 
-      <div className={s.duo}>
+      <div className={`${s.duo} grid-lines`}>
       <Section id="plans" title="Explore stream" divider={false} className={s.duoSec} header={
         <HubBanner id="plans" title="Discover Your Path" eyebrow={{ label: "Explore" }} icons={["compass", "cap"]}
           steps={["Your Dreams", "Your Direction", "Your Future"]} />
@@ -130,14 +130,15 @@ export default async function HomePage() {
       </Section>
       </div>
 
-      <Section id="courses" title="College forms with coupons" header={
+      <Section id="courses" title="College forms with coupons" className={s.couponSection} header={
         <HubBanner id="courses" title="College forms with coupons" eyebrow={{ label: "Exclusive coupons" }} icons={["ticket", "percent"]}
           steps={["Pick a college", "Choose a course", "Apply with coupon"]} />
       }>
+        <CalendarBackdrop />
         <CouponTickets colleges={couponColleges} />
       </Section>
 
-      <Section id="universities" title="Top universities in India" header={
+      <Section id="universities" title="Top universities in India" className="grid-lines" header={
         <HubBanner id="universities" title="Top universities in India" eyebrow={{ label: "NIRF leaders by stream" }} icons={["award", "cap"]}
           steps={["Filter", "Shortlist", "Compare"]} />
       }>

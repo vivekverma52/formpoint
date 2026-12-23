@@ -23,6 +23,7 @@ export async function ListingView({ filters, seed = {} }: { filters: CollegeFilt
   const base = filters;
 
   return (
+    <div className="grid-lines">
     <Container>
       <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "Colleges", href: "/colleges" }, ...(filters.course ? [{ name: filters.course }] : [])]} />
       <PageHeader
@@ -61,5 +62,6 @@ export async function ListingView({ filters, seed = {} }: { filters: CollegeFilt
         </div>
       </div>
     </Container>
+    </div>
   );
 }

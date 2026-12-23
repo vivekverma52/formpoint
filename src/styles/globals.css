@@ -81,3 +81,24 @@ body:has([data-owner-shell]) #main {
   padding: 0;
   margin: 0;
 }
+
+/* Faint grid lines behind a whole section, edge to edge: the home Explore / Plan sections and the college listings.
+   The home hero draws the same lines (home.module.css), so all of them share --grid-line.
+   Faint in the centre, strongest at the edges, drifting slowly (one 48px cell per loop, so it's seamless).
+   No overflow: hidden here, so sticky children (the listing's filter panel) keep sticking. */
+:root { --grid-line: color-mix(in srgb, var(--line) 55%, transparent); }
+.grid-lines {
+  position: relative; isolation: isolate;
+  margin-inline: calc(-1 * var(--gl)) calc(-1 * var(--gr)); padding-inline: var(--gl) var(--gr);
+}
+.grid-lines::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / 100% 48px,
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0 / 48px 100%;
+  -webkit-mask-image: radial-gradient(ellipse at center, rgb(0 0 0 / .15), #000 85%);
+  mask-image: radial-gradient(ellipse at center, rgb(0 0 0 / .15), #000 85%);
+  animation: grid-lines-drift 6s linear infinite;
+}
+@keyframes grid-lines-drift { to { background-position: 0 48px, 48px 0; } }
+@media (prefers-reduced-motion: reduce) { .grid-lines::before { animation: none; } }

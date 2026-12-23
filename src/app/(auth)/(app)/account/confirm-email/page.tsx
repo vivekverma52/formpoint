@@ -45,7 +45,7 @@ export default async function ConfirmEmailPage({ searchParams }: Props) {
               : result === "invalid" ? "This link is invalid or has expired. Start the change again from your account."
               : "This is temporarily unavailable. Please open the link again in a few minutes."}
           </p>
-          <ButtonLink variant="primary" href="/profile/account" size="lg" className="mt-2 w-full">Go to account settings <ArrowRight aria-hidden /></ButtonLink>
+          <ButtonLink variant="primary" href="/profile/personal#email" size="lg" className="mt-2 w-full">Go to account settings <ArrowRight aria-hidden /></ButtonLink>
         </CardContent>
       </Card>
     </FadeIn>

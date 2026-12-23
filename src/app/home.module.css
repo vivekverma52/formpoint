@@ -11,8 +11,8 @@
   display: flex; flex-direction: column; min-height: calc(100vh - var(--header-h)); min-height: calc(100svh - var(--header-h));
 }
 /* Grid lines on the first screen only: exactly one window tall below the header, even if the hero grows taller.
-   Faint in the centre, strongest at the edges, drifting slowly (horizontal lines down, vertical lines right;
-   one 48px cell per loop, so it's seamless). */
+   Same lines as the global .grid-lines (Explore / Plan sections, college listings): faint in the centre,
+   strongest at the edges, drifting slowly (one 48px cell per loop, so it's seamless). */
 .hero::before {
   content: ""; position: absolute; top: 0; left: 0; right: 0; pointer-events: none;
   height: calc(100vh - var(--header-h)); height: calc(100svh - var(--header-h)); /* vh fallback for browsers without svh */
@@ -33,7 +33,7 @@
   content: ""; position: absolute; top: -12%; bottom: -12%; left: -6%; right: -6%; z-index: -1; pointer-events: none;
   background: radial-gradient(closest-side, var(--hero-glow), transparent);
 }
-.hero { --hero-glow: rgb(255 255 255 / .09); --hero-grid: var(--line-2); }
+.hero { --hero-glow: rgb(255 255 255 / .09); --hero-grid: var(--grid-line); }
 @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .hero { --hero-glow: rgb(255 255 255 / .85); } }
 :root[data-theme="light"] .hero { --hero-glow: rgb(255 255 255 / .85); }
 .h1 span { color: var(--mute); }
@@ -45,21 +45,14 @@
   .h1 { font-size: clamp(40px, 5.8vw, 70px); }
 }
 
-/* Forms section: a faint month calendar behind it (CalendarBackdrop); the cards keep their normal background. */
-section.formsSection { position: relative; isolation: isolate; overflow: hidden; }
+/* Forms and coupon sections: a faint month calendar behind them (CalendarBackdrop); the cards keep their normal background. */
+section.formsSection, section.couponSection { position: relative; isolation: isolate; overflow: hidden; }
 
-/* Explore stream + Plan your admission: plain ground with a faint dot grid, white cards,
-   and a dotted trail with a coloured ring under each tool. */
+/* Explore stream + Plan your admission: the global .grid-lines (same lines as the hero) on the plain page colour,
+   white cards, and a dotted trail with a coloured ring under each tool. */
 .duo {
-  position: relative; isolation: isolate; overflow: hidden;
+  overflow: hidden;
   background: var(--ink); /* plain off-white page colour (#f7f7f8 in light), no blue tint */
-}
-/* Dot grid, strongest at the top and fading out downwards. */
-.duo::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background-image: radial-gradient(circle, color-mix(in srgb, var(--mute) 45%, transparent) 1px, transparent 1.5px);
-  background-size: 24px 24px;
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 55%); mask-image: linear-gradient(180deg, #000 0%, transparent 55%);
 }
 /* Same space above the banner and below the cards in both sections, matching every other home section
    (40px each side, so 80px between Explore stream and Plan your admission). */

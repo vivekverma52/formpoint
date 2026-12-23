@@ -47,14 +47,13 @@ export async function updateProfileAction(_prev: FormState, fd: FormData): Promi
     preferredLanguage: str(fd, "preferredLanguage") || null,
   };
   const fieldErrors: Record<string, string> = {};
-  if (!body.displayName || body.displayName.length < 2) fieldErrors.displayName = "Enter your full name.";
   if (body.phone && !PHONE.test(body.phone)) fieldErrors.phone = "Enter a 10-digit Indian mobile number.";
   if (Object.keys(fieldErrors).length) return { fieldErrors };
   const t = await token(); // outside try: its sign-in redirect must not be swallowed
   try {
     await backendFetch("auth", "/account/me", { method: "PUT", body, token: t });
   } catch (e) { return fail(e, "Couldn't save your details."); }
-  revalidatePath("/profile/account");
+  revalidatePath("/profile/personal");
   return { done: true };
 }
 
@@ -106,7 +105,7 @@ export async function removeDeviceAction(fd: FormData): Promise<void> {
   const id = str(fd, "id");
   if (!id) return;
   await backendFetch("auth", `/account/devices/${encodeURIComponent(id)}`, { method: "DELETE", token: await token() }).catch(() => undefined);
-  revalidatePath("/profile/account");
+  revalidatePath("/profile/personal");
 }
 
 export async function logoutAllAction(): Promise<void> {
