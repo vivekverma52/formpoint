@@ -7,7 +7,7 @@ import { HubBanner } from "./HubBanner";
 export function LiveHubBanner({ id, title, statsClassName }: { id: string; title: string; statsClassName?: string }) {
   const { groups, live, label } = useLiveForms();
   return (
-    <HubBanner id={id} title={title} eyebrow={{ label, live }} icons={["clock", "bell"]}>
+    <HubBanner id={id} title={title} eyebrow={{ label, live }}>
       {/* Read out only when a count changes. */}
       <ul className={statsClassName} aria-label="Forms by status" aria-live="polite" aria-atomic="true">
         <li data-tone="open"><b>{groups.closing.length + groups.open.length}</b> open now</li>

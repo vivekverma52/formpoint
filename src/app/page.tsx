@@ -13,9 +13,6 @@ import grid from "@/components/home/HomeCards.module.css";
 import { CouponTickets } from "@/components/home/CouponTickets";
 import { HubBanner } from "@/components/home/HubBanner";
 import { UniversityExplorer } from "@/components/home/UniversityExplorer";
-import { LiveRankingsExplorer } from "@/components/home/LiveRankingsExplorer";
-import { getRef } from "@/lib/profile";
-import { getRankings, getStreams } from "@/lib/rankings-live";
 import { getAllColleges, getCollegeIndex, getCouponColleges, getHome } from "@/lib/api";
 import { getForms } from "@/lib/forms";
 import { getHomeContent, getNewsList } from "@/lib/content";
@@ -24,7 +21,25 @@ import { COLLEGES, COUPON_COLLEGES, STREAMS, type CouponCollege } from "@/lib/da
 import type { College, NewsItem } from "@/lib/types";
 import type { NewsArticle, PartnerCollegeSummary } from "@/lib/backend/types";
 import { jsonLd, OG_BASE, siteJsonLd } from "@/lib/site";
+import { TopRanked, type RankedSlide } from "@/components/home/TopRanked";
+import { COLLEGE_PHOTOS } from "@/lib/data/college-photos";
+import { programmeFor } from "@/lib/format";
+import { FORMPOINT_RANKING, formpointRank } from "@/lib/formpoint-rank";
 import s from "./home.module.css";
+
+/** "Top colleges ranked by FormPoint": the FormPoint ranking, limited to colleges with a campus photo. */
+const RANKED: RankedSlide[] = FORMPOINT_RANKING
+  .filter((c) => COLLEGE_PHOTOS[c.slug])
+  .map((c) => {
+    // Same fee as the All streams table: the college's main programme.
+    const fee = c.programmes.length ? programmeFor(c).feePerYear : 0;
+    return {
+      slug: c.slug, rank: formpointRank(c.slug) ?? 0, name: c.name, short: c.short, logo: c.logo, rating: c.rating,
+      place: `${c.city}, ${c.state}, ${c.ownership.toLowerCase()} college`,
+      feePerYear: fee > 0 ? fee : null, averageLpa: c.averageLpa,
+      photo: COLLEGE_PHOTOS[c.slug]!,
+    };
+  });
 
 /** Home is ISR: rebuilt at most hourly, or on demand via revalidateTag from the CMS. */
 export const revalidate = 3600;
@@ -47,10 +62,9 @@ const toCouponCollege = (c: PartnerCollegeSummary): CouponCollege => {
 };
 
 export default async function HomePage() {
-  const [home, index, forms, allColleges, coupons, cms, liveNews, partners, ranked, streams, states] = await Promise.all([
+  const [home, index, forms, allColleges, coupons, cms, liveNews, partners] = await Promise.all([
     getHome(), getCollegeIndex(), getForms(), getAllColleges(), getCouponColleges(),
     getHomeContent(), getNewsList(10), getPartnerColleges(),
-    getRankings({ rankingBody: "NIRF", page: 1, size: 5 }), getStreams(), getRef("states"),
   ]);
 
   const ticker = cms?.config.tickerText || "Admissions 2027 are open. Apply to several colleges with one form and track every application in one place.";
@@ -88,6 +102,12 @@ export default async function HomePage() {
         </Container>
       </section>
 
+      <Section id="top-ranked" title="Top colleges ranked by FormPoint" divider={false} header={
+        <HubBanner id="top-ranked" title="Top colleges ranked by FormPoint" eyebrow={{ label: "FormPoint ranking" }} steps={["Explore", "Compare", "Apply"]} />
+      }>
+        <TopRanked slides={RANKED} />
+      </Section>
+
       {/* Banner counts and board share one live source: they update together, without a refresh. */}
       <LiveFormsProvider initial={forms}>
       <Section id="deadlines" title="Opportunity Hub" divider={false} className={s.formsSection} header={
@@ -100,7 +120,7 @@ export default async function HomePage() {
 
       <div className={`${s.duo} grid-lines`}>
       <Section id="plans" title="Explore stream" divider={false} className={s.duoSec} header={
-        <HubBanner id="plans" title="Discover Your Path" eyebrow={{ label: "Explore" }} icons={["compass", "cap"]}
+        <HubBanner id="plans" title="Discover Your Path" eyebrow={{ label: "Explore" }}
           steps={["Your Dreams", "Your Direction", "Your Future"]} />
       }>
         <div className={grid.plans}>
@@ -109,7 +129,7 @@ export default async function HomePage() {
       </Section>
 
       <Section id="tools" title="Plan your admission" divider={false} className={s.duoSec} header={
-        <HubBanner id="tools" title="Plan your admission" eyebrow={{ label: "Plan" }} icons={["target", "trophy"]}
+        <HubBanner id="tools" title="Plan your admission" eyebrow={{ label: "Plan" }}
           steps={["Predict", "Compare", "Apply"]} />
       }>
         <div className={grid.grid5}>
@@ -131,7 +151,7 @@ export default async function HomePage() {
       </div>
 
       <Section id="courses" title="College forms with coupons" className={s.couponSection} header={
-        <HubBanner id="courses" title="College forms with coupons" eyebrow={{ label: "Exclusive coupons" }} icons={["ticket", "percent"]}
+        <HubBanner id="courses" title="College forms with coupons" eyebrow={{ label: "Exclusive coupons" }}
           steps={["Pick a college", "Choose a course", "Apply with coupon"]} />
       }>
         <CalendarBackdrop />
@@ -139,13 +159,11 @@ export default async function HomePage() {
       </Section>
 
       <Section id="universities" title="Top universities in India" className="grid-lines" header={
-        <HubBanner id="universities" title="Top universities in India" eyebrow={{ label: "NIRF leaders by stream" }} icons={["award", "cap"]}
+        <HubBanner id="universities" title="Top universities in India" eyebrow={{ label: "NIRF leaders by stream" }}
           steps={["Filter", "Shortlist", "Compare"]} />
       }>
-        {/* Live rankings (GET /colleges/rankings) once the API has data; the CMS/sample table until then. */}
-        {ranked.ok
-          ? <LiveRankingsExplorer initial={ranked.items} initialHasNext={ranked.hasNext} streams={streams} states={states} />
-          : <UniversityExplorer colleges={explorerColleges} />}
+        {/* Built-in college list for now (the live rankings API, LiveRankingsExplorer, is switched off). */}
+        <UniversityExplorer colleges={explorerColleges} />
       </Section>
     </>
   );

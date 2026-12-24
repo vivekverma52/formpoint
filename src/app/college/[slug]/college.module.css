@@ -1,13 +1,3 @@
-.tabs {
-  position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--header-h)); z-index: 30;
-  background: var(--ink); border-block: 1px solid var(--line);
-  margin-inline: calc(-1 * var(--gl)) calc(-1 * var(--gr)); padding-inline: var(--gl) var(--gr);
-}
-.tabsIn { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
-.tabsIn::-webkit-scrollbar { display: none; }
-.tabsIn a { padding: 14px 12px; font-size: 14px; color: var(--mute); white-space: nowrap; border-bottom: 2px solid transparent; margin-bottom: -1px; }
-.tabsIn a:hover, .tabsIn a:focus-visible { color: var(--blue); border-bottom-color: var(--blue); }
-
 .grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 28px; padding-block: 28px; }
 @media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } }
 .main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }

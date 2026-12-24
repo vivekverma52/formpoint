@@ -1,0 +1,1530 @@
+{
+  "colleges": [
+    {
+      "slug": "iit-madras",
+      "name": "IIT Madras",
+      "fullName": "IIT Madras – Indian Institute of Technology",
+      "short": "IITM",
+      "city": "Chennai",
+      "state": "Tamil Nadu",
+      "established": 1959,
+      "ownership": "Government",
+      "stream": "Engineering",
+      "nirf": 1,
+      "rating": 4.3,
+      "ratingCount": 1240,
+      "highestLpa": 198,
+      "averageLpa": 24,
+      "placedPct": 92,
+      "cutoff": {
+        "exam": "JEE Advanced",
+        "close": 160,
+        "unit": "rank"
+      },
+      "recruiters": [
+        "Google",
+        "Microsoft",
+        "Qualcomm",
+        "Goldman Sachs",
+        "Texas Instruments",
+        "Uber"
+      ],
+      "logo": "/logos/iit-madras.png",
+      "programmes": [
+        {
+          "label": "B.Tech – Computer Science",
+          "course": "B.Tech",
+          "feePerYear": 229000,
+          "durationYears": 4,
+          "intake": 120
+        },
+        {
+          "label": "B.Tech – Electrical",
+          "course": "B.Tech",
+          "feePerYear": 229000,
+          "durationYears": 4,
+          "intake": 90
+        },
+        {
+          "label": "B.Tech – Mechanical",
+          "course": "B.Tech",
+          "feePerYear": 229000,
+          "durationYears": 4,
+          "intake": 90
+        },
+        {
+          "label": "B.Tech – Civil",
+          "course": "B.Tech",
+          "feePerYear": 229000,
+          "durationYears": 4,
+          "intake": 60
+        },
+        {
+          "label": "M.Tech",
+          "course": "M.Tech",
+          "feePerYear": 194700,
+          "durationYears": 2,
+          "intake": 60
+        }
+      ],
+      "updatedAt": "2026-09-30",
+      "source": "Sample data",
+      "sponsored": false,
+      "formpointRank": 12,
+      "photo": null
+    },
+    {
+      "slug": "iit-delhi",
+      "name": "IIT Delhi",
+      "fullName": "IIT Delhi – Indian Institute of Technology",
+      "short": "IITD",
+      "city": "New Delhi",
+      "state": "Delhi",
+      "established": 1961,
+      "ownership": "Government",
+      "stream": "Engineering",
+      "nirf": 2,
+      "rating": 4.2,
+      "ratingCount": 980,
+      "highestLpa": 102,
+      "averageLpa": 25.8,
+      "placedPct": 90,
+      "cutoff": {
+        "exam": "JEE Advanced",
+        "close": 115,
+        "unit": "rank"
+      },
+      "recruiters": [
+        "Google",
+        "Apple",
+        "Microsoft",
+        "Flipkart",
+        "Tower Research",
+        "Adobe"
+      ],
+      "logo": "/logos/iit-delhi.png",
+      "programmes": [
+        {
+          "label": "B.Tech – Computer Science",
+          "course": "B.Tech",
+          "feePerYear": 228000,
+          "durationYears": 4,
+          "intake": 120
+        },
+        {
+          "label": "B.Tech – Electrical",
+          "course": "B.Tech",
+          "feePerYear": 228000,
+          "durationYears": 4,
+          "intake": 90
+        },
+        {
+          "label": "B.Tech – Mechanical",
+          "course": "B.Tech",
+          "feePerYear": 228000,
+          "durationYears": 4,
+          "intake": 90
+        },
+        {
+          "label": "B.Tech – Civil",
+          "course": "B.Tech",
+          "feePerYear": 228000,
+          "durationYears": 4,
+          "intake": 60
+        },
+        {
+          "label": "M.Tech",
+          "course": "M.Tech",
+          "feePerYear": 193800,
+          "durationYears": 2,
+          "intake": 60
+        }
+      ],
+      "updatedAt": "2026-09-30",
+      "source": "Sample data",
+      "sponsored": false,
+      "formpointRank": 14,
+      "photo": null
+    },
+    {
+      "slug": "iit-bombay",
+      "name": "IIT Bombay",
+      "fullName": "IIT Bombay – Indian Institute of Technology",
+      "short": "IITB",
+      "city": "Mumbai",
+      "state": "Maharashtra",
+      "established": 1958,
+      "ownership": "Government",
+      "stream": "Engineering",
+      "nirf": 3,
+      "rating": 4.4,
+      "ratingCount": 1410,
+      "highestLpa": 220,
+      "averageLpa": 21.6,
+      "placedPct": 91,
+      "cutoff": {
+        "exam": "JEE Advanced",
+        "close": 66,
+        "unit": "rank"
+      },
+      "recruiters": [
+        "Jane Street",
+        "Google",
+        "Samsung",
+        "Optiver",
+        "Microsoft",
+        "ITC"
+      ],
+      "logo": "/logos/iit-bombay.png",
+      "programmes": [
+        {
+          "label": "B.Tech – Computer Science",
+          "course": "B.Tech",
+          "feePerYear": 230000,
+          "durationYears": 4,
+          "intake": 120
+        },
+        {
+          "label": "B.Tech – Electrical",
+          "course": "B.Tech",
+          "feePerYear": 230000,
+          "durationYears": 4,
+          "intake": 90
+        },
+        {
+          "label": "B.Tech – Mechanical",
+          "course": "B.Tech",
+          "feePerYear": 230000,
+          "durationYears": 4,
+          "intake": 90
+        },
+        {
+          "label": "B.Tech – Civil",
+          "course": "B.Tech",
+          "feePerYear": 230000,
+          "durationYears": 4,
+          "intake": 60
+        },
+        {
+          "label": "M.Tech",
+          "course": "M.Tech",
+          "feePerYear": 195500,
+          "durationYears": 2,
+          "intake": 60
+        }
+      ],
+      "updatedAt": "2026-09-30",
+      "source": "Sample data",
+      "sponsored": false,
+      "formpointRank": 10,
+      "photo": null
+    },
+    {
+      "slug": "iit-kanpur",
+      "name": "IIT Kanpur",
+      "fullName": "IIT Kanpur – Indian Institute of Technology",
+      "short": "IITK",
+      "city": "Kanpur",
+      "state": "Uttar Pradesh",
+      "established": 1959,
+      "ownership": "Government",
+      "stream": "Engineering",
+      "nirf": 4,
+      "rating": 4.3,
+      "ratingCount": 860,
+      "highestLpa": 190,
+      "averageLpa": 16.5,
+      "placedPct": 88,
+      "cutoff": {
+        "exam": "JEE Advanced",
+        "close": 240,
+        "unit": "rank"
+      },
+      "recruiters": [
+        "Microsoft",
+        "Oracle",
+        "Goldman Sachs",
+        "Intel",
+        "Uber",
+        "Rubrik"
+      ],
+      "logo": "/logos/iit-kanpur.png",
+      "programmes": [
+        {
+          "label": "B.Tech – Computer Science",
+          "course": "B.Tech",
+          "feePerYear": 222000,
+          "durationYears": 4,
+          "intake": 120
+        },
+        {
+          "label": "B.Tech – Electrical",
+          "course": "B.Tech",
+          "feePerYear": 222000,
+          "durationYears": 4,
+          "intake": 90
+        },
+        {
+          "label": "B.Tech – Mechanical",
+          "course": "B.Tech",
+          "feePerYear": 222000,
+          "durationYears": 4,
+          "intake": 90
+        },
+        {
+          "label": "B.Tech – Civil",
+          "course": "B.Tech",
+          "feePerYear": 222000,
+          "durationYears": 4,
+          "intake": 60
+        },
+        {
+          "label": "M.Tech",
+          "course": "M.Tech",
+          "feePerYear": 188700,
+          "durationYears": 2,
+          "intake": 60
+        }
+      ],
+      "updatedAt": "2026-09-30",
+      "source": "Sample data",
+      "sponsored": false,
+      "formpointRank": 13,
+      "photo": null
+    },
+    {
+      "slug": "iit-kharagpur",
+      "name": "IIT Kharagpur",
+      "fullName": "IIT Kharagpur – Indian Institute of Technology",
+      "short": "IITKGP",
+      "city": "Kharagpur",
+      "state": "West Bengal",
+      "established": 1951,
+      "ownership": "Government",
+      "stream": "Engineering",
+      "nirf": 5,
+      "rating": 4.2,
+      "ratingCount": 1120,
+      "highestLpa": 260,
+      "averageLpa": 18.2,
+      "placedPct": 87,
+      "cutoff": {
+        "exam": "JEE Advanced",
+        "close": 420,
+        "unit": "rank"
+      },
+      "recruiters": [
+        "Google",
+        "Amazon",
+        "Tata Steel",
+        "Schlumberger",
+        "Qualcomm",
+        "JP Morgan"
+      ],
+      "logo": "/logos/iit-kharagpur.png",
+      "programmes": [
+        {
+          "label": "B.Tech – Computer Science",
+          "course": "B.Tech",
+          "feePerYear": 222000,
+          "durationYears": 4,
+          "intake": 120
+        },
+        {
+          "label": "B.Tech – Electrical",
+          "course": "B.Tech",
+          "feePerYear": 222000,
+          "durationYears": 4,
+          "intake": 90
+        },
+        {
+          "label": "B.Tech – Mechanical",
+          "course": "B.Tech",
+          "feePerYear": 222000,
+          "durationYears": 4,
+          "intake": 90
+        },
+        {
+          "label": "B.Tech – Civil",
+          "course": "B.Tech",
+          "feePerYear": 222000,
+          "durationYears": 4,
+          "intake": 60
+        },
+        {
+          "label": "M.Tech",
+          "course": "M.Tech",
+          "feePerYear": 188700,
+          "durationYears": 2,
+          "intake": 60
+        }
+      ],
+      "updatedAt": "2026-09-30",
+      "source": "Sample data",
+      "sponsored": false,
+      "formpointRank": 15,
+      "photo": null
+    },
+    {
+      "slug": "nit-trichy",
+      "name": "NIT Trichy",
+      "fullName": "NIT Trichy – National Institute of Technology",
+      "short": "NITT",
+      "city": "Tiruchirappalli",
+      "state": "Tamil Nadu",
+      "established": 1964,
+      "ownership": "Government",
+      "stream": "Engineering",
+      "nirf": 9,
+      "rating": 4,
+      "ratingCount": 640,
+      "highestLpa": 55.4,
+      "averageLpa": 14.4,
+      "placedPct": 89,
+      "cutoff": {
+        "exam": "JEE Main",
+        "close": 1400,
+        "unit": "rank"
+      },
+      "recruiters": [
+        "Amazon",
+        "Walmart",
+        "Bosch",
+        "Mercedes-Benz R&D",
+        "ZS",
+        "Siemens"
+      ],
+      "logo": "/logos/nit-trichy.png",
+      "programmes": [
+        {
+          "label": "B.Tech – Computer Science",
+          "course": "B.Tech",
+          "feePerYear": 160000,
+          "durationYears": 4,
+          "intake": 120
+        },
+        {
+          "label": "B.Tech – Electrical",
+          "course": "B.Tech",
+          "feePerYear": 160000,
+          "durationYears": 4,
+          "intake": 90
+        },
+        {
+          "label": "B.Tech – Mechanical",
+          "course": "B.Tech",
+          "feePerYear": 160000,
+          "durationYears": 4,
+          "intake": 90
+        },
+        {
+          "label": "B.Tech – Civil",
+          "course": "B.Tech",
+          "feePerYear": 160000,
+          "durationYears": 4,
+          "intake": 60
+        },
+        {
+          "label": "M.Tech",
+          "course": "M.Tech",
+          "feePerYear": 136000,
+          "durationYears": 2,
+          "intake": 60
+        }
+      ],
+      "updatedAt": "2026-09-30",
+      "source": "Sample data",
+      "sponsored": false,
+      "formpointRank": 17,
+      "photo": null
+    },
+    {
+      "slug": "iiit-hyderabad",
+      "name": "IIIT Hyderabad",
+      "fullName": "International Institute of Information Technology, Hyderabad",
+      "short": "IIITH",
+      "city": "Hyderabad",
+      "state": "Telangana",
+      "established": 1998,
+      "ownership": "Private",
+      "stream": "Engineering",
+      "nirf": 47,
+      "rating": 4.5,
+      "ratingCount": 410,
+      "highestLpa": 74,
+      "averageLpa": 32.1,
+      "placedPct": 97,
+      "cutoff": {
+        "exam": "JEE Main",
+        "close": 2600,
+        "unit": "rank"
+      },
+      "recruiters": [
+        "Google",
+        "Microsoft",
+        "Nvidia",
+        "Atlassian",
+        "DE Shaw",
+        "Salesforce"
+      ],
+      "logo": "/logos/iiit-hyderabad.png",
+      "programmes": [
+        {
+          "label": "B.Tech – Computer Science",
+          "course": "B.Tech",
+          "feePerYear": 400000,
+          "durationYears": 4,
+          "intake": 120
+        },
+        {
+          "label": "B.Tech – Electrical",
+          "course": "B.Tech",
+          "feePerYear": 400000,
+          "durationYears": 4,
+          "intake": 90
+        },
+        {
+          "label": "B.Tech – Mechanical",
+          "course": "B.Tech",
+          "feePerYear": 400000,
+          "durationYears": 4,
+          "intake": 90
+        },
+        {
+          "label": "B.Tech – Civil",
+          "course": "B.Tech",
+          "feePerYear": 400000,
+          "durationYears": 4,
+          "intake": 60
+        },
+        {
+          "label": "M.Tech",
+          "course": "M.Tech",
+          "feePerYear": 340000,
+          "durationYears": 2,
+          "intake": 60
+        }
+      ],
+      "updatedAt": "2026-09-30",
+      "source": "Sample data",
+      "sponsored": false,
+      "formpointRank": 9,
+      "photo": null
+    },
+    {
+      "slug": "dtu",
+      "name": "Delhi Technological University",
+      "fullName": "Delhi Technological University (DTU)",
+      "short": "DTU",
+      "city": "New Delhi",
+      "state": "Delhi",
+      "established": 1941,
+      "ownership": "Government",
+      "stream": "Engineering",
+      "nirf": 27,
+      "rating": 4.2,
+      "ratingCount": 920,
+      "highestLpa": 82,
+      "averageLpa": 15.1,
+      "placedPct": 85,
+      "cutoff": {
+        "exam": "JEE Main",
+        "close": 6800,
+        "unit": "rank"
+      },
+      "recruiters": [
+        "Amazon",
+        "Adobe",
+        "Samsung",
+        "Paytm",
+        "Goldman Sachs",
+        "Zomato"
+      ],
+      "logo": "/logos/dtu.png",
+      "programmes": [
+        {
+          "label": "B.Tech – Computer Science",
+          "course": "B.Tech",
+          "feePerYear": 219000,
+          "durationYears": 4,
+          "intake": 120
+        },
+        {
+          "label": "B.Tech – Electrical",
+          "course": "B.Tech",
+          "feePerYear": 219000,
+          "durationYears": 4,
+          "intake": 90
+        },
+        {
+          "label": "B.Tech – Mechanical",
+          "course": "B.Tech",
+          "feePerYear": 219000,
+          "durationYears": 4,
+          "intake": 90
+        },
+        {
+          "label": "B.Tech – Civil",
+          "course": "B.Tech",
+          "feePerYear": 219000,
+          "durationYears": 4,
+          "intake": 60
+        },
+        {
+          "label": "M.Tech",
+          "course": "M.Tech",
+          "feePerYear": 186200,
+          "durationYears": 2,
+          "intake": 60
+        }
+      ],
+      "updatedAt": "2026-09-30",
+      "source": "Sample data",
+      "sponsored": false,
+      "formpointRank": 16,
+      "photo": null
+    },
+    {
+      "slug": "bits-pilani",
+      "name": "BITS Pilani",
+      "fullName": "Birla Institute of Technology and Science, Pilani",
+      "short": "BITS",
+      "city": "Pilani",
+      "state": "Rajasthan",
+      "established": 1964,
+      "ownership": "Private",
+      "stream": "Engineering",
+      "nirf": 20,
+      "rating": 4.5,
+      "ratingCount": 1300,
+      "highestLpa": 60.7,
+      "averageLpa": 18.4,
+      "placedPct": 92,
+      "cutoff": {
+        "exam": "BITSAT",
+        "close": 327,
+        "unit": "score"
+      },
+      "recruiters": [
+        "Google",
+        "Microsoft",
+        "Cisco",
+        "Oracle",
+        "Goldman Sachs",
+        "Graviton"
+      ],
+      "logo": "/logos/bits-pilani.png",
+      "programmes": [
+        {
+          "label": "B.Tech – Computer Science",
+          "course": "B.Tech",
+          "feePerYear": 540000,
+          "durationYears": 4,
+          "intake": 120
+        },
+        {
+          "label": "B.Tech – Electrical",
+          "course": "B.Tech",
+          "feePerYear": 540000,
+          "durationYears": 4,
+          "intake": 90
+        },
+        {
+          "label": "B.Tech – Mechanical",
+          "course": "B.Tech",
+          "feePerYear": 540000,
+          "durationYears": 4,
+          "intake": 90
+        },
+        {
+          "label": "B.Tech – Civil",
+          "course": "B.Tech",
+          "feePerYear": 540000,
+          "durationYears": 4,
+          "intake": 60
+        },
+        {
+          "label": "M.Tech",
+          "course": "M.Tech",
+          "feePerYear": 459000,
+          "durationYears": 2,
+          "intake": 60
+        }
+      ],
+      "updatedAt": "2026-09-30",
+      "source": "Sample data",
+      "sponsored": false,
+      "formpointRank": 8,
+      "photo": null
+    },
+    {
+      "slug": "vit-vellore",
+      "name": "VIT Vellore",
+      "fullName": "Vellore Institute of Technology",
+      "short": "VIT",
+      "city": "Vellore",
+      "state": "Tamil Nadu",
+      "established": 1984,
+      "ownership": "Private",
+      "stream": "Engineering",
+      "nirf": 11,
+      "rating": 3.9,
+      "ratingCount": 2100,
+      "highestLpa": 102,
+      "averageLpa": 9.9,
+      "placedPct": 82,
+      "cutoff": {
+        "exam": "VITEEE",
+        "close": 9000,
+        "unit": "rank"
+      },
+      "recruiters": [
+        "TCS",
+        "Accenture",
+        "PayPal",
+        "Microsoft",
+        "Cognizant",
+        "Wipro"
+      ],
+      "sponsored": true,
+      "logo": "/logos/vit-vellore.png",
+      "programmes": [
+        {
+          "label": "B.Tech – Computer Science",
+          "course": "B.Tech",
+          "feePerYear": 390000,
+          "durationYears": 4,
+          "intake": 120
+        },
+        {
+          "label": "B.Tech – Electrical",
+          "course": "B.Tech",
+          "feePerYear": 390000,
+          "durationYears": 4,
+          "intake": 90
+        },
+        {
+          "label": "B.Tech – Mechanical",
+          "course": "B.Tech",
+          "feePerYear": 390000,
+          "durationYears": 4,
+          "intake": 90
+        },
+        {
+          "label": "B.Tech – Civil",
+          "course": "B.Tech",
+          "feePerYear": 390000,
+          "durationYears": 4,
+          "intake": 60
+        },
+        {
+          "label": "M.Tech",
+          "course": "M.Tech",
+          "feePerYear": 331500,
+          "durationYears": 2,
+          "intake": 60
+        }
+      ],
+      "updatedAt": "2026-09-30",
+      "source": "Sample data",
+      "formpointRank": 18,
+      "photo": null
+    },
+    {
+      "slug": "jadavpur",
+      "name": "Jadavpur University",
+      "fullName": "Jadavpur University, Kolkata",
+      "short": "JU",
+      "city": "Kolkata",
+      "state": "West Bengal",
+      "established": 1955,
+      "ownership": "Government",
+      "stream": "Engineering",
+      "nirf": 12,
+      "rating": 4.4,
+      "ratingCount": 690,
+      "highestLpa": 84.4,
+      "averageLpa": 15.5,
+      "placedPct": 88,
+      "cutoff": {
+        "exam": "WBJEE",
+        "close": 120,
+        "unit": "rank"
+      },
+      "recruiters": [
+        "Amazon",
+        "Google",
+        "Tata Steel",
+        "ITC",
+        "Deloitte",
+        "Cognizant"
+      ],
+      "logo": "/logos/jadavpur.png",
+      "programmes": [
+        {
+          "label": "B.Tech – Computer Science",
+          "course": "B.Tech",
+          "feePerYear": 2400,
+          "durationYears": 4,
+          "intake": 120
+        },
+        {
+          "label": "B.Tech – Electrical",
+          "course": "B.Tech",
+          "feePerYear": 2400,
+          "durationYears": 4,
+          "intake": 90
+        },
+        {
+          "label": "B.Tech – Mechanical",
+          "course": "B.Tech",
+          "feePerYear": 2400,
+          "durationYears": 4,
+          "intake": 90
+        },
+        {
+          "label": "B.Tech – Civil",
+          "course": "B.Tech",
+          "feePerYear": 2400,
+          "durationYears": 4,
+          "intake": 60
+        },
+        {
+          "label": "M.Tech",
+          "course": "M.Tech",
+          "feePerYear": 2000,
+          "durationYears": 2,
+          "intake": 60
+        },
+        {
+          "label": "B.Com (Hons)",
+          "course": "B.Com",
+          "feePerYear": 2000,
+          "durationYears": 3,
+          "intake": 300
+        },
+        {
+          "label": "BA (Hons)",
+          "course": "BA",
+          "feePerYear": 1600,
+          "durationYears": 3,
+          "intake": 240
+        }
+      ],
+      "updatedAt": "2026-09-30",
+      "source": "Sample data",
+      "sponsored": false,
+      "formpointRank": 11,
+      "photo": null
+    },
+    {
+      "slug": "chandigarh-university",
+      "name": "Chandigarh University",
+      "fullName": "Chandigarh University (CU), Mohali",
+      "short": "CU",
+      "city": "Mohali",
+      "state": "Punjab",
+      "established": 2012,
+      "ownership": "Private",
+      "stream": "Engineering",
+      "nirf": 32,
+      "rating": 3.8,
+      "ratingCount": 2600,
+      "highestLpa": 54.7,
+      "averageLpa": 6.5,
+      "placedPct": 78,
+      "cutoff": null,
+      "recruiters": [
+        "Microsoft",
+        "Capgemini",
+        "TCS",
+        "Infosys",
+        "Accenture",
+        "HCL"
+      ],
+      "sponsored": true,
+      "logo": "/logos/chandigarh-university.png",
+      "programmes": [
+        {
+          "label": "B.Tech – Computer Science",
+          "course": "B.Tech",
+          "feePerYear": 180000,
+          "durationYears": 4,
+          "intake": 120
+        },
+        {
+          "label": "B.Tech – Electrical",
+          "course": "B.Tech",
+          "feePerYear": 180000,
+          "durationYears": 4,
+          "intake": 90
+        },
+        {
+          "label": "B.Tech – Mechanical",
+          "course": "B.Tech",
+          "feePerYear": 180000,
+          "durationYears": 4,
+          "intake": 90
+        },
+        {
+          "label": "B.Tech – Civil",
+          "course": "B.Tech",
+          "feePerYear": 180000,
+          "durationYears": 4,
+          "intake": 60
+        },
+        {
+          "label": "M.Tech",
+          "course": "M.Tech",
+          "feePerYear": 153000,
+          "durationYears": 2,
+          "intake": 60
+        },
+        {
+          "label": "BBA",
+          "course": "BBA",
+          "feePerYear": 150000,
+          "durationYears": 3,
+          "intake": 180
+        },
+        {
+          "label": "B.Com (Hons)",
+          "course": "B.Com",
+          "feePerYear": 90000,
+          "durationYears": 3,
+          "intake": 300
+        },
+        {
+          "label": "BA (Hons)",
+          "course": "BA",
+          "feePerYear": 72000,
+          "durationYears": 3,
+          "intake": 240
+        }
+      ],
+      "updatedAt": "2026-09-30",
+      "source": "Sample data",
+      "formpointRank": 20,
+      "photo": null
+    },
+    {
+      "slug": "iim-ahmedabad",
+      "name": "IIM Ahmedabad",
+      "fullName": "Indian Institute of Management Ahmedabad",
+      "short": "IIMA",
+      "city": "Ahmedabad",
+      "state": "Gujarat",
+      "established": 1961,
+      "ownership": "Government",
+      "stream": "Management",
+      "nirf": 1,
+      "rating": 4.6,
+      "ratingCount": 520,
+      "highestLpa": 115,
+      "averageLpa": 34.5,
+      "placedPct": 100,
+      "cutoff": {
+        "exam": "CAT",
+        "close": 99.5,
+        "unit": "pct"
+      },
+      "recruiters": [
+        "McKinsey",
+        "BCG",
+        "Bain",
+        "Goldman Sachs",
+        "Accenture Strategy",
+        "Google"
+      ],
+      "logo": "/logos/iim-ahmedabad.png",
+      "programmes": [
+        {
+          "label": "MBA / PGP",
+          "course": "MBA",
+          "feePerYear": 1250000,
+          "durationYears": 2,
+          "intake": 400
+        },
+        {
+          "label": "Executive MBA",
+          "course": "MBA",
+          "feePerYear": 1750000,
+          "durationYears": 1,
+          "intake": 80
+        }
+      ],
+      "updatedAt": "2026-09-30",
+      "source": "Sample data",
+      "sponsored": false,
+      "formpointRank": 3,
+      "photo": {
+        "src": "/art/colleges/iim-ahmedabad.webp",
+        "by": "Students of IIMA",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Indian_Institute_of_Management_Ahmedabad,_entrance_stairs.jpg"
+      }
+    },
+    {
+      "slug": "iim-bangalore",
+      "name": "IIM Bangalore",
+      "fullName": "Indian Institute of Management Bangalore",
+      "short": "IIMB",
+      "city": "Bengaluru",
+      "state": "Karnataka",
+      "established": 1973,
+      "ownership": "Government",
+      "stream": "Management",
+      "nirf": 2,
+      "rating": 4.6,
+      "ratingCount": 480,
+      "highestLpa": 80,
+      "averageLpa": 33.8,
+      "placedPct": 100,
+      "cutoff": {
+        "exam": "CAT",
+        "close": 99.2,
+        "unit": "pct"
+      },
+      "recruiters": [
+        "McKinsey",
+        "BCG",
+        "Amazon",
+        "Microsoft",
+        "Kearney",
+        "Flipkart"
+      ],
+      "logo": "/logos/iim-bangalore.png",
+      "programmes": [
+        {
+          "label": "MBA / PGP",
+          "course": "MBA",
+          "feePerYear": 1225000,
+          "durationYears": 2,
+          "intake": 400
+        },
+        {
+          "label": "Executive MBA",
+          "course": "MBA",
+          "feePerYear": 1715000,
+          "durationYears": 1,
+          "intake": 80
+        }
+      ],
+      "updatedAt": "2026-09-30",
+      "source": "Sample data",
+      "sponsored": false,
+      "formpointRank": 5,
+      "photo": {
+        "src": "/art/colleges/iim-bangalore.webp",
+        "by": "Sanyam Bahga",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Indian_Institute_of_Management,_Bangalore_academic_block.jpg"
+      }
+    },
+    {
+      "slug": "fms-delhi",
+      "name": "FMS Delhi",
+      "fullName": "Faculty of Management Studies, University of Delhi",
+      "short": "FMS",
+      "city": "New Delhi",
+      "state": "Delhi",
+      "established": 1954,
+      "ownership": "Government",
+      "stream": "Management",
+      "nirf": 12,
+      "rating": 4.6,
+      "ratingCount": 300,
+      "highestLpa": 61,
+      "averageLpa": 32,
+      "placedPct": 100,
+      "cutoff": {
+        "exam": "CAT",
+        "close": 98.9,
+        "unit": "pct"
+      },
+      "recruiters": [
+        "BCG",
+        "Bain",
+        "Hindustan Unilever",
+        "Kotak",
+        "Amazon",
+        "Deloitte"
+      ],
+      "logo": "/logos/fms-delhi.png",
+      "programmes": [
+        {
+          "label": "MBA / PGP",
+          "course": "MBA",
+          "feePerYear": 116000,
+          "durationYears": 2,
+          "intake": 400
+        },
+        {
+          "label": "Executive MBA",
+          "course": "MBA",
+          "feePerYear": 162400,
+          "durationYears": 1,
+          "intake": 80
+        }
+      ],
+      "updatedAt": "2026-09-30",
+      "source": "Sample data",
+      "sponsored": false,
+      "formpointRank": 6,
+      "photo": null
+    },
+    {
+      "slug": "aiims-delhi",
+      "name": "AIIMS New Delhi",
+      "fullName": "All India Institute of Medical Sciences, New Delhi",
+      "short": "AIIMS",
+      "city": "New Delhi",
+      "state": "Delhi",
+      "established": 1956,
+      "ownership": "Government",
+      "stream": "Medical",
+      "nirf": 1,
+      "rating": 4.8,
+      "ratingCount": 640,
+      "highestLpa": null,
+      "averageLpa": null,
+      "placedPct": null,
+      "cutoff": {
+        "exam": "NEET UG",
+        "close": 57,
+        "unit": "rank"
+      },
+      "recruiters": [],
+      "logo": "/logos/aiims-delhi.png",
+      "programmes": [
+        {
+          "label": "MBBS",
+          "course": "MBBS",
+          "feePerYear": 1600,
+          "durationYears": 5.5,
+          "intake": 125
+        },
+        {
+          "label": "B.Sc Nursing",
+          "course": "B.Sc Nursing",
+          "feePerYear": 1000,
+          "durationYears": 4,
+          "intake": 60
+        }
+      ],
+      "updatedAt": "2026-09-30",
+      "source": "Sample data",
+      "sponsored": false,
+      "formpointRank": 1,
+      "photo": {
+        "src": "/art/colleges/aiims-delhi.webp",
+        "by": "Vishnoi M",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:AIIMS_-New_Delhi%27s_Ward_Block.jpg"
+      }
+    },
+    {
+      "slug": "cmc-vellore",
+      "name": "CMC Vellore",
+      "fullName": "Christian Medical College, Vellore",
+      "short": "CMC",
+      "city": "Vellore",
+      "state": "Tamil Nadu",
+      "established": 1900,
+      "ownership": "Private",
+      "stream": "Medical",
+      "nirf": 3,
+      "rating": 4.7,
+      "ratingCount": 380,
+      "highestLpa": null,
+      "averageLpa": null,
+      "placedPct": null,
+      "cutoff": {
+        "exam": "NEET UG",
+        "close": 1400,
+        "unit": "rank"
+      },
+      "recruiters": [],
+      "logo": "/logos/cmc-vellore.png",
+      "programmes": [
+        {
+          "label": "MBBS",
+          "course": "MBBS",
+          "feePerYear": 60000,
+          "durationYears": 5.5,
+          "intake": 125
+        },
+        {
+          "label": "B.Sc Nursing",
+          "course": "B.Sc Nursing",
+          "feePerYear": 36000,
+          "durationYears": 4,
+          "intake": 60
+        }
+      ],
+      "updatedAt": "2026-09-30",
+      "source": "Sample data",
+      "sponsored": false,
+      "formpointRank": 2,
+      "photo": {
+        "src": "/art/colleges/cmc-vellore.webp",
+        "by": "Lubap",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+        "source": "https://commons.wikimedia.org/wiki/File:CMCH_Vellore.JPG"
+      }
+    },
+    {
+      "slug": "nlsiu",
+      "name": "NLSIU Bengaluru",
+      "fullName": "National Law School of India University",
+      "short": "NLS",
+      "city": "Bengaluru",
+      "state": "Karnataka",
+      "established": 1987,
+      "ownership": "Government",
+      "stream": "Law",
+      "nirf": 1,
+      "rating": 4.6,
+      "ratingCount": 290,
+      "highestLpa": 40,
+      "averageLpa": 17,
+      "placedPct": 95,
+      "cutoff": {
+        "exam": "CLAT",
+        "close": 80,
+        "unit": "rank"
+      },
+      "recruiters": [
+        "AZB & Partners",
+        "Cyril Amarchand Mangaldas",
+        "Khaitan & Co",
+        "Trilegal",
+        "JSA"
+      ],
+      "logo": "/logos/nlsiu.png",
+      "programmes": [
+        {
+          "label": "BA LLB (Hons)",
+          "course": "BA LLB",
+          "feePerYear": 360000,
+          "durationYears": 5,
+          "intake": 120
+        },
+        {
+          "label": "LLM",
+          "course": "LLM",
+          "feePerYear": 288000,
+          "durationYears": 1,
+          "intake": 50
+        }
+      ],
+      "updatedAt": "2026-09-30",
+      "source": "Sample data",
+      "sponsored": false,
+      "formpointRank": 4,
+      "photo": {
+        "src": "/art/colleges/nlsiu.webp",
+        "by": "Smuconlaw",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:National_Law_School_of_India_University,_Bangalore,_India_-_20130524-05.JPG"
+      }
+    },
+    {
+      "slug": "christ",
+      "name": "Christ University",
+      "fullName": "Christ University, Bengaluru",
+      "short": "CHRIST",
+      "city": "Bengaluru",
+      "state": "Karnataka",
+      "established": 1969,
+      "ownership": "Private",
+      "stream": "Commerce",
+      "nirf": 60,
+      "rating": 3.9,
+      "ratingCount": 1800,
+      "highestLpa": 25,
+      "averageLpa": 6.8,
+      "placedPct": 80,
+      "cutoff": null,
+      "recruiters": [
+        "Deloitte",
+        "EY",
+        "KPMG",
+        "Goldman Sachs",
+        "Amazon",
+        "HSBC"
+      ],
+      "logo": "/logos/christ.png",
+      "programmes": [
+        {
+          "label": "B.Com (Hons)",
+          "course": "B.Com",
+          "feePerYear": 120000,
+          "durationYears": 3,
+          "intake": 300
+        },
+        {
+          "label": "BA (Hons)",
+          "course": "BA",
+          "feePerYear": 96000,
+          "durationYears": 3,
+          "intake": 240
+        },
+        {
+          "label": "BBA",
+          "course": "BBA",
+          "feePerYear": 260000,
+          "durationYears": 3,
+          "intake": 180
+        }
+      ],
+      "updatedAt": "2026-09-30",
+      "source": "Sample data",
+      "sponsored": false,
+      "formpointRank": 19,
+      "photo": null
+    },
+    {
+      "slug": "srcc",
+      "name": "SRCC Delhi",
+      "fullName": "Shri Ram College of Commerce, University of Delhi",
+      "short": "SRCC",
+      "city": "New Delhi",
+      "state": "Delhi",
+      "established": 1926,
+      "ownership": "Government",
+      "stream": "Commerce",
+      "nirf": 9,
+      "rating": 4.5,
+      "ratingCount": 870,
+      "highestLpa": 39,
+      "averageLpa": 10.5,
+      "placedPct": 95,
+      "cutoff": {
+        "exam": "CUET UG",
+        "close": 99.7,
+        "unit": "pct"
+      },
+      "recruiters": [
+        "Bain",
+        "EY",
+        "Deloitte",
+        "Goldman Sachs",
+        "KPMG",
+        "Kotak"
+      ],
+      "logo": "/logos/srcc.png",
+      "programmes": [
+        {
+          "label": "B.Com (Hons)",
+          "course": "B.Com",
+          "feePerYear": 30000,
+          "durationYears": 3,
+          "intake": 300
+        },
+        {
+          "label": "BA (Hons)",
+          "course": "BA",
+          "feePerYear": 24000,
+          "durationYears": 3,
+          "intake": 240
+        }
+      ],
+      "updatedAt": "2026-09-30",
+      "source": "Sample data",
+      "sponsored": false,
+      "formpointRank": 7,
+      "photo": null
+    }
+  ],
+  "couponColleges": [
+    {
+      "slug": "riim-pune",
+      "short": "RIIM",
+      "name": "Ramachandran International Institute of Management",
+      "city": "Pune",
+      "courses": [
+        "PGDM",
+        "PGDM Finance",
+        "Executive PGDM"
+      ],
+      "couponCourses": [
+        "PGDM"
+      ],
+      "logo": "/logos/riim-pune.png"
+    },
+    {
+      "slug": "isms-pune",
+      "short": "ISMS",
+      "name": "International School of Management Studies",
+      "city": "Pune",
+      "courses": [
+        "PGDM",
+        "MBA",
+        "BBA"
+      ],
+      "couponCourses": [
+        "PGDM"
+      ],
+      "logo": "/logos/isms-pune.png"
+    },
+    {
+      "slug": "iibs-bengaluru",
+      "short": "IIBS",
+      "name": "International Institute of Business Studies",
+      "city": "Bengaluru",
+      "courses": [
+        "MBA",
+        "BBA",
+        "BCom"
+      ],
+      "couponCourses": [
+        "MBA"
+      ],
+      "logo": "/logos/iibs-bengaluru.png"
+    },
+    {
+      "slug": "gibs-bengaluru",
+      "short": "GIBS",
+      "name": "GIBS Business School",
+      "city": "Bengaluru",
+      "courses": [
+        "PGDM"
+      ],
+      "couponCourses": [
+        "PGDM"
+      ],
+      "logo": "/logos/gibs-bengaluru-mark.png"
+    },
+    {
+      "slug": "iiebm-pune",
+      "short": "IIEBM",
+      "name": "IIEBM Indus Business School",
+      "city": "Pune",
+      "courses": [
+        "PGDM",
+        "MBA"
+      ],
+      "couponCourses": [
+        "PGDM"
+      ],
+      "logo": "/logos/iiebm-pune-mark.png"
+    },
+    {
+      "slug": "isme-bengaluru",
+      "short": "ISME",
+      "name": "International School of Management Excellence",
+      "city": "Bengaluru",
+      "courses": [
+        "PGDM",
+        "BBA",
+        "BCom"
+      ],
+      "couponCourses": [
+        "PGDM"
+      ],
+      "logo": "/logos/isme-bengaluru.png"
+    },
+    {
+      "slug": "izee-bengaluru",
+      "short": "IZEE",
+      "name": "IZee Business School",
+      "city": "Bengaluru",
+      "courses": [
+        "PGDM",
+        "MBA"
+      ],
+      "couponCourses": [
+        "PGDM"
+      ],
+      "logo": "/logos/izee-bengaluru.png"
+    },
+    {
+      "slug": "alliance-university-bengaluru",
+      "short": "ALLIANCE",
+      "name": "Alliance University",
+      "city": "Bengaluru",
+      "courses": [
+        "MBA",
+        "BBA",
+        "BCom"
+      ],
+      "couponCourses": [
+        "MBA"
+      ],
+      "logo": "/logos/alliance-university-bengaluru.png"
+    },
+    {
+      "slug": "gims-noida",
+      "short": "GIMS",
+      "name": "GNIOT Institute of Management Studies",
+      "city": "Greater Noida",
+      "courses": [
+        "PGDM"
+      ],
+      "couponCourses": [
+        "PGDM"
+      ],
+      "logo": "/logos/gims-noida.png"
+    },
+    {
+      "slug": "gl-bajaj-noida",
+      "short": "GLBIMR",
+      "name": "GL Bajaj Institute of Management & Research",
+      "city": "Greater Noida",
+      "courses": [
+        "PGDM"
+      ],
+      "couponCourses": [
+        "PGDM"
+      ],
+      "logo": "/logos/gl-bajaj-noida-mark.png"
+    },
+    {
+      "slug": "niet-business-school-noida",
+      "short": "NIET",
+      "name": "NIET Business School",
+      "city": "Greater Noida",
+      "courses": [
+        "PGDM",
+        "MBA"
+      ],
+      "couponCourses": [
+        "PGDM"
+      ],
+      "logo": "/logos/niet-business-school-noida-mark.png"
+    },
+    {
+      "slug": "ibi-noida",
+      "short": "IBI",
+      "name": "I Business Institute",
+      "city": "Greater Noida",
+      "courses": [
+        "PGDM"
+      ],
+      "couponCourses": [
+        "PGDM"
+      ],
+      "logo": "/logos/ibi-noida.png"
+    },
+    {
+      "slug": "fiib-delhi",
+      "short": "FIIB",
+      "name": "Fortune Institute of International Business",
+      "city": "New Delhi",
+      "courses": [
+        "PGDM",
+        "PGDM Finance"
+      ],
+      "couponCourses": [
+        "PGDM"
+      ],
+      "logo": "/logos/fiib-delhi.png"
+    }
+  ]
+}

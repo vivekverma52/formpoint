@@ -1,0 +1,102 @@
+/* ---------- Cover: campus photo with an info card overlapping its lower edge ---------- */
+.cover { position: relative; margin-top: 8px; }
+.photoBox {
+  position: relative; overflow: hidden; height: clamp(240px, 32vw, 380px); border-radius: 28px;
+  background: var(--panel-2); box-shadow: 0 30px 60px -40px rgb(15 23 42 / .5);
+}
+.photo { object-fit: cover; }
+.photoBox::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(0deg, rgb(0 0 0 / .28), rgb(0 0 0 / 0) 45%);
+}
+.credit {
+  position: absolute; top: 16px; right: 16px; z-index: 1; margin: 0; padding: 5px 11px; border-radius: 999px;
+  background: rgb(15 23 42 / .55); color: rgb(255 255 255 / .9); font-size: 11.5px; backdrop-filter: blur(6px);
+}
+.credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.fallback {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  background:
+    radial-gradient(60% 90% at 15% 20%, rgb(37 99 235 / .55), transparent 60%),
+    radial-gradient(60% 90% at 85% 30%, rgb(124 58 237 / .5), transparent 60%),
+    radial-gradient(70% 90% at 70% 100%, rgb(255 122 69 / .45), transparent 60%),
+    #1e1b4b;
+}
+.fallback span { font-family: var(--f-display); font-size: clamp(64px, 12vw, 140px); font-weight: 800; letter-spacing: -.04em; color: rgb(255 255 255 / .16); }
+
+.card {
+  position: relative; z-index: 2; margin: -96px 28px 0; padding: 26px 28px 22px; border-radius: 24px;
+  background: var(--panel); border: 1px solid var(--line);
+  box-shadow: 0 24px 50px -30px rgb(15 23 42 / .45);
+  display: grid; gap: 18px;
+}
+.id { display: flex; align-items: center; gap: 18px; min-width: 0; }
+.idText { min-width: 0; display: grid; gap: 4px; }
+.idText h1 { margin: 0; font-family: var(--f-display); font-size: clamp(28px, 3.4vw, 42px); font-weight: 800; letter-spacing: -.025em; line-height: 1.05; color: var(--paper); }
+.place { margin: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 14.5px; color: var(--soft); }
+.full { color: var(--mute); }
+.rating { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--mute); }
+
+.facts { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.facts div { padding: 12px 16px; border-radius: 16px; background: var(--panel-2); border: 1px solid var(--line); }
+.facts dt { font-size: 12.5px; color: var(--mute); }
+.facts dd { margin: 3px 0 0; font-size: 18px; font-weight: 700; color: var(--paper); font-variant-numeric: tabular-nums; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.source { margin: 0; font-size: 12px; color: var(--mute); }
+
+/* ---------- Floating section tabs ---------- */
+.tabs {
+  position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--header-h) + 10px); z-index: 30;
+  display: flex; justify-content: center; margin: 24px 0 4px; padding-inline: 16px; pointer-events: none;
+}
+.tabRow {
+  pointer-events: auto; display: flex; gap: 4px; max-width: 100%; overflow-x: auto; scrollbar-width: none;
+  padding: 5px; border-radius: 999px; border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel) 88%, transparent); backdrop-filter: blur(12px);
+  box-shadow: 0 12px 28px -16px rgb(15 23 42 / .4);
+}
+.tabRow::-webkit-scrollbar { display: none; }
+.tabRow a {
+  flex: none; padding: 8px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--soft);
+  text-decoration: none; white-space: nowrap; transition: background .2s var(--ease), color .2s var(--ease);
+}
+.tabRow a:hover { color: var(--paper); background: var(--panel-2); }
+.tabRow a[aria-current] { background: var(--blue); color: #fff; }
+.tabRow a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+/* ---------- Placements band ---------- */
+.band {
+  position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  flex-wrap: wrap; margin-bottom: 18px; padding: 30px 34px; border-radius: 22px; color: #fff;
+  background:
+    radial-gradient(80% 140% at 0% 0%, rgb(255 255 255 / .18), transparent 55%),
+    linear-gradient(135deg, #1d4ed8, #6d28d9 70%, #9333ea);
+}
+.bandMain { display: grid; gap: 4px; }
+.bandMain b { font-family: var(--f-display); font-size: clamp(36px, 5vw, 56px); font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+.bandMain span { font-size: 14.5px; color: rgb(255 255 255 / .82); }
+.bandSide { margin: 0; display: flex; gap: 12px; flex-wrap: wrap; }
+.bandSide div { padding: 12px 18px; border-radius: 16px; background: rgb(255 255 255 / .12); border: 1px solid rgb(255 255 255 / .2); }
+.bandSide dt { font-size: 12.5px; color: rgb(255 255 255 / .78); }
+.bandSide dd { margin: 3px 0 0; font-size: 20px; font-weight: 700; }
+
+/* ---------- Ranking cards ---------- */
+.ranks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.rankCard {
+  position: relative; display: grid; justify-items: center; gap: 4px; padding: 22px 16px 18px; text-align: center;
+  border-radius: 18px; border: 1px solid var(--line); background: var(--panel-2);
+}
+.rankCard[data-real] { border-color: color-mix(in srgb, var(--blue) 40%, var(--line)); background: color-mix(in srgb, var(--blue) 6%, var(--panel)); }
+.rankCard b { font-family: var(--f-display); font-size: 40px; font-weight: 800; letter-spacing: -.03em; line-height: 1; color: var(--paper); }
+.rankCard[data-real] b { color: var(--blue); }
+.agency { font-size: 14px; font-weight: 700; color: var(--paper); text-transform: uppercase; letter-spacing: .04em; }
+.rankMeta { font-size: 12.5px; color: var(--mute); }
+.sample { margin-top: 6px; padding: 2px 10px; border-radius: 999px; border: 1px dashed var(--line-2); font-size: 11.5px; color: var(--mute); }
+.rankNote { margin: 12px 0 0; font-size: 12.5px; color: var(--mute); }
+
+@media (max-width: 640px) {
+  .photoBox { border-radius: 20px; }
+  .card { margin: -60px 10px 0; padding: 20px 18px; }
+  .id { align-items: flex-start; }
+  .band { padding: 24px 22px; }
+}

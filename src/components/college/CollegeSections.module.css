@@ -22,7 +22,7 @@
 /* sections */
 .section {
   border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); box-shadow: var(--card-shadow); padding: 22px; min-width: 0;
-  scroll-margin-top: calc(env(safe-area-inset-top, 0px) + var(--header-h) + 64px);
+  scroll-margin-top: calc(env(safe-area-inset-top, 0px) + var(--header-h) + 84px);
 }
 .sectionTitle { font-size: 22px; display: flex; align-items: center; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
 .sectionAction { margin-left: auto; font-family: var(--f-body); font-size: 14px; letter-spacing: 0; }

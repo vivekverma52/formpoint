@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import { Breadcrumbs, Button, Container, Stat } from "@/components/ui";
 import { ApplyButton } from "@/components/shortlist/Apply";
 import { Monogram } from "@/components/college/Monogram";
-import { CampusMap, CollegeHero, CourseFees, CutoffTable, DetailSection, Faq, PlacementChart, RatingBreakdown, SideBox } from "@/components/college/CollegeSections";
+import { CollegeCover, PlacementBand, RankingCards } from "@/components/college/CollegeCover";
+import { SectionTabs } from "@/components/college/SectionTabs";
+import { CampusMap, CourseFees, CutoffTable, DetailSection, Faq, PlacementChart, RatingBreakdown, SideBox } from "@/components/college/CollegeSections";
 import { getAllCollegeSlugs, getCollege, getHome, getNearbyColleges } from "@/lib/api";
 import { collegesHref } from "@/lib/filters";
 import { cutoffLabel, inr, lakh, paybackLabel, paybackMonths, paybackTone, totalFee } from "@/lib/format";
@@ -31,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-const TABS = [["info", "Info"], ["courses", "Courses & fees"], ["cutoff", "Cutoff"], ["placements", "Placements"], ["reviews", "Ratings"], ["faq", "Q&A"]] as const;
+const TABS = [["info", "About"], ["courses", "Courses and fees"], ["cutoff", "Cutoff"], ["placements", "Placements"], ["rankings", "Rankings"], ["reviews", "Ratings"], ["faq", "Q&A"]] as const;
 
 export default async function CollegePage({ params }: Props) {
   const c = await getCollege((await params).slug);
@@ -53,12 +55,10 @@ export default async function CollegePage({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd([collegeJsonLd(c), faqJsonLd(faq)]) }} />
       <Container>
         <Breadcrumbs items={crumbs} />
-        <CollegeHero college={c} />
+        <CollegeCover college={c} />
       </Container>
-
-      <nav className={s.tabs} aria-label="On this page">
-        <Container className={s.tabsIn}>{TABS.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}</Container>
-      </nav>
+      {/* Outside the containers so it can stay stuck the whole way down the page. */}
+      <SectionTabs tabs={TABS} />
 
       <Container className={s.grid}>
         <div className={s.main}>
@@ -80,7 +80,8 @@ export default async function CollegePage({ params }: Props) {
           </DetailSection>
 
           <DetailSection id="cutoff" title="Cutoff 2026" icon="chart" tone="amber"><CutoffTable college={c} /></DetailSection>
-          <DetailSection id="placements" title="Placements" icon="briefcase" tone="green"><PlacementChart college={c} /></DetailSection>
+          <DetailSection id="placements" title="Placements" icon="briefcase" tone="green"><PlacementBand college={c} /><PlacementChart college={c} /></DetailSection>
+          <DetailSection id="rankings" title="Rankings and approvals" icon="award" tone="blue"><RankingCards college={c} /></DetailSection>
           <DetailSection id="reviews" title="Ratings" icon="award" tone="amber">
             <RatingBreakdown college={c} />
             <p className={s.note}>Only verified students and alumni can review. Each review is checked against an enrolment document before it is published.</p>
