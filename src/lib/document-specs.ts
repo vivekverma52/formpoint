@@ -6,10 +6,8 @@ import type { DocumentSpec } from "./backend/types";
 /**
  * GET document-service /document-specs: every exam portal's file rules (photo, signature, certificates…) in one call.
  *
- * ASSUMED response shape: the architecture notes list the endpoint but not its fields, and on 18 Dec 2026 the live
- * service answered 401 without a login and 500 with one, so no sample could be read. Each row is assumed to carry the
- * same fields as the per-exam rules from GET /exams/{code} (DocumentSpec) plus the exam it belongs to. Common
- * alternative names are accepted too, and the list may come bare or wrapped ({ specs | items | content | data }).
+ * Each row has DocumentSpec's fields plus examCode. Common alternative names are accepted too, and the list may come
+ * bare or wrapped ({ specs | items | content | data }).
  * Anything unreadable makes this return null, and the size guide stays hidden.
  */
 export interface PortalDocumentSpec extends DocumentSpec {

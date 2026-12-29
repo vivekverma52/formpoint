@@ -1,16 +1,22 @@
 "use client";
 import Link from "next/link";
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { useFormStatus } from "react-dom";
-import { Button, Input, Select } from "@/components/ui";
+import { BrandLoader, Button, Input, Select } from "@/components/ui";
 import { forgotPasswordAction, loginAction, registerAction, resetPasswordAction, type FormState } from "./actions";
 import s from "./auth.module.css";
 
 const initial: FormState = {};
 
-function Submit({ children }: { children: string }) {
+/** `waitLabel`: cover the page with the FormPoint loader until the next page is ready. */
+function Submit({ children, waitLabel }: { children: string; waitLabel?: string }) {
   const { pending } = useFormStatus();
-  return <Button type="submit" variant="primary" size="lg" fullWidth loading={pending}>{children}</Button>;
+  return (
+    <>
+      <Button type="submit" variant="primary" size="lg" fullWidth loading={pending}>{children}</Button>
+      {pending && waitLabel && <BrandLoader label={waitLabel} delayed />}
+    </>
+  );
 }
 
 /** Popup mode (header Login modal): switch tabs instead of navigating, and close the popup on success. */
@@ -34,9 +40,18 @@ function GoogleMark() {
 
 /** Full-page link (not fetch): the route handler redirects to Google and back. Works in the header popup too. */
 function GoogleButton({ next }: { next: string }) {
+  const [leaving, setLeaving] = useState(false);
+  // Back from Google: the browser may show this page exactly as it was left, loader included.
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => { if (e.persisted) setLeaving(false); };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
   return (
     <>
-      <a href={`/api/session/google?next=${encodeURIComponent(next)}`} className={s.google}>
+      {leaving && <BrandLoader label="Opening Google sign-in" delayed />}
+      <a href={`/api/session/google?next=${encodeURIComponent(next)}`} className={s.google}
+        onClick={(e) => { if (!(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) setLeaving(true); }}>
         <GoogleMark /><span>Continue with Google</span>
       </a>
       <p className={s.or}><span>or use your email</span></p>
@@ -61,7 +76,7 @@ export function LoginForm({ next, modal }: { next: string; modal?: ModalMode }) 
       <Input name="email" type="email" label="Email" autoComplete="email" inputMode="email" required defaultValue={state.values?.email} error={f.email} />
       <Input name="password" type="password" label="Password" autoComplete="current-password" required error={f.password} />
       <div className={s.rowEnd}><Link href="/forgot-password" className={s.link} onClick={modal?.onNavigate}>Forgot password?</Link></div>
-      <Submit>Sign in</Submit>
+      <Submit waitLabel="Signing you in">Sign in</Submit>
       <p className={s.switch}>New to FormPoint? {modal
         ? <button type="button" className={s.linkBtn} onClick={modal.onSwitch}>Create an account</button>
         : <Link href={`/register${next !== "/" ? `?next=${encodeURIComponent(next)}` : ""}`} className={s.link}>Create an account</Link>}</p>
@@ -98,7 +113,7 @@ export function RegisterForm({ next, modal }: { next: string; modal?: ModalMode 
         <span>I agree to FormPoint&apos;s terms and privacy policy.</span>
       </label>
       {f.terms && <p id="terms-err" className={s.fieldError} role="alert">{f.terms}</p>}
-      <Submit>Create account</Submit>
+      <Submit waitLabel="Creating your account">Create account</Submit>
       <p className={s.switch}>Already have an account? {modal
         ? <button type="button" className={s.linkBtn} onClick={modal.onSwitch}>Sign in</button>
         : <Link href={`/login${next !== "/" ? `?next=${encodeURIComponent(next)}` : ""}`} className={s.link}>Sign in</Link>}</p>

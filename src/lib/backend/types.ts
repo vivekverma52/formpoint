@@ -200,7 +200,8 @@ export interface ExamSummary {
 }
 export interface DocumentSpec { docType: string; format: string; minKb: number; maxKb: number; widthPx: number; heightPx: number; notes: string }
 /** GET /exams/{code} → ExamDetail. eligibilityJson is raw jsonb text. */
-export interface ExamDetail { summary: ExamSummary; eligibilityJson: string | null; documents: DocumentSpec[] }
+/** examCycleId: the cycle `documents` belongs to; missing until the backend that returns it is deployed. */
+export interface ExamDetail { summary: ExamSummary; eligibilityJson: string | null; documents: DocumentSpec[]; examCycleId?: string | null }
 
 // ---- autofill-service: student profile (LIVE) ----
 export type AddressType = "PERMANENT" | "CORRESPONDENCE";
@@ -239,6 +240,8 @@ export interface AutofillProfile {
 export interface ProfileUpdateRequest {
   firstName: string; middleName: string | null; lastName: string | null; fatherName: string | null; motherName: string | null; dateOfBirth: string | null; gender: string | null;
   categoryCode: string | null; subCategory: string | null; isPwd: boolean; pwdType: string | null; pwdPercent: number | null;
+  /** ISO two-letter country code. */
+  nationality: string | null;
   domicileStateCode: string | null; religion: string | null; minorityStatus: string | null;
   /** Write-only; null leaves the stored hash untouched. We never collect it in the UI. */
   aadhaarNumber: null;

@@ -6,10 +6,11 @@ import s from "./Intro.module.css";
  * Runs in <head> before first paint, so the overlay never flashes when it's skipped. The intro plays once per
  * browser visit: the first page load sets a session cookie (no expiry, so it lasts until the browser closes and is
  * shared by every tab); every later load, refresh, sign-in redirect or new tab in that visit skips it.
- * Reduced-motion users never see it.
+ * Reduced-motion users never see it, nor do the extension's sign-in window and
+ * Google's return page, where it would only be in the way.
  */
 export const INTRO_COOKIE = "fp_intro";
-export const introInitScript = `(function(){try{var h=document.documentElement;if(matchMedia("(prefers-reduced-motion: reduce)").matches||/(?:^|; )${INTRO_COOKIE}=1/.test(document.cookie)){h.classList.add("no-intro")}else{document.cookie="${INTRO_COOKIE}=1; path=/; SameSite=Lax"}}catch(e){}})()`;
+export const introInitScript = `(function(){try{var h=document.documentElement;if(/^\\/(connect-extension|login\\/google)$/.test(location.pathname)||matchMedia("(prefers-reduced-motion: reduce)").matches||/(?:^|; )${INTRO_COOKIE}=1/.test(document.cookie)){h.classList.add("no-intro")}else{document.cookie="${INTRO_COOKIE}=1; path=/; SameSite=Lax"}}catch(e){}})()`;
 
 /**
  * Logo intro shown on the first page of a visit (see introInitScript): the P, blue bar and point fly in spinning and snap together,
