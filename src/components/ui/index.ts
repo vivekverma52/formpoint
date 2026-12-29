@@ -4,6 +4,7 @@
  * from this barrel keeps server components server-only.
  */
 export { Badge, ChanceBadge, LiveBadge, type BadgeProps } from "./Badge";
+export { BrandLoader } from "./BrandLoader";
 export { Button, IconButton, type ButtonProps, type ButtonVariant, type IconButtonProps } from "./Button";
 export { Card, IconTile, type CardProps } from "./Card";
 export { Chip, ChipLink, type ChipProps } from "./Chip";

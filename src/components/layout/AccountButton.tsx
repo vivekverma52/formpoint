@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Bell, LayoutDashboard, LogOut, Shield, UserRound, Wallet } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { BrandLoader } from "@/components/ui";
 import { logoutAction } from "@/app/(auth)/actions";
 import { SESSION_CHANGED } from "@/lib/session-event";
 import { AuthModal } from "./AuthModal";
@@ -77,7 +78,16 @@ export function AccountButton({ className }: { className?: string }) {
   }, [menuOpen]);
 
   const close = useCallback(() => setOpen(false), []);
+  // From the popup's success until the next page is ready.
+  const [leaving, setLeaving] = useState(false);
+  useEffect(() => { setLeaving(false); }, [pathname]);
+  useEffect(() => {
+    if (!leaving) return;
+    const giveUp = window.setTimeout(() => setLeaving(false), 20_000);
+    return () => window.clearTimeout(giveUp);
+  }, [leaving]);
   const onSignedIn = useCallback(() => {
+    setLeaving(true);
     setOpen(false);
     setSignedIn(true);
     // Everyone lands on their home after signing in: a student on My profile, an admin or
@@ -98,6 +108,7 @@ export function AccountButton({ className }: { className?: string }) {
     const label = percent === null ? "My account" : `My account, profile ${percent}% complete`;
     return (
       <>
+        {leaving && <BrandLoader label="Signing you in" />}
         <NotificationBell />
         <span className={m.wrap} ref={menuRef}>
           {/* Initials avatar; opens the account menu (profile completion is shown inside the menu). */}

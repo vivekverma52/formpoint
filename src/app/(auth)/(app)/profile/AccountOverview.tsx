@@ -15,7 +15,7 @@ const dateTime = (iso?: string) =>
   iso ? new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }) : null;
 
 /**
- * Account settings (auth-service /account/*), shown below the personal form in My profile's Personal tab.
+ * Account settings (auth-service /account/*), shown in My profile's Account tab.
  * No shortcut tiles or section menu here: the completion meter, the tabs and the sidebar already cover them.
  * If /account/me is unreachable, this still works from the token's claims.
  */

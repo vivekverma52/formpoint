@@ -27,8 +27,7 @@ const specText = (d: DocumentSpec) =>
 /**
  * Uploads go to document-service (POST /documents) through the /api proxy; files open via /api/documents/{id}/file.
  * "Check for an exam" shows that exam's document rules (GET /exams/{code} → documents) against what's uploaded.
- * Resized copies (POST /documents/{id}/variants?examCycleId=) need the exam's cycle id, which /exams doesn't
- * return yet: the button appears on its own once it does.
+ * Resized copies (POST /documents/{id}/variants?examCycleId=) use the cycle id from GET /exams/{code}.
  * "Size guide for every exam" lists all portals' rules at once from GET /document-specs; it stays hidden while that
  * endpoint can't be read (see lib/document-specs.ts).
  */
@@ -46,7 +45,7 @@ export default async function DocumentsPage({ searchParams }: Props) {
   const active = (type: string) => docs.find((d) => d.docType === type && (!d.status || d.status.toUpperCase() === "ACTIVE"));
   const sources: CopySource[] = [...new Set(specs.map((d) => d.docType))]
     .flatMap((t) => { const d = active(t); return d ? [{ documentId: d.documentId, label: DOC_LABEL[t] ?? t }] : []; });
-  const cycleId = exam?.summary.examCycleId ?? null;
+  const cycleId = exam?.examCycleId ?? null;
 
   // Size guide: one group per exam (named from the exam list), alphabetical; rules without an exam go last.
   const names = new Map((exams ?? []).map((e) => [e.code, examName(e)]));
