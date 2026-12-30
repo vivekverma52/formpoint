@@ -11,14 +11,21 @@ import { cx } from "@/lib/cx";
 import s from "./CategoryNav.module.css";
 
 type SectionKey = (typeof CATEGORY_SECTIONS)[number]["key"];
+/** "jobs" is the Forms panel narrowed to the job categories (government, banking, teaching, railways, defence). */
+type TabKey = SectionKey | "jobs";
 
-/** The four header buttons, in display order. */
-const TABS: { key: SectionKey; label: string; icon: IconName; color: string }[] = [
+/** The header buttons, in display order. */
+const TABS: { key: TabKey; label: string; icon: IconName; color: string }[] = [
   { key: "forms", label: "Forms", icon: "form", color: "var(--blue)" },
   { key: "counselling", label: "Counselling", icon: "chat", color: "var(--green)" },
   { key: "colleges", label: "College", icon: "cap", color: "#f97316" },
   { key: "courses", label: "Course", icon: "commerce", color: "#8b5cf6" },
+  { key: "jobs", label: "Jobs", icon: "briefcase", color: "#b45309" },
 ];
+
+/** Categories that are recruitment (jobs) rather than admissions. CMS categories without these slugs match by name. */
+const JOB_SLUGS = new Set(["government-jobs-civil-services", "banking-insurance", "teaching-education", "railways-psu", "defence-police"]);
+const isJobCategory = (c: Category) => JOB_SLUGS.has(c.slug) || /\b(jobs?|recruitment|banking|railways?|defen[cs]e|police|teaching)\b/i.test(c.label);
 
 /**
  * Header row of four buttons (Forms, Counselling, College, Course). Clicking one opens a panel.
@@ -28,7 +35,7 @@ const TABS: { key: SectionKey; label: string; icon: IconName; color: string }[] 
  * a client component can't call server-only data functions itself.
  */
 export function CategoryNav({ categories, children }: { categories: Category[]; children?: ReactNode }) {
-  const [tab, setTab] = useState<SectionKey | null>(null);
+  const [tab, setTab] = useState<TabKey | null>(null);
   const [catSlug, setCatSlug] = useState(categories[0]?.slug ?? "");
   const [edges, setEdges] = useState({ start: false, end: false });
   const root = useRef<HTMLDivElement>(null);
@@ -77,11 +84,16 @@ export function CategoryNav({ categories, children }: { categories: Category[]; 
   const overflow = edges.start || edges.end;
   const scroll = (dir: 1 | -1) => row.current?.scrollBy({ left: dir * row.current.clientWidth * 0.6, behavior: "smooth" });
 
-  const sec = CATEGORY_SECTIONS.find((x) => x.key === tab);
-  const cat = categories.find((c) => c.slug === catSlug) ?? categories[0];
+  const jobs = tab === "jobs";
+  const jobCats = categories.filter(isJobCategory);
+  const tabs = jobCats.length ? TABS : TABS.filter((t) => t.key !== "jobs");
+  const sec = CATEGORY_SECTIONS.find((x) => x.key === (jobs ? "forms" : tab));
+  /** The categories the open panel lists: all of them, or only the job ones under Jobs. */
+  const list = jobs ? jobCats : categories;
+  const cat = list.find((c) => c.slug === catSlug) ?? list[0];
   const needle = q.trim().toLowerCase();
   const formRows = !cat ? [] : needle
-    ? categories.flatMap((c) => c.forms.filter((it) => `${it.label} ${it.note ?? ""}`.toLowerCase().includes(needle)).map((it) => ({ c, it })))
+    ? list.flatMap((c) => c.forms.filter((it) => `${it.label} ${it.note ?? ""}`.toLowerCase().includes(needle)).map((it) => ({ c, it })))
     : cat.forms.map((it) => ({ c: cat, it }));
 
   return (
@@ -90,7 +102,7 @@ export function CategoryNav({ categories, children }: { categories: Category[]; 
         <div className={cx(s.bar, edges.start && s.fadeStart, edges.end && s.fadeEnd)}>
           {overflow && <button type="button" className={s.arrow} disabled={!edges.start} aria-label="Scroll menu left" onClick={() => scroll(-1)}><Icon name="chevronLeft" size={18} /></button>}
           <nav ref={row} className={s.row} aria-label="Browse">
-            {TABS.map((t) => (
+            {tabs.map((t) => (
               <button
                 key={t.key}
                 type="button"
@@ -111,7 +123,7 @@ export function CategoryNav({ categories, children }: { categories: Category[]; 
         </div>
       </div>
 
-      <div id="category-panel" className={s.panel} data-kind={sec?.key} hidden={!sec}>
+      <div id="category-panel" className={s.panel} data-kind={sec?.key} hidden={!sec || !cat}>
         {sec && cat && (sec.key === "colleges" ? (
           /* College: a black strip of white tiles (icon + one word). Each opens the home "All streams" table with its
              Stream filter set (categories without a college stream open their category page's colleges). */
@@ -152,8 +164,8 @@ export function CategoryNav({ categories, children }: { categories: Category[]; 
              `categories` is CMS-backed (sample fallback), not the static CATEGORIES list. */
           <div className={cx(s.inner, s.innerList)}>
             <LayoutGroup id="category-rail">
-              <ul className={s.cats} aria-label="Categories">
-                {categories.map((c) => {
+              <ul className={s.cats} aria-label={jobs ? "Job categories" : "Categories"}>
+                {list.map((c) => {
                   const [icon, color] = TILE_ICON[c.slug] ?? (["cap", "#2563eb"] as const);
                   const on = c.slug === cat.slug;
                   return (
@@ -178,12 +190,12 @@ export function CategoryNav({ categories, children }: { categories: Category[]; 
             </LayoutGroup>
             <section className={s.items} aria-labelledby="category-panel-title" style={{ "--ic": (TILE_ICON[cat.slug] ?? ["cap", "#2563eb"])[1] } as CSSProperties}>
               <AnimatePresence mode="wait" initial={false}>
-                <motion.div key={`${sec.key}-${cat.slug}`} initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={reduce ? undefined : { opacity: 0, y: -6 }} transition={{ duration: 0.18 }}>
-                  <PanelHead cat={cat} sec={sec} search={sec.key === "forms" && (
+                <motion.div key={`${tab}-${cat.slug}`} initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={reduce ? undefined : { opacity: 0, y: -6 }} transition={{ duration: 0.18 }}>
+                  <PanelHead cat={cat} sec={sec} eyebrow={jobs ? "Recruitment forms" : undefined} search={sec.key === "forms" && (
                     <label className={s.search}>
                       <Icon name="search" size={16} />
-                      <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search forms, e.g. JEE, NEET"
-                        aria-label="Search application forms" aria-controls="category-forms" />
+                      <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={jobs ? "Search jobs, e.g. SSC, IBPS, RRB" : "Search forms, e.g. JEE, NEET"}
+                        aria-label={jobs ? "Search job recruitment forms" : "Search application forms"} aria-controls="category-forms" />
                     </label>
                   )} />
                   {sec.key === "forms" ? (
@@ -324,13 +336,13 @@ const monogram = (label: string) => {
 };
 
 /** Panel heading: the category's icon, section name, full category name, and "View all". */
-function PanelHead({ cat, sec, search }: { cat: Cat; sec: Sec; search?: ReactNode }) {
+function PanelHead({ cat, sec, search, eyebrow }: { cat: Cat; sec: Sec; search?: ReactNode; eyebrow?: string }) {
   const [icon] = TILE_ICON[cat.slug] ?? (["cap", "#2563eb"] as const);
   return (
     <div className={s.head}>
       <span className={s.headIcon} aria-hidden><Icon name={icon} size={22} /></span>
       <div className={s.headText}>
-        <span className={s.eyebrow}>{"title" in sec ? sec.title : "Application forms"}</span>
+        <span className={s.eyebrow}>{eyebrow ?? ("title" in sec ? sec.title : "Application forms")}</span>
         <b id="category-panel-title">{cat.label}</b>
       </div>
       {search}

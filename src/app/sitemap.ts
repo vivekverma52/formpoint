@@ -29,6 +29,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: absoluteUrl("/"), changeFrequency: "daily", priority: 1 },
     { url: absoluteUrl("/predictor"), changeFrequency: "weekly", priority: 0.8 },
+    { url: absoluteUrl("/coupons"), changeFrequency: "weekly", priority: 0.7 },
     { url: absoluteUrl("/rankings"), changeFrequency: "monthly", priority: 0.8 },
     // Each stream's rankings page is its own canonical (see app/rankings/page.tsx); Engineering is /rankings itself.
     ...STREAMS.filter((st) => st.key !== "Engineering").map((st) => ({ url: absoluteUrl(`/rankings?stream=${encodeURIComponent(st.key)}`), changeFrequency: "monthly" as const, priority: 0.7 })),

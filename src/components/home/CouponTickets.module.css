@@ -57,32 +57,74 @@
 .chip:focus-visible { outline: 2px solid var(--_a); outline-offset: 2px; }
 
 .foot { position: relative; margin-top: auto; display: flex; align-items: center; gap: 8px; }
+/* "Apply with coupon": a standard premium ink button (deep navy in light mode, near-white in dark), so it never
+   reads as the blue Login/Search button. Soft top light, fine inner edge, gold ticket icon; on hover it lifts and a
+   faint sheen passes. */
+.foot .apply {
+  --_bg: #f8fafc; --_fg: #0f172a; --_bd: transparent; --_icon: #b45309;
+  position: relative; overflow: hidden; isolation: isolate;
+  min-height: 40px; padding: 0 18px 0 15px; gap: 8px; font-size: 14px; font-weight: 650; letter-spacing: -.005em;
+  background-image: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+  box-shadow: 0 8px 18px -10px rgb(0 0 0 / .6), inset 0 1px 0 rgb(255 255 255 / .9), inset 0 -1px 0 rgb(15 23 42 / .08);
+  transition: transform .2s var(--ease), box-shadow .2s var(--ease), filter .15s var(--ease);
+}
+.foot .apply svg { color: var(--_icon); }
+.foot .apply::after {
+  content: ""; position: absolute; inset: 0 auto 0 -60%; width: 40%; z-index: -1; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / .22), transparent); transform: skewX(-18deg);
+  transition: left .7s var(--ease);
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .foot .apply {
+    --_bg: #0f172a; --_fg: #fff; --_icon: #fbbf24;
+    background-image: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+    box-shadow: 0 10px 20px -12px rgb(15 23 42 / .7), 0 2px 4px -2px rgb(15 23 42 / .35), inset 0 1px 0 rgb(255 255 255 / .12);
+  }
+}
+:root[data-theme="light"] .foot .apply {
+  --_bg: #0f172a; --_fg: #fff; --_icon: #fbbf24;
+  background-image: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+  box-shadow: 0 10px 20px -12px rgb(15 23 42 / .7), 0 2px 4px -2px rgb(15 23 42 / .35), inset 0 1px 0 rgb(255 255 255 / .12);
+}
+.foot .apply:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+.foot .apply:hover:not(:disabled)::after { left: 120%; }
+.foot .apply:active:not(:disabled) { transform: translateY(0); }
+.foot .apply:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .foot .apply, .foot .apply::after { transition: none; } .foot .apply:hover:not(:disabled) { transform: none; } }
 .notCovered { font-size: 12px; color: var(--mute); }
 
-.more { display: flex; justify-content: center; margin-top: 22px; }
-/* Violet → blue gradient pill (the tickets' own accent colours); the chevron flips when expanded. */
+/* Under the grid: how many are shown on the left, the way to the full list on the right, both on the grid's edges. */
+.more {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap;
+  margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--line-2);
+}
+.moreNote { margin: 0; font-size: 14px; color: var(--mute); }
+.moreNote b { color: var(--paper); font-weight: 700; }
+/* A quiet outlined pill with a filled arrow disc, so it never competes with the tickets' Apply buttons. */
 .moreBtn {
-  display: inline-flex; align-items: center; gap: 8px;
-  font: inherit; font-size: 14px; font-weight: 600; padding: 11px 22px 11px 24px; border-radius: 999px; cursor: pointer;
-  color: #fff; border: 0;
-  background-color: #6d28d9; /* fallback */
-  background-image: linear-gradient(135deg, #7c3aed 0%, #2563eb 100%);
-  background-size: 160% 100%; background-position: 0 0;
-  box-shadow: 0 8px 20px -10px rgb(109 40 217 / .65), inset 0 1px 0 rgb(255 255 255 / .18);
-  transition: transform .2s var(--ease), box-shadow .2s var(--ease), background-position .4s var(--ease);
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 14px; font-weight: 650; padding: 6px 6px 6px 18px; border-radius: 999px;
+  color: var(--paper); background: var(--panel); border: 1px solid var(--line-2); box-shadow: var(--card-shadow);
+  transition: border-color .2s var(--ease), box-shadow .2s var(--ease), transform .2s var(--ease);
 }
-.moreBtn:hover {
-  transform: translateY(-2px);
-  background-position: 100% 0;
-  box-shadow: 0 14px 28px -12px rgb(37 99 235 / .7), inset 0 1px 0 rgb(255 255 255 / .18);
+.moreArrow {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--paper); color: var(--panel); transition: transform .25s var(--ease);
 }
-.moreBtn:active { transform: translateY(0); }
-.moreBtn:focus-visible { outline: 2px solid #7c3aed; outline-offset: 3px; }
-.moreBtn svg { transition: transform .25s var(--ease); }
-.moreBtn[aria-expanded="true"] svg { transform: rotate(180deg); }
-@media (prefers-reduced-motion: reduce) {
-  .moreBtn, .moreBtn svg { transition: none; }
-  .moreBtn:hover { transform: none; }
+.moreBtn:hover { border-color: var(--paper); transform: translateY(-1px); box-shadow: 0 12px 24px -16px rgb(15 23 42 / .45); }
+.moreBtn:hover .moreArrow { transform: translateX(3px); }
+.moreBtn:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+@media (max-width: 560px) { .more { flex-direction: column; justify-content: center; text-align: center; } }
+@media (prefers-reduced-motion: reduce) { .moreBtn, .moreArrow { transition: none; } .moreBtn:hover, .moreBtn:hover .moreArrow { transform: none; } }
+
+/* Detailed tickets (/coupons): coverage line, marked coupon courses, the discount and a Details link. */
+.cover { display: inline-flex; align-items: center; gap: 5px; margin: -4px 0 0; font-size: 12.5px; font-weight: 600; color: var(--_a); }
+.chip[data-coupon]::before { content: ""; display: inline-block; width: 5px; height: 5px; margin-right: 5px; border-radius: 50%; background: currentColor; vertical-align: 2px; opacity: .8; }
+.discount {
+  font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 999px; white-space: nowrap;
+  color: #047857; background: color-mix(in srgb, #10b981 14%, var(--panel)); border: 1px solid color-mix(in srgb, #10b981 35%, transparent);
 }
+.details { margin-left: auto; display: inline-flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 600; color: var(--soft); white-space: nowrap; }
+.details:hover { color: var(--paper); }
 
 @media (prefers-reduced-motion: reduce) { .ticket:hover .logo { animation: none; } .ticket { transition: none; } }
