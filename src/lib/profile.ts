@@ -47,7 +47,7 @@ export function completeness(p: AutofillProfile | null) {
   const marks = (e: ReturnType<typeof edu>) => (e && (has(e.percentage) || has(e.marksObtained)) ? 1 : null);
   const c10 = edu("CLASS_10"), c12 = edu("CLASS_12");
   const raw = [
-    { key: "personal", label: "Personal details", href: "/profile/personal", weight: 25,
+    { key: "personal", label: "Student and parent details", href: "/profile/personal", weight: 25,
       // First name is the one required name part; profiles saved before the split only have fullName.
       score: p ? share([p.firstName || p.fullName, p.dateOfBirth, p.gender, p.categoryCode, p.fatherName, p.motherName, p.domicileStateCode]) : 0 },
     { key: "address", label: "Permanent address", href: "/profile/address", weight: 15,

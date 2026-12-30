@@ -1,7 +1,7 @@
 "use server";
 /**
- * "Connect extension" (login-bridge fix): the FormPoint Autofill browser
- * extension can no longer read this site's session directly -- tokens
+ * Connects the browser extension (used by /connect-extension): it
+ * can't read this site's session directly -- tokens
  * live only in httpOnly cookies (see lib/backend/session-core.ts), which
  * no content script can read, by design. Mints a short-lived, single-use
  * code from the caller's own session (auth-service's POST
@@ -19,7 +19,7 @@
  * briefly holds a real token in page JS before moving it into a cookie.
  */
 import { ApiError, backendFetch } from "@/lib/backend/services";
-import { getAccessToken } from "@/lib/backend/session";
+import { clearSession, getAccessToken, isSignedIn } from "@/lib/backend/session";
 
 interface ExtensionCodeResponse {
   code: string;
@@ -34,21 +34,26 @@ interface TokenResponse {
 
 export type ConnectExtensionResult =
   | { ok: true; tokenResponse: TokenResponse }
-  | { ok: false; error: string };
+  | { ok: false; error: string; signedOut: boolean };
 
 export async function connectExtensionAction(): Promise<ConnectExtensionResult> {
   const token = await getAccessToken({ refresh: true });
   if (!token) {
-    return { ok: false, error: "Your session has expired. Please sign in again and retry." };
+    return { ok: false, error: "Your session has expired. Please sign in again and retry.", signedOut: !(await isSignedIn()) };
   }
   try {
     const { code } = await backendFetch<ExtensionCodeResponse>("auth", "/account/extension-code", { method: "POST", token });
     const tokenResponse = await backendFetch<TokenResponse>("auth", "/auth/extension-code/exchange", { method: "POST", body: { code } });
     return { ok: true, tokenResponse };
   } catch (e) {
-    if (e instanceof ApiError && e.status >= 500) {
-      return { ok: false, error: "This is temporarily unavailable. Please try again in a moment." };
+    if (e instanceof ApiError && e.status === 401) {
+      // The session was ended elsewhere, for example by a password change: retrying can't help, signing in can.
+      await clearSession();
+      return { ok: false, error: "Your session has expired. Please sign in again and retry.", signedOut: true };
     }
-    return { ok: false, error: "Couldn't connect the extension. Please try again." };
+    if (e instanceof ApiError && e.status >= 500) {
+      return { ok: false, error: "This is temporarily unavailable. Please try again in a moment.", signedOut: false };
+    }
+    return { ok: false, error: "Couldn't connect the extension. Please try again.", signedOut: false };
   }
 }

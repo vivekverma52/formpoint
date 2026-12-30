@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { isConnectingExtension } from "../../connect-extension/remember";
 
 /**
  * Reads the tokens auth-service put in the URL fragment, wipes them from the address bar at once (so they
@@ -18,7 +19,7 @@ export function GoogleLanding() {
     const query = new URLSearchParams(window.location.search);
     window.history.replaceState(null, "", window.location.pathname);
 
-    const fail = (code: string) => window.location.replace(`/login?error=${code}`);
+    const fail = (code: string) => window.location.replace(`/login?error=${code}${isConnectingExtension() ? "&next=/connect-extension" : ""}`);
     const error = hash.get("error") ?? query.get("error");
     // auth-service sends its own codes (google_denied when the user cancels); Google's raw one is access_denied.
     if (error) {

@@ -1,11 +1,14 @@
 "use client";
-import { CalendarDays, Copy, CopyCheck, FileUp, HeartHandshake, IdCard, Save as SaveIcon, ShieldCheck, Trophy, UploadCloud, UserRound } from "lucide-react";
+import { CalendarDays, CheckCircle2, Copy, CopyCheck, FileUp, HeartHandshake, IdCard, Save as SaveIcon, Trophy, UploadCloud, UserRound, UsersRound } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useActionState, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useFormToast, useToast } from "@/components/ui";
+import { SectionCard } from "@/components/app-shell/SectionCard";
 import { PROFILE_UPDATED } from "@/components/layout/AccountButton";
 import { Alert } from "@/components/shadcn/alert";
+import { Badge } from "@/components/shadcn/badge";
 import { Button } from "@/components/shadcn/button";
 import { Checkbox, FieldGroup, Input, Select } from "@/components/shadcn/field";
 import type { Address, AddressType, AutofillProfile, Education, EducationLevel, RefOption } from "@/lib/backend/types";
@@ -13,6 +16,7 @@ import { DOC_TYPES, toRefOptions } from "@/lib/backend/types";
 import { BLOOD_GROUP, DOC_LABEL, GENDER, MARITAL_STATUS, MARKS_TYPE, RELIGION, RESULT_STATUS, SESSIONS, passingYearOptions, withCurrent } from "@/lib/profile-options";
 import type { FormState } from "@/app/(auth)/actions";
 import { nameParts } from "@/lib/names";
+import { DEFAULT_NATIONALITY, NATIONALITY } from "@/lib/nationalities";
 import { cn } from "@/lib/utils";
 import { addressSchema, coreSchema, educationSchema, scoreSchema, type FieldErrors } from "@/lib/validation/profile";
 import { saveAddressAction, saveCoreAction, saveEducationAction, saveScoreAction } from "./actions";
@@ -61,52 +65,85 @@ function Status({ state, success = "Saved." }: { state: FormState; success?: str
   );
 }
 
-// ---------- Personal (PUT /autofill-profile/core: full overwrite, so every field is always submitted) ----------
-export function PersonalForm({ p, states, categories }: { p: AutofillProfile | null; states: RefOption[]; categories: RefOption[] }) {
+// ---------- Student and parents (PUT /autofill-profile/core: full overwrite, so every field is always submitted) ----------
+/** How much of a card is still to fill in, judged by the details most forms ask for. */
+function CardStatus({ values }: { values: unknown[] }) {
+  const left = values.filter((v) => v === null || v === undefined || v === "").length;
+  return left ? <Badge variant="warning">{left} to fill</Badge> : <Badge variant="success"><CheckCircle2 aria-hidden /> Complete</Badge>;
+}
+
+/** One form in four cards. They share one save button because the backend replaces all these details on every save. */
+export function PersonalForm({ p, phone, states, categories }: { p: AutofillProfile | null; phone: string; states: RefOption[]; categories: RefOption[] }) {
   const [state, action, pending] = useActionState(saveCoreAction, initial);
   const [pwd, setPwd] = useState(Boolean(p?.isPwd));
+  const [dirty, setDirty] = useState(false);
   const { errors: f, form } = useZodForm(coreSchema, state, action);
+  useEffect(() => { if (state.done) setDirty(false); }, [state]);
   // Saved parts, or a split of the old single fullName for profiles saved before the name split.
   const saved = nameParts(p);
   return (
-    <form action={action} {...form} className={formCls} noValidate>
-      <Status state={state} success="Your personal details are saved." />
-      <FieldGroup title="Basic details" icon={<UserRound />}>
+    <form action={action} {...form} onChange={(e) => { setDirty(true); form.onChange(e); }} noValidate
+      // Keeps a field that gets focus clear of the sticky tabs above and the save bar below.
+      className="grid gap-5 [&_:is(input,select)]:scroll-mt-44 [&_:is(input,select)]:scroll-mb-32">
+      <SectionCard id="student" icon={<UserRound />} title="Student details" contentClassName="grid gap-4"
+        description="About you. Use the spellings on your Class 10 marksheet; forms check them against it."
+        action={<CardStatus values={[saved.first, p?.dateOfBirth, p?.gender, phone, p?.nationality]} />}>
+        <input type="hidden" name="savedPhone" value={phone} />
         {saved.guessed && (
           <Alert tone="info">We&apos;ve split your saved name, <b>{p?.fullName}</b>, into first, middle and last name. Check it and save.</Alert>
         )}
         <div className={fields}>
-          <Input name="firstName" label="First name" hint="As on your Class 10 marksheet." autoComplete="given-name" maxLength={50}
-            defaultValue={saved.first} error={f.firstName} />
+          <Input name="firstName" label="First name" autoComplete="given-name" maxLength={50} defaultValue={saved.first} error={f.firstName} />
           <Input name="middleName" label="Middle name (optional)" autoComplete="additional-name" maxLength={50}
             defaultValue={saved.middle} error={f.middleName} />
           <Input name="lastName" label="Last name (optional)" hint="Leave blank if you have only one name." autoComplete="family-name" maxLength={50}
             defaultValue={saved.last} error={f.lastName} />
-          <Input name="fatherName" label="Father's name" maxLength={100} defaultValue={p?.fatherName ?? ""} error={f.fatherName} />
-          <Input name="motherName" label="Mother's name" maxLength={100} defaultValue={p?.motherName ?? ""} error={f.motherName} />
           <Input name="dateOfBirth" type="date" label="Date of birth" autoComplete="bday" defaultValue={p?.dateOfBirth ?? ""} error={f.dateOfBirth} />
           <Select name="gender" label="Gender" options={pick("Select", withCurrent(GENDER, p?.gender))} defaultValue={p?.gender ?? ""} error={f.gender} />
+          <Input name="phone" type="tel" inputMode="tel" label="Student's mobile number" hint="Exam OTPs and alerts go to this number."
+            autoComplete="tel" placeholder="98765 43210" defaultValue={phone} error={f.phone} />
+          <Select name="nationality" label="Nationality" hint="As on your passport, if not Indian."
+            options={withCurrent(NATIONALITY, p?.nationality)} defaultValue={p?.nationality ?? DEFAULT_NATIONALITY} error={f.nationality} />
+          <Select name="maritalStatus" label="Marital status" options={pick("Select", withCurrent(MARITAL_STATUS, p?.maritalStatus))} defaultValue={p?.maritalStatus ?? ""} error={f.maritalStatus} />
           <Select name="bloodGroup" label="Blood group" options={pick("Select", withCurrent(BLOOD_GROUP, p?.bloodGroup))} defaultValue={p?.bloodGroup ?? ""} error={f.bloodGroup} />
         </div>
-      </FieldGroup>
+        <p className="m-0 text-[13px] text-muted-foreground">
+          Forms also use your account&apos;s email{p?.email && <> (<b className="font-medium text-soft">{p.email}</b>)</>}.{" "}
+          <Link href="/profile/account" className="font-semibold text-primary underline-offset-2 hover:underline">Change it in Account settings</Link>
+        </p>
+      </SectionCard>
 
-      <FieldGroup title="Category and reservation" icon={<HeartHandshake />}>
+      <SectionCard id="parents" icon={<UsersRound />} tone="violet" title="Parents and family" description="Your parents' names as printed on your marksheet."
+        action={<CardStatus values={[p?.fatherName, p?.motherName, p?.parentAltPhone, p?.annualFamilyIncomeInr]} />}>
+        <div className={fields}>
+          <Input name="fatherName" label="Father's name" maxLength={100} defaultValue={p?.fatherName ?? ""} error={f.fatherName} />
+          <Input name="motherName" label="Mother's name" maxLength={100} defaultValue={p?.motherName ?? ""} error={f.motherName} />
+          <Input name="parentAltPhone" type="tel" inputMode="tel" label="Parent's mobile number" hint="Not your own number." placeholder="98765 43210"
+            defaultValue={p?.parentAltPhone ?? ""} error={f.parentAltPhone} />
+          <Input name="annualFamilyIncomeInr" type="number" inputMode="numeric" min={0} label="Annual family income (₹)" hint="Whole family, for one year."
+            defaultValue={p?.annualFamilyIncomeInr ?? ""} error={f.annualFamilyIncomeInr} />
+        </div>
+      </SectionCard>
+
+      <SectionCard id="category" icon={<HeartHandshake />} tone="green" title="Category and reservation" contentClassName="grid gap-4"
+        description="Used for reserved seats, fee concessions and scholarships. Match your certificates."
+        action={<CardStatus values={[p?.categoryCode, p?.domicileStateCode]} />}>
         <div className={fields}>
           {categories.length
             ? <Select name="categoryCode" label="Category" options={pick("Select", withCurrent(ref(categories), p?.categoryCode))} defaultValue={p?.categoryCode ?? ""} error={f.categoryCode} />
             : <Input name="categoryCode" label="Category" placeholder="e.g. GEN, OBC-NCL, SC, ST, EWS" defaultValue={p?.categoryCode ?? ""} error={f.categoryCode} />}
-          <Input name="subCategory" label="Sub-category (if any)" defaultValue={p?.subCategory ?? ""} error={f.subCategory} />
+          <Input name="subCategory" label="Sub-category (optional)" defaultValue={p?.subCategory ?? ""} error={f.subCategory} />
           {states.length
             ? <Select name="domicileStateCode" label="Domicile state" options={pick("Select", withCurrent(ref(states), p?.domicileStateCode))} defaultValue={p?.domicileStateCode ?? ""} error={f.domicileStateCode} />
             : <Input name="domicileStateCode" label="Domicile state code" defaultValue={p?.domicileStateCode ?? ""} error={f.domicileStateCode} />}
           <Select name="religion" label="Religion" options={pick("Select", withCurrent(RELIGION, p?.religion))} defaultValue={p?.religion ?? ""} error={f.religion} />
-          <Input name="minorityStatus" label="Minority status (if any)" defaultValue={p?.minorityStatus ?? ""} error={f.minorityStatus} />
+          <Input name="minorityStatus" label="Minority status (optional)" defaultValue={p?.minorityStatus ?? ""} error={f.minorityStatus} />
         </div>
         <Checkbox name="isPwd" checked={pwd} onChange={(e) => setPwd(e.target.checked)} label="I am a person with a disability (PwD)"
           description="Many exams have reserved seats and fee waivers for PwD candidates." />
         <AnimatePresence initial={false}>
           {pwd && (
-            <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
+            <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="-m-1 overflow-hidden p-1">
               <div className={fields}>
                 <Input name="pwdType" label="Type of disability" defaultValue={p?.pwdType ?? ""} error={f.pwdType} />
                 <Input name="pwdPercent" type="number" inputMode="decimal" min={0} max={100} label="Disability percentage" defaultValue={p?.pwdPercent ?? ""} error={f.pwdPercent} />
@@ -114,21 +151,23 @@ export function PersonalForm({ p, states, categories }: { p: AutofillProfile | n
             </motion.div>
           )}
         </AnimatePresence>
-      </FieldGroup>
+      </SectionCard>
 
-      <FieldGroup title="Other details" icon={<IdCard />}>
+      <SectionCard id="ids" icon={<IdCard />} tone="amber" title="ID numbers" description="Only some forms ask for these. We never ask for your Aadhaar number."
+        action={<Badge variant="secondary">Optional</Badge>}>
         <div className={fields}>
-          <Input name="panNumber" label="PAN (optional)" autoCapitalize="characters" maxLength={10} defaultValue={p?.panNumber ?? ""} error={f.panNumber} />
-          <Input name="dlNumber" label="Driving licence (optional)" autoCapitalize="characters" maxLength={20} defaultValue={p?.dlNumber ?? ""} error={f.dlNumber} />
-          <Select name="maritalStatus" label="Marital status" options={pick("Select", withCurrent(MARITAL_STATUS, p?.maritalStatus))} defaultValue={p?.maritalStatus ?? ""} error={f.maritalStatus} />
-          <Input name="parentAltPhone" type="tel" inputMode="tel" label="Parent's mobile number" placeholder="98765 43210" defaultValue={p?.parentAltPhone ?? ""} error={f.parentAltPhone} />
-          <Input name="annualFamilyIncomeInr" type="number" inputMode="numeric" min={0} label="Annual family income (₹)" defaultValue={p?.annualFamilyIncomeInr ?? ""} error={f.annualFamilyIncomeInr} />
+          <Input name="panNumber" label="PAN" placeholder="ABCDE1234F" autoCapitalize="characters" maxLength={10} defaultValue={p?.panNumber ?? ""} error={f.panNumber} />
+          <Input name="dlNumber" label="Driving licence" placeholder="MH12 20190012345" autoCapitalize="characters" maxLength={20} defaultValue={p?.dlNumber ?? ""} error={f.dlNumber} />
         </div>
-      </FieldGroup>
+      </SectionCard>
 
-      <Actions note={<span className="inline-flex items-start gap-2"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />We never ask for your Aadhaar number. Your email and mobile come from your account settings.</span>}>
-        <Save pending={pending}>Save personal details</Save>
-      </Actions>
+      <div className="sticky bottom-3 z-10 grid gap-3 rounded-2xl border border-border bg-card/95 p-3 pl-5 shadow-lg backdrop-blur-md">
+        <Status state={state} success="Your details are saved." />
+        <div className="flex items-center justify-between gap-3">
+          <p className="m-0 text-[13px] text-muted-foreground" aria-live="polite">{dirty ? "You have unsaved changes." : "One save covers all four sections."}</p>
+          <Save pending={pending}>Save details</Save>
+        </div>
+      </div>
     </form>
   );
 }

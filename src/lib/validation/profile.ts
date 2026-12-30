@@ -80,6 +80,10 @@ export const coreSchema = z
       .refine((v) => Number.isNaN(Date.parse(`${v}T00:00:00Z`)) || new Date(`${v}T00:00:00Z`) > new Date() || ageOn(v) >= MIN_AGE,
         `You must be at least ${MIN_AGE} years old.`),
     gender: optChoice(values(GENDER), "Choose your gender from the list."),
+    /** Kept on the account (auth-service), not in the profile: saveCoreAction sends it there. */
+    phone: z.string().transform((v) => v.replace(/[\s-]+/g, ""))
+      .refine((v) => v !== "", "Enter your mobile number.").refine((v) => !v || PHONE.test(v), "Enter a 10-digit Indian mobile number."),
+    nationality: str.regex(/^[A-Z]{2}$/, "Choose your nationality."),
     categoryCode: optText(30),
     subCategory: optText(60, "Sub-category"),
     isPwd: z.string().transform((v) => v === "on"),

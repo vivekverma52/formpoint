@@ -1,0 +1,25 @@
+/* Explicit size, border and padding replace the browser's own popover styles. */
+.screen {
+  position: fixed; inset: 0; z-index: 900; display: grid; place-items: center;
+  width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  box-sizing: border-box; color: var(--paper);
+  /* The page stays visible, blurred. The light tint keeps the mark readable over any content. */
+  background: color-mix(in srgb, var(--ink) 40%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.delayed { animation: appear .2s ease-out .25s both; }
+.loader { position: relative; display: grid; place-items: center; width: 104px; height: 104px; }
+.ring {
+  position: absolute; inset: 0; box-sizing: border-box; border-radius: 50%;
+  border: 3px solid color-mix(in srgb, var(--blue) 18%, transparent); border-top-color: var(--blue);
+  animation: turn .9s linear infinite;
+}
+.mark { width: 46px; height: 46px; fill: currentColor; }
+.blue { fill: var(--blue); }
+
+/* globals.css stops all animation for reduced motion, which would leave a frozen ring: pulse gently instead. */
+@media (prefers-reduced-motion: reduce) {
+  .screen .ring { border-color: var(--blue); animation: pulse 2s ease-in-out infinite !important; }
+}
+@keyframes turn { to { transform: rotate(1turn); } }
+@keyframes appear { from { opacity: 0; } }
+@keyframes pulse { 50% { opacity: .3; } }
