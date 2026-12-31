@@ -1,102 +1,95 @@
 /**
- * College page top and feature blocks: a campus-photo cover with an overlapping info card, the "average package"
- * band for Placements, and ranking cards. Server components (the action buttons inside are client).
+ * College page top and feature blocks: an info card, the Placements headline band, and ranking
+ * cards. Real data only -- see `lib/college-detail.ts`'s own doc comment: most of our 86k+ real
+ * institutions only have identity + maybe a ranking, so every stat here is honestly null-safe.
  */
-import Image from "next/image";
-import { Icon, Stars } from "@/components/ui";
+import { Icon } from "@/components/ui";
 import { ApplyButton } from "@/components/shortlist/Apply";
 import { CompareButton, SaveButton } from "@/components/shortlist/ShortlistControls";
-import { COLLEGE_PHOTOS } from "@/lib/data/college-photos";
-import { count } from "@/lib/format";
-import { formpointRank } from "@/lib/formpoint-rank";
-import { agencyRanks } from "@/lib/rankings";
-import type { College } from "@/lib/types";
+import { count, rupees } from "@/lib/format";
+import { KNOWN_LOGOS } from "@/lib/data/known-logos";
+import type { RealCollege } from "@/lib/college-detail";
 import { Monogram } from "./Monogram";
 import s from "./CollegeCover.module.css";
 
-export function CollegeCover({ college: c }: { college: College }) {
-  const photo = COLLEGE_PHOTOS[c.slug];
-  const rank = formpointRank(c.slug);
+const OWNERSHIP_LABEL: Record<string, string> = {
+  CENTRAL_GOVT: "Central government", STATE_GOVT: "State government",
+  PRIVATE: "Private", PRIVATE_AIDED: "Private aided", PPP: "Public–private partnership",
+};
+const initials = (name: string) => {
+  const letters = name.split(/\s+/).map((w) => w[0]).filter((ch): ch is string => !!ch && /[A-Za-z]/.test(ch)).slice(0, 2).join("");
+  return letters ? letters.toUpperCase() : name.slice(0, 2).toUpperCase();
+};
+
+export function CollegeCover({ college: c }: { college: RealCollege }) {
+  const place = [c.districtName, c.stateName].filter(Boolean).join(", ") || "Location on file";
   const facts: [string, string][] = [
-    ...(rank ? [["FormPoint rank", `#${rank}`] as [string, string]] : []),
-    ["Rating", `${c.rating} / 5`],
-    ["Established", String(c.established)],
-    ["Ownership", c.ownership],
+    ...(c.establishedYear ? [["Established", String(c.establishedYear)] as [string, string]] : []),
+    ...(c.ownership ? [["Ownership", OWNERSHIP_LABEL[c.ownership] ?? c.ownership] as [string, string]] : []),
+    ...(c.institutionType ? [["Type", c.institutionType] as [string, string]] : []),
   ];
   return (
     <section className={s.cover} aria-labelledby="college-title">
       <div className={s.photoBox}>
-        {photo ? (
-          <>
-            <Image className={s.photo} src={photo.src} alt={`${c.name} campus`} fill priority sizes="(max-width: 1240px) 100vw, 1240px" />
-            <p className={s.credit}>
-              <a href={photo.source} target="_blank" rel="noopener noreferrer">Photo: {photo.by}</a>,{" "}
-              <a href={photo.licenseUrl} target="_blank" rel="noopener noreferrer">{photo.license}</a>, cropped
-            </p>
-          </>
-        ) : (
-          /* No campus photo yet: a brand-coloured cover with the college's initials. */
-          <div className={s.fallback} aria-hidden><span>{c.short}</span></div>
-        )}
+        <div className={s.fallback} aria-hidden><span>{initials(c.shortName ?? c.name)}</span></div>
       </div>
 
       <div className={s.card}>
         <div className={s.id}>
-          <Monogram text={c.short} size="xl" logo={c.logo} />
+          <Monogram text={initials(c.shortName ?? c.name)} size="xl" logo={KNOWN_LOGOS[c.slug]} />
           <div className={s.idText}>
             <h1 id="college-title">{c.name}</h1>
-            <p className={s.place}><Icon name="pin" size={15} /> {c.city}, {c.state}{c.fullName !== c.name && <span className={s.full}> · {c.fullName}</span>}</p>
-            <p className={s.rating}><Stars value={c.rating} /> <span>{count(c.ratingCount)} ratings</span></p>
+            <p className={s.place}><Icon name="pin" size={15} /> {place}</p>
+            <p className={s.rating}>
+              {c.averageRating != null ? <>{c.averageRating.toFixed(1)} / 5 <span>({count(c.reviewCount)} ratings)</span></> : <span className="mute">No ratings yet</span>}
+            </p>
           </div>
         </div>
-        <dl className={s.facts}>
-          {facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
-        </dl>
+        {facts.length > 0 && (
+          <dl className={s.facts}>{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        )}
         <div className={s.actions}>
           <ApplyButton targets={[{ slug: c.slug, name: c.name }]} iconRight="arrowRight">Apply for admission</ApplyButton>
-          <ApplyButton variant="secondary" iconLeft="download" targets={[{ slug: c.slug, name: c.name }]}>Get brochure</ApplyButton>
           <CompareButton slug={c.slug} name={c.name} size="md" />
           <SaveButton slug={c.slug} name={c.name} withLabel size="md" />
         </div>
-        <p className={s.source}>Data verified {c.updatedAt} · Source: {c.source}</p>
+        {c.verificationStatus && <p className={s.source}>Verification: {c.verificationStatus.replace(/_/g, " ").toLowerCase()}</p>}
       </div>
     </section>
   );
 }
 
-/** Placements headline: the average package in large type, with the highest offer and placement rate beside it. */
-export function PlacementBand({ college: c }: { college: College }) {
-  if (!c.averageLpa) return null;
+/** Placements headline: shows real reported figures only, or an honest empty state. */
+export function PlacementBand({ college: c }: { college: RealCollege }) {
+  const withSalary = c.placements.find((p) => p.medianSalaryPaise != null || p.highestSalaryPaise != null);
+  if (!withSalary) return <p className="mute">No placement figures reported for this institution yet.</p>;
   return (
     <div className={s.band}>
       <div className={s.bandMain}>
-        <b>₹{c.averageLpa} lakh</b>
-        <span>Average package a year</span>
+        <b>{withSalary.medianSalaryPaise != null ? rupees(withSalary.medianSalaryPaise) : rupees(withSalary.highestSalaryPaise)}</b>
+        <span>{withSalary.medianSalaryPaise != null ? "Median package" : "Highest package"} · {withSalary.academicYear}</span>
       </div>
       <dl className={s.bandSide}>
-        {c.highestLpa !== null && <div><dt>Highest offer</dt><dd>₹{c.highestLpa} lakh</dd></div>}
-        {c.placedPct !== null && <div><dt>Students placed</dt><dd>{c.placedPct}%</dd></div>}
+        {withSalary.highestSalaryPaise != null && withSalary.medianSalaryPaise != null && <div><dt>Highest offer</dt><dd>{rupees(withSalary.highestSalaryPaise)}</dd></div>}
+        {withSalary.placedPct != null && <div><dt>Students placed</dt><dd>{withSalary.placedPct}%</dd></div>}
+        {withSalary.sourceUrl && <div><dt>Source</dt><dd><a href={withSalary.sourceUrl} target="_blank" rel="noopener noreferrer">Official disclosure</a></dd></div>}
       </dl>
     </div>
   );
 }
 
-/** One card per ranking agency. NIRF comes from college data; the others are sample values (labelled as such). */
-export function RankingCards({ college: c }: { college: College }) {
-  const ranks = agencyRanks(c);
+/** One card per real ranking row this institution actually has -- NIRF/Outlook/NAAC etc, whatever `ranks` carries. */
+export function RankingCards({ college: c }: { college: RealCollege }) {
+  if (c.rankings.length === 0) return <p className="mute">No official ranking on file for this institution yet.</p>;
   return (
-    <>
-      <ul className={s.ranks}>
-        {ranks.map(({ agency, rank, total }) => (
-          <li key={agency.key} className={s.rankCard} data-real={agency.key === "nirf" ? "" : undefined}>
-            <b>#{rank}</b>
-            <span className={s.agency}>{agency.name}</span>
-            <span className={s.rankMeta}>{c.stream} · {agency.year}{total ? ` · out of ${total}` : ""}</span>
-            {agency.key !== "nirf" && <span className={s.sample}>Sample figure</span>}
-          </li>
-        ))}
-      </ul>
-      <p className={s.rankNote}>NIRF is the Government of India&apos;s official ranking. The other agencies&apos; ranks are sample values until their data is connected.</p>
-    </>
+    <ul className={s.ranks}>
+      {c.rankings.map((r) => (
+        <li key={r.id} className={s.rankCard}>
+          <b>{/^\d+$/.test(r.gradeOrRank ?? "") ? `#${r.gradeOrRank}` : (r.gradeOrRank ?? "—")}</b>
+          <span className={s.agency}>{r.body}</span>
+          <span className={s.rankMeta}>{[r.category, r.year].filter(Boolean).join(" · ")}</span>
+        </li>
+      ))}
+    </ul>
   );
 }

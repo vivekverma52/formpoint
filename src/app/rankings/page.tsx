@@ -66,7 +66,7 @@ export default async function RankingsPage({ searchParams }: Props) {
               ? ranked.map((c, i) => (
                   <tr key={c.slug}>
                     <td className="num">{i + 1}</td>
-                    <td><Link href={`/directory/${c.id}${c.slug ? `/${c.slug}` : ""}`} className={s.name}>{c.name}</Link><span className={s.sub}>{c.city ?? ""}</span></td>
+                    <td><Link href={`/college/${c.slug}`} className={s.name}>{c.name}</Link><span className={s.sub}>{c.city ?? ""}</span></td>
                     {AGENCY_BODIES.map((body, j) => (
                       <td key={body} className={`num ${j === 0 ? s.primary : ""}`}>{c.ranks[body] ? `#${c.ranks[body]}` : "—"}</td>
                     ))}

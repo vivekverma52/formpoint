@@ -3,8 +3,9 @@ import Link from "next/link";
 import { Icon, ThemeToggle } from "@/components/ui";
 import { ApplyButton } from "@/components/shortlist/Apply";
 import { ShortlistCount } from "@/components/shortlist/ShortlistControls";
-import { getCollegeIndex } from "@/lib/api";
 import { getNavCategories } from "@/lib/content";
+import { getDistricts } from "@/lib/directory";
+import { getCourseNames } from "@/lib/rankings-live";
 import { AccountButton } from "./AccountButton";
 import { CategoryNav } from "./CategoryNav";
 import { MegaMenu } from "./MegaMenu";
@@ -27,13 +28,13 @@ export function Logo() {
 }
 
 export async function Header() {
-  const [index, categories] = await Promise.all([getCollegeIndex(), getNavCategories()]);
+  const [categories, courses, districts] = await Promise.all([getNavCategories(), getCourseNames(), getDistricts()]);
   return (
     <>
       <header className={s.header}>
         <div className={s.row}>
           <Logo />
-          <div className={s.search}><SearchBox index={index} /></div>
+          <div className={s.search}><SearchBox courses={courses} districts={districts} /></div>
           <Link href="/colleges" className={s.mSearch} aria-label="Search colleges"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg></Link>
           <MegaMenu />
           <ShortlistCount />
@@ -43,6 +44,7 @@ export async function Header() {
           <AccountButton className={s.login} />
         </div>
         <CategoryNav categories={categories}>
+          <Link href="/shorts"><Icon name="play" size={16} style={{ "--ic": "#8b5cf6" } as CSSProperties} />Shorts</Link>
           <Link href="/predictor"><Icon name="target" size={16} style={{ "--ic": "#ec4899" } as CSSProperties} />Predictor</Link>
           <Link href="/compare"><Icon name="compare" size={16} style={{ "--ic": "#14b8a6" } as CSSProperties} />Compare</Link>
           <Link href="/shortlist"><Icon name="check" size={16} style={{ "--ic": "var(--red)" } as CSSProperties} />Applications</Link>

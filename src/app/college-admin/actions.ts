@@ -8,7 +8,7 @@
  */
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { ApiError, backendFetch, backendUpload, type Service } from "@/lib/backend/services";
+import { ApiError, backendFetch, type Service } from "@/lib/backend/services";
 import { getAccessToken } from "@/lib/backend/session";
 import { collegeAdminSession } from "@/lib/college-admin";
 
@@ -165,25 +165,7 @@ async function listReplace(institutionId: string, path: string, body: unknown, d
   }
 }
 
-/** POST .../media (multipart) — the one upload this portal does. Called directly from the client uploader. */
-export async function uploadMediaAction(institutionId: string, type: string, sortOrder: number, file: File | null, url: string | null): Promise<{ ok: boolean; message: string }> {
-  const { institutionId: sessionInstitutionId } = await collegeAdminSession();
-  if (!sessionInstitutionId || sessionInstitutionId !== institutionId) return { ok: false, message: "That's not your institution." };
-  if (!file && !url) return { ok: false, message: "Choose a file, or paste a video URL." };
-  const token = await getAccessToken({ refresh: true });
-  if (!token) return { ok: false, message: "Your session expired — please sign in again." };
-
-  const form = new FormData();
-  form.set("type", type);
-  form.set("sortOrder", String(sortOrder));
-  if (file && file.size > 0) form.set("file", file);
-  if (url) form.set("url", url);
-
-  try {
-    await backendUpload<unknown>("autofill", `/colleges/${enc(institutionId)}/media`, form, token);
-    revalidatePath("/college-admin/media");
-    return { ok: true, message: "Uploaded." };
-  } catch (e) {
-    return { ok: false, message: e instanceof ApiError ? e.message : "The service couldn't be reached." };
-  }
-}
+// Media upload is no longer a Server Action (see media/UploadMediaForm.tsx's own doc
+// comment): Server Actions buffer their whole body in memory under a 1MB default cap, which
+// silently 500'd any real video before it ever reached the backend's own 10MB/VideoShrinker
+// handling. It now posts directly from the browser to the /api/** proxy instead.

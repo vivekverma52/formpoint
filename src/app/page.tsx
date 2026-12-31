@@ -12,13 +12,14 @@ import { CalendarBackdrop } from "@/components/home/CalendarBackdrop";
 import grid from "@/components/home/HomeCards.module.css";
 import { CouponTickets } from "@/components/home/CouponTickets";
 import { HubBanner } from "@/components/home/HubBanner";
-import { UniversityExplorer } from "@/components/home/UniversityExplorer";
-import { getAllColleges, getCollegeIndex, getCouponColleges, getHome } from "@/lib/api";
+import { LiveRankingsExplorer } from "@/components/home/LiveRankingsExplorer";
+import { getCourseNames, getRankings, getStates, getStreamCounts, getStreams } from "@/lib/rankings-live";
+import { getCouponColleges, getHome } from "@/lib/api";
 import { getForms } from "@/lib/forms";
 import { getHomeContent, getNewsList } from "@/lib/content";
-import { getPartnerColleges } from "@/lib/directory";
-import { COLLEGES, COUPON_COLLEGES, STREAMS, type CouponCollege } from "@/lib/data/sample";
-import type { College, NewsItem } from "@/lib/types";
+import { getDistricts, getPartnerColleges } from "@/lib/directory";
+import { COUPON_COLLEGES, STREAMS, type CouponCollege } from "@/lib/data/sample";
+import type { NewsItem } from "@/lib/types";
 import type { NewsArticle, PartnerCollegeSummary } from "@/lib/backend/types";
 import { jsonLd, OG_BASE, siteJsonLd } from "@/lib/site";
 import { TopRanked, type RankedSlide } from "@/components/home/TopRanked";
@@ -62,20 +63,33 @@ const toCouponCollege = (c: PartnerCollegeSummary): CouponCollege => {
 };
 
 export default async function HomePage() {
-  const [home, index, forms, allColleges, coupons, cms, liveNews, partners] = await Promise.all([
-    getHome(), getCollegeIndex(), getForms(), getAllColleges(), getCouponColleges(),
+  const [home, forms, coupons, cms, liveNews, partners, ranked, streams, states, courseNames, streamCounts, districts] = await Promise.all([
+    getHome(), getForms(), getCouponColleges(),
     getHomeContent(), getNewsList(10), getPartnerColleges(),
+    getRankings({ rankingBody: "NIRF", page: 1 }), getStreams(), getStates(), getCourseNames(),
+    getStreamCounts(), getDistricts(),
   ]);
+
+  // Real counts from college.institution_stream, falling back to the static placeholder
+  // count only if the backend call failed outright (empty object) -- never silently mixing
+  // real and fake numbers for the same card.
+  const realStreamCounts: Record<string, number> = {
+    Engineering: streamCounts.ENGINEERING ?? 0,
+    Management: streamCounts.MANAGEMENT ?? 0,
+    Medical: streamCounts.MEDICAL ?? 0,
+    Law: streamCounts.LAW ?? 0,
+    Commerce: (streamCounts.COMMERCE ?? 0) + (streamCounts.ARTS ?? 0),
+  };
+  const hasRealStreamCounts = Object.keys(streamCounts).length > 0;
+  const liveStreams = STREAMS.map((st) => ({
+    ...st,
+    collegeCount: hasRealStreamCounts ? (realStreamCounts[st.key] ?? 0) : st.collegeCount,
+  }));
 
   const ticker = cms?.config.tickerText || "Admissions 2027 are open. Apply to several colleges with one form and track every application in one place.";
   const tickerCta = cms?.config.tickerCtaLabel || "Talk to an advisor free";
   const heroLine1 = cms?.config.heroLine1 || "One Platform . Every Stream";
   const heroLine2 = cms?.config.heroLine2 || "A Future Without Limits";
-
-  const cmsFeatured = cms?.featured.collegeSlugs.length
-    ? cms.featured.collegeSlugs.map((slug) => COLLEGES.find((c) => c.slug === slug)).filter((c): c is College => Boolean(c))
-    : [];
-  const explorerColleges = cmsFeatured.length ? [...cmsFeatured, ...allColleges.filter((c) => !cmsFeatured.some((f) => f.slug === c.slug))] : allColleges;
 
   const newsItems = liveNews.length ? liveNews.map(toNewsItem) : home.news;
   const couponColleges = partners.length ? partners.map(toCouponCollege) : (coupons.length ? coupons : COUPON_COLLEGES);
@@ -90,7 +104,7 @@ export default async function HomePage() {
         </AnnouncementTicker>
         <Container className={s.heroIn}>
           <h1 className={s.h1}>{heroLine1}<br /><span>{heroLine2}</span></h1>
-          <SearchBox index={index} variant="hero" placeholder="Try “IIT Bombay”, “MBA in Bengaluru” or “Chennai”" />
+          <SearchBox variant="hero" placeholder="Try “IIT Bombay”, “MBA in Bengaluru” or “Chennai”" courses={courseNames} districts={districts} />
           <div className={s.heroCtas}>
             <ApplyButton variant="primary">Get free counselling</ApplyButton>
           </div>
@@ -124,7 +138,7 @@ export default async function HomePage() {
           steps={["Your Dreams", "Your Direction", "Your Future"]} />
       }>
         <div className={grid.plans}>
-          {STREAMS.map((st) => <StudyPlanCard key={st.key} stream={st.key} label={st.label} collegeCount={st.collegeCount} />)}
+          {liveStreams.map((st) => <StudyPlanCard key={st.key} stream={st.key} label={st.label} collegeCount={st.collegeCount} />)}
         </div>
       </Section>
 
@@ -162,8 +176,11 @@ export default async function HomePage() {
         <HubBanner id="universities" title="Top universities in India" eyebrow={{ label: "NIRF leaders by stream" }}
           steps={["Filter", "Shortlist", "Compare"]} />
       }>
-        {/* Built-in college list for now (the live rankings API, LiveRankingsExplorer, is switched off). */}
-        <UniversityExplorer colleges={explorerColleges} />
+        <LiveRankingsExplorer
+          initial={ranked.ok ? ranked.items : []}
+          initialTotal={ranked.ok ? ranked.totalCount : 0}
+          streams={streams} states={states} courseNames={courseNames}
+        />
       </Section>
     </>
   );

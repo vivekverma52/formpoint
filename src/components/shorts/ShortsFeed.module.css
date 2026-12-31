@@ -1,0 +1,131 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - var(--header-h, 64px));
+  background: #000;
+  color: #fff;
+}
+
+.streams {
+  display: flex;
+  gap: 8px;
+  padding: 10px 16px;
+  overflow-x: auto;
+  background: rgba(0, 0, 0, 0.6);
+  position: relative;
+  z-index: 2;
+}
+.streams button {
+  flex: none;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: transparent;
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+}
+.streams button.on,
+.streams .on {
+  background: var(--blue, #3b82f6);
+  border-color: var(--blue, #3b82f6);
+}
+
+.feed {
+  flex: 1;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+}
+
+.item {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.video {
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+  background: #000;
+}
+
+.overlay {
+  position: absolute;
+  left: 16px;
+  bottom: 24px;
+  right: 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+}
+.college {
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+.tags {
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+.actions {
+  position: absolute;
+  right: 12px;
+  bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+.actions button {
+  background: none;
+  border: none;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.liked {
+  color: var(--red, #ef4444);
+}
+.views {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+}
+.visit {
+  color: #fff;
+  font-size: 11px;
+  text-decoration: underline;
+  text-align: center;
+}
+
+.empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+}
+
+.loading {
+  position: absolute;
+  bottom: 8px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 12px;
+  opacity: 0.7;
+}

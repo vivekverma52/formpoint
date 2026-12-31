@@ -12,7 +12,7 @@
 .loc { font-size: 13px; color: var(--mute); margin-top: 2px; }
 .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
 .kpis {
-  display: grid; grid-template-columns: repeat(5, auto); justify-content: start; gap: 4px 20px; margin: 12px 0 0;
+  display: grid; grid-template-columns: repeat(2, auto); justify-content: start; gap: 4px 28px; margin: 12px 0 0;
   font-size: 11px; color: var(--mute); text-transform: uppercase; letter-spacing: .06em;
 }
 .kpis dd { margin: 0; font-family: var(--f-mono); color: var(--paper); font-size: 14px; text-transform: none; letter-spacing: 0; }

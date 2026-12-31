@@ -3,8 +3,8 @@
  * URL search params are untrusted input: every value is parsed against an allow-list,
  * so a crafted URL can't produce an invalid query or an unbounded page of thin content.
  */
-import { CITIES, COURSES, STREAMS } from "./data/sample";
-import type { CollegeFilters, CourseKey, FeeBand, Ownership, SortKey, Stream } from "./types";
+import { STREAMS } from "./data/sample";
+import type { CollegeFilters, FeeBand, Ownership, SortKey, Stream } from "./types";
 
 export type RawParams = Record<string, string | string[] | undefined>;
 
@@ -32,13 +32,20 @@ const num = (v: string | undefined, allowed: readonly number[]) => {
   const n = v ? Number(v) : NaN;
   return allowed.includes(n) ? n : undefined;
 };
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function parseFilters(params: RawParams): CollegeFilters {
   const page = Math.min(50, Math.max(1, Number(one(params.page)) || 1));
+  const districtId = one(params.districtId);
   return {
-    course: oneOf<CourseKey>(one(params.course), COURSES.map((c) => c.key)),
+    // Free text now (real course names, e.g. "B.Pharm", don't fit the old fixed CourseKey
+    // list) -- length-capped the same way q/state already are, not validated against any list.
+    course: one(params.course)?.slice(0, 60),
     stream: oneOf<Stream>(one(params.stream), STREAMS.map((s) => s.key)),
-    city: oneOf(one(params.city), CITIES.map((c) => c.name)),
+    // Display label only; not validated against the old fake CITIES list since it no longer
+    // drives any filter (districtId does) -- see that field below.
+    city: one(params.city)?.slice(0, 60),
+    districtId: districtId && UUID_RE.test(districtId) ? districtId : undefined,
     state: one(params.state)?.slice(0, 40),
     ownership: oneOf<Ownership>(one(params.ownership), ["Government", "Private"]),
     fee: oneOf<FeeBand>(one(params.fee), FEE_BANDS.map((b) => b.id)),
@@ -54,7 +61,7 @@ export function parseFilters(params: RawParams): CollegeFilters {
 export function toQuery(f: Partial<CollegeFilters>): string {
   const sp = new URLSearchParams();
   const entries: [string, unknown][] = [
-    ["course", f.course], ["stream", f.stream], ["city", f.city], ["state", f.state],
+    ["course", f.course], ["stream", f.stream], ["city", f.city], ["districtId", f.districtId], ["state", f.state],
     ["ownership", f.ownership], ["fee", f.fee], ["minPackage", f.minPackage],
     ["minRating", f.minRating], ["q", f.q],
     ["sort", f.sort && f.sort !== "rank" ? f.sort : undefined],

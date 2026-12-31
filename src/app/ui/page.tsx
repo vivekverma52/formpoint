@@ -21,7 +21,15 @@ const row = { display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" } 
 /** Living component gallery. Every primitive in both themes — toggle the theme in the header. */
 export default async function UiKit() {
   const [colleges, home] = await Promise.all([getAllColleges(), getHome()]);
-  const sample = colleges[0]!;
+  const c = colleges[0]!;
+  // CollegeRow takes the real rankings shape now; this demo just reshapes the sample fixture to match it.
+  const sample = {
+    id: c.slug, slug: c.slug, name: c.fullName, city: c.city, stateCode: null, stateName: c.state,
+    institutionType: null, ownership: c.ownership === "Government" ? "CENTRAL_GOVT" : "PRIVATE",
+    ranks: { NIRF: String(c.nirf) }, rankingBody: "NIRF", rank: c.nirf, totalRanked: null,
+    feesPerYearPaise: c.programmes[0]?.feePerYear != null ? c.programmes[0].feePerYear * 100 : null,
+    averageRating: c.rating, reviewCount: c.ratingCount,
+  };
   return (
     <Container>
       <PageHeader eyebrow="Design system" title="FormPoint UI kit" description="Primitives and domain components, rendered from the same code the pages use. Blue = act, green = good value, red = urgent / saved, amber = caution." />

@@ -21,15 +21,24 @@ export interface RankedCollege {
   rank: number | null;
   totalRanked: number | null;
   feesPerYearPaise: number | null;
+  /** Real average from college.review, null if the college has no reviews yet -- never fabricated. */
+  averageRating: number | null;
+  reviewCount: number;
 }
 
 export interface RankingsQuery {
   stream?: string;
   stateCode?: string;
+  /** ref.district.id -- see CollegeFilters.districtId's own comment for why this isn't cityId. */
+  districtId?: string;
   ownership?: string;
   institutionType?: string;
   course?: string;
   rankingBody: string;
+  /** Free-text search over name/city. */
+  q?: string;
+  minFeesPerYearPaise?: number;
+  maxFeesPerYearPaise?: number;
   page: number;
   /** Rows per page (default RANKINGS_PAGE_SIZE). */
   size?: number;
@@ -63,6 +72,11 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?
 const enumish = (v?: string) => (v && /^[A-Za-z_]{2,40}$/.test(v) ? v.toUpperCase() : undefined);
 
 /** Validated filters from the URL (the query string is untrusted input). */
+const money = (v?: string) => {
+  const n = Number(v);
+  return Number.isFinite(n) && n >= 0 ? Math.round(n) : undefined;
+};
+
 export function parseRankingsQuery(sp: Raw): RankingsQuery {
   const state = one(sp.state);
   return {
@@ -72,13 +86,16 @@ export function parseRankingsQuery(sp: Raw): RankingsQuery {
     institutionType: enumish(one(sp.type)),
     course: one(sp.course)?.slice(0, 60),
     rankingBody: enumish(one(sp.body)) ?? "NIRF",
+    q: one(sp.q)?.slice(0, 80),
+    minFeesPerYearPaise: money(one(sp.minFees)),
+    maxFeesPerYearPaise: money(one(sp.maxFees)),
     page: Math.min(MAX_PAGE, Math.max(1, Number(one(sp.page)) || 1)),
     size: [5, 10, 20, 50].includes(Number(one(sp.size))) ? Number(one(sp.size)) : undefined,
   };
 }
 
 export const hasFilters = (q: RankingsQuery) =>
-  Boolean(q.stream || q.stateCode || q.ownership || q.institutionType || q.course || q.rankingBody !== "NIRF");
+  Boolean(q.stream || q.stateCode || q.ownership || q.institutionType || q.course || q.rankingBody !== "NIRF" || q.q || q.minFeesPerYearPaise || q.maxFeesPerYearPaise);
 
 /** Query string for a rankings view (defaults and page 1 left out), as read by parseRankingsQuery. */
 export function rankingsSearch(q: Partial<RankingsQuery>) {
@@ -89,6 +106,9 @@ export function rankingsSearch(q: Partial<RankingsQuery>) {
   if (q.institutionType) sp.set("type", q.institutionType);
   if (q.course) sp.set("course", q.course);
   if (q.rankingBody && q.rankingBody !== "NIRF") sp.set("body", q.rankingBody);
+  if (q.q) sp.set("q", q.q);
+  if (q.minFeesPerYearPaise) sp.set("minFees", String(q.minFeesPerYearPaise));
+  if (q.maxFeesPerYearPaise) sp.set("maxFees", String(q.maxFeesPerYearPaise));
   if (q.page && q.page > 1) sp.set("page", String(q.page));
   if (q.size) sp.set("size", String(q.size));
   return sp.toString();

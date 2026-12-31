@@ -101,9 +101,13 @@ export type SortKey = "rank" | "roi" | "rating" | "package" | "fee";
 
 /** Canonical listing filters — the single source of truth for URLs, queries and UI. */
 export interface CollegeFilters {
-  course?: CourseKey;
+  /** A real course name (e.g. "B.Pharm", "Diploma in Civil Engineering") -- free text, not the old fixed CourseKey enum, since real course names in college.course don't fit a closed list. */
+  course?: string;
   stream?: Stream;
+  /** Display label only (e.g. "GAUTAM BUDDHA NAGAR") -- the actual filter key is districtId; see that field's own comment. */
   city?: string;
+  /** ref.district.id -- the real city-ish geographic filter (ref.city itself has zero rows, see CollegeRepository#rankingFilterSql's own comment), paired with `city` for display. */
+  districtId?: string;
   state?: string;
   ownership?: Ownership;
   fee?: FeeBand;

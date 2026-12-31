@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Breadcrumbs, Button, Container, EmptyState, PageHeader } from "@/components/ui";
 import { ActiveFilters, FilterPanel, ResultsToolbar } from "@/components/filters/FilterPanel";
-import { searchColleges } from "@/lib/api";
+import { getDistricts } from "@/lib/directory";
+import { getCourseNames, searchCollegesLive } from "@/lib/rankings-live";
 import { collegesHref, toQuery } from "@/lib/filters";
 import type { CollegeFilters } from "@/lib/types";
 import { CollegeRow } from "./CollegeRow";
@@ -18,7 +19,7 @@ export function listingTitle(f: Partial<CollegeFilters>) {
  * Results are server-rendered; filter controls are small client islands that edit the URL.
  */
 export async function ListingView({ filters, seed = {} }: { filters: CollegeFilters; seed?: Partial<CollegeFilters> }) {
-  const result = await searchColleges(filters);
+  const [result, courses, districts] = await Promise.all([searchCollegesLive(filters), getCourseNames(), getDistricts()]);
   const pages = Math.ceil(result.total / result.pageSize);
   const base = filters;
 
@@ -33,7 +34,7 @@ export async function ListingView({ filters, seed = {} }: { filters: CollegeFilt
       />
       <div className={s.layout}>
         <Suspense fallback={<div className={s.filterFallback} />}>
-          <FilterPanel seed={seed} />
+          <FilterPanel seed={seed} courses={courses} districts={districts} />
         </Suspense>
         <div className={s.results}>
           <Suspense fallback={null}>
@@ -45,7 +46,7 @@ export async function ListingView({ filters, seed = {} }: { filters: CollegeFilt
           ) : (
             <ol className={s.list} start={(result.page - 1) * result.pageSize + 1}>
               {result.items.map((c, i) => (
-                <li key={c.slug}><CollegeRow college={c} course={filters.course} position={(result.page - 1) * result.pageSize + i + 1} /></li>
+                <li key={c.slug}><CollegeRow college={c} position={(result.page - 1) * result.pageSize + i + 1} /></li>
               ))}
             </ol>
           )}

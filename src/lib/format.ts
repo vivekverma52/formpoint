@@ -1,4 +1,4 @@
-import type { College, CourseKey, Programme, Tone } from "./types";
+import type { College, Programme, Tone } from "./types";
 
 const inrFmt = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
 
@@ -35,7 +35,7 @@ export function examWhenLabel(days: number): string {
   return days < 0 ? "Exam over" : days === 0 ? "Today" : days === 1 ? "Tomorrow" : `in ${days} days`;
 }
 
-export function programmeFor(c: College, course?: CourseKey): Programme {
+export function programmeFor(c: College, course?: string): Programme {
   const first = c.programmes[0];
   if (!first) throw new Error(`College ${c.slug} has no programmes`);
   return (course && c.programmes.find((p) => p.course === course)) || first;
@@ -47,7 +47,7 @@ export const totalFee = (p: Programme) => p.feePerYear * Math.ceil(p.durationYea
  * "Fees back in" — months of average salary needed to cover the full programme fee.
  * Null when placements are not reported (e.g. medical colleges).
  */
-export function paybackMonths(c: College, course?: CourseKey): number | null {
+export function paybackMonths(c: College, course?: string): number | null {
   if (!c.averageLpa) return null;
   return totalFee(programmeFor(c, course)) / ((c.averageLpa * 1e5) / 12);
 }

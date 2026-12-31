@@ -1,12 +1,9 @@
 import { FileText, ImageIcon, PlayCircle, Upload } from "lucide-react";
-import { redirect } from "next/navigation";
 import { SectionCard } from "@/components/app-shell/SectionCard";
 import { EmptyBlock } from "@/components/console/kit";
-import { SubmitButton } from "@/components/console/SubmitButton";
-import { Input, Select } from "@/components/shadcn/field";
 import { collegeAdminGet, collegeAdminSession } from "@/lib/college-admin";
-import { uploadMediaAction } from "../../actions";
 import { Flash, LoadError, OpButton } from "../../ui";
+import { UploadMediaForm } from "./UploadMediaForm";
 
 export const metadata = { title: "Photos & media" };
 
@@ -26,16 +23,6 @@ export default async function CollegeMediaPage({ searchParams }: SP) {
   const res = await collegeAdminGet<MediaItem[]>("autofill", `/colleges/${id}/media`, token);
   const back = "/college-admin/media";
 
-  async function upload(fd: FormData) {
-    "use server";
-    const type = String(fd.get("type") ?? "");
-    const sortOrder = Number(fd.get("sortOrder") ?? 0) || 0;
-    const file = fd.get("file");
-    const url = String(fd.get("url") ?? "").trim();
-    const result = await uploadMediaAction(id, type, sortOrder, file instanceof File ? file : null, url || null);
-    redirect(`${back}?${result.ok ? "done" : "error"}=${encodeURIComponent(result.message)}`);
-  }
-
   const items = res.ok ? res.data.slice().sort((a, b) => a.sortOrder - b.sortOrder) : [];
 
   return (
@@ -45,16 +32,7 @@ export default async function CollegeMediaPage({ searchParams }: SP) {
 
       <div className="grid items-start gap-5 xl:grid-cols-[360px_minmax(0,1fr)]">
         <SectionCard icon={<Upload />} title="Add media" description="Images and PDFs are checked against their real file content, not just the file name.">
-          <form action={upload} className="grid gap-4">
-            <Select label="Type" name="type" required defaultValue="PHOTO" options={[
-              { value: "LOGO", label: "Logo" }, { value: "PHOTO", label: "Photo" },
-              { value: "BROCHURE", label: "Brochure (PDF)" }, { value: "VIDEO", label: "Video" },
-            ]} />
-            <Input label="File" name="file" type="file" accept="image/png,image/jpeg,application/pdf,video/mp4" hint="PNG, JPG, PDF or MP4. For a YouTube video, leave this empty and paste the link below." />
-            <Input label="Video link" name="url" type="url" placeholder="https://youtube.com/…" hint="Only for the Video type" />
-            <Input label="Position" name="sortOrder" type="number" defaultValue={0} min={0} hint="Lower numbers show first" />
-            <SubmitButton pendingText="Uploading…" className="justify-self-start"><Upload aria-hidden /> Upload</SubmitButton>
-          </form>
+          <UploadMediaForm institutionId={id} />
         </SectionCard>
 
         <SectionCard icon={<ImageIcon />} tone="violet" title="Your media" delay={0.14}
@@ -74,6 +52,10 @@ export default async function CollegeMediaPage({ searchParams }: SP) {
                       <a href={m.url} target="_blank" rel="noopener noreferrer" className="grid justify-items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground">
                         <PlayCircle className="size-8" aria-hidden /> Watch video
                       </a>
+                    ) : m.type === "VIDEO" ? (
+                      // An uploaded (not embedded-URL) video was previously rendered with <img>, which
+                      // just shows a broken image icon -- real <video> playback instead.
+                      <video src={srcOf(m.url)} controls preload="metadata" className="size-full object-cover" />
                     ) : (
                       // eslint-disable-next-line @next/next/no-img-element -- served through the API proxy at its stored size
                       <img src={srcOf(m.url)} alt={`${TYPE_LABEL[m.type]} ${m.sortOrder}`} loading="lazy"
