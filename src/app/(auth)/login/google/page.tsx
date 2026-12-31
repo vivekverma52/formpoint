@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { GoogleLanding } from "./GoogleLanding";
+import { BrandLoader } from "@/components/ui";
 import s from "../../auth.module.css";
 
 /**
@@ -12,13 +13,8 @@ export const metadata: Metadata = { title: "Signing you in", robots: { index: fa
 export default function GoogleReturnPage() {
   return (
     <div className={s.page}>
-      <section className={s.card} aria-live="polite">
-        <div className={s.head}>
-          <h1>Signing you in…</h1>
-          <p>Finishing your Google sign-in. This takes a second.</p>
-        </div>
-        <GoogleLanding />
-      </section>
+      <BrandLoader label="Signing you in" />
+      <GoogleLanding />
     </div>
   );
 }

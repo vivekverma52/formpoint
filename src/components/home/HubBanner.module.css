@@ -84,23 +84,21 @@
 }
 @keyframes sheen { to { background-position: 150% 50%; } }
 
-/* Step chips joined by flowing connectors. */
+/* Step chips joined by short solid connectors. */
 .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; row-gap: 6px; }
 .steps li { display: inline-flex; align-items: center; }
+/* solid connectors in the text colour: black in light mode, white in dark */
 .steps li + li::before {
   content: ""; width: clamp(14px, 2.2vw, 30px); height: 2px; margin-inline: 6px; border-radius: 2px;
-  background: linear-gradient(90deg, var(--p), var(--c), var(--p)) 0 0 / 200% 100%;
-  animation: flow 2.4s linear infinite;
+  background: var(--paper);
 }
-@keyframes flow { to { background-position: -200% 0; } }
 .step {
-  display: inline-flex; align-items: center; gap: 7px; padding: 3px 13px 3px 9px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 7px; padding: 3px 14px; border-radius: 999px;
   font-size: clamp(13.5px, 1.25vw, 15.5px); font-weight: 600; color: var(--paper);
   background: color-mix(in srgb, var(--panel) 85%, transparent);
   border: 1px solid color-mix(in srgb, var(--c) 30%, var(--line));
   box-shadow: 0 8px 16px -12px color-mix(in srgb, var(--c) 70%, transparent);
 }
-.stepDot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 18%, transparent); }
 
 .text { margin: 0; max-width: 68ch; font-size: clamp(13.5px, 1.2vw, 15.5px); color: var(--soft); text-wrap: balance; }
 
@@ -122,3 +120,30 @@
   .hub::before, .glow::before, .glow::after, .title em, .steps li + li::before, .eyebrow[data-live] .eyeDot { animation: none; }
   .hub[data-reveal] > * { animation: none !important; opacity: 1 !important; }
 }
+
+/* Plain heading: no card or glow. A small badge, the title (last word in the brand gradient), then the step chips. */
+.plain { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 auto 22px; max-width: 760px; text-align: center; }
+.plainEyebrow {
+  display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--mute);
+}
+.plainEyebrow[data-live] .eyeDot { background: #10b981; animation: ping 1.8s ease-out infinite; }
+.plainTitle { font-size: clamp(28px, 3.2vw, 40px); font-weight: 800; letter-spacing: -.035em; }
+.plain .steps { margin-top: 2px; }
+/* The thread closing every heading (under the steps or counts when there are any): a glowing brand-gradient line
+   with a slow light sweep along it. */
+.thread { position: relative; display: block; width: min(260px, 56%); height: 2px; margin-top: 8px; }
+/* the line and its sweep (clipped to the line) */
+.thread i {
+  position: absolute; inset: 0; overflow: hidden; border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #2563eb 18%, #7c3aed 50%, #ff7a45 82%, transparent);
+  filter: drop-shadow(0 0 6px rgb(124 58 237 / .45));
+}
+.thread i::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -30%; width: 30%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / .95), transparent);
+  animation: thread-sweep 3.6s cubic-bezier(.45, 0, .25, 1) infinite;
+}
+@keyframes thread-sweep { 0%, 15% { left: -30%; } 85%, 100% { left: 100%; } }
+@media (prefers-reduced-motion: reduce) { .thread i::before { animation: none; display: none; } }
+.plainText { margin: 0; font-size: clamp(14px, 1.2vw, 16px); color: var(--soft); text-wrap: balance; }
+@media (prefers-reduced-motion: reduce) { .plain .title em { animation: none; } }

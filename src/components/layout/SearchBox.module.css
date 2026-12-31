@@ -11,11 +11,19 @@
 /* Darker placeholder for readability (opacity: 1 because Firefox fades placeholders by default). */
 .header input::placeholder { color: var(--mute); opacity: 1; }
 
-.hero { width: min(720px, 100%); gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 6px; }
-.hero:focus-within { border-color: var(--blue); }
-.hero .icon { left: 20px; }
-.hero input { background: transparent; border: 0; padding: 12px 12px 12px 42px; font-size: 16px; flex: 1; }
-.submit { border: 0; border-radius: 11px; padding: 0 20px; min-height: 46px; background: var(--blue); color: var(--on-c); font-weight: 600; }
+/* Hero search: a slim pill (48px) with a pill button, so the first screen keeps more room. */
+.hero {
+  width: min(700px, 100%); gap: 6px; padding: 4px; border-radius: 999px;
+  background: var(--panel); border: 1px solid var(--line); box-shadow: 0 6px 20px -12px rgb(15 23 42 / .22);
+  transition: border-color .15s, box-shadow .15s;
+}
+.hero:focus-within { border-color: var(--blue); box-shadow: 0 0 0 4px color-mix(in srgb, var(--blue) 14%, transparent), 0 6px 20px -12px rgb(15 23 42 / .22); }
+.hero .icon { left: 18px; }
+.hero input { background: transparent; border: 0; padding: 6px 12px 6px 44px; font-size: 15.5px; flex: 1; }
+.submit {
+  flex: none; border: 0; border-radius: 999px; padding: 0 22px; min-height: 38px;
+  background: var(--blue); color: var(--on-c); font-size: 14.5px; font-weight: 600;
+}
 .submit:hover { filter: brightness(1.08); }
 
 .list {

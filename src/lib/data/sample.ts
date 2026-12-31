@@ -164,6 +164,8 @@ export interface CouponCollege {
   courses: string[];
   /** The subset of `courses` the coupon discounts. */
   couponCourses: string[];
+  /** What the coupon takes off, per covered course ("10% off, up to ₹2,000"). Only real partner coupons have it. */
+  discounts?: Record<string, string>;
   /** Real institution id (college.institution.id) -- set only when this ticket backs a real, live coupon (GET /colleges/partners). When present, "Apply" links straight to that course's real registration flow instead of the sitewide mock dialog. */
   id?: string;
 }
