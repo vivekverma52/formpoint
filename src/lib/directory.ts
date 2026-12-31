@@ -247,8 +247,9 @@ const rupeesOf = (r: Json, base: string) => {
 export function readRankings(raw: unknown): RankingEntry[] {
   return rowsOf(raw).flatMap((r) => {
     const agency = txt(r.agency, r.rankingBody, r.body, r.source, r.framework);
-    const rank = int(r.rank, r.rankValue, r.position);
-    const grade = txt(r.grade, r.band, r.status, r.accreditationStatus, r.score);
+    // The live service sends one field, gradeOrRank: "12" for a rank, "A++" or "101-150" for a grade or band.
+    const rank = int(r.rank, r.rankValue, r.position, /^\d+$/.test(String(r.gradeOrRank ?? "").trim()) ? r.gradeOrRank : null);
+    const grade = txt(r.grade, r.band, r.status, r.accreditationStatus, r.gradeOrRank, r.score);
     if (!agency || (rank === null && !grade)) return [];
     return [{
       agency: agency.toUpperCase(),

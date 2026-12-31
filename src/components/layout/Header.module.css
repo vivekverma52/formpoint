@@ -40,7 +40,7 @@
 .login:active { transform: translateY(1px); }
 
 @media (max-width: 760px) { .search { display: none; } .mSearch { display: grid; margin-left: auto; } }
-@media (max-width: 520px) { .share, .divider { display: none; } .login { padding-inline: 16px; } }
+@media (max-width: 640px) { .share, .divider { display: none; } .login { padding-inline: 16px; } }
 /* Signed in: a 3D avatar that lifts slightly on hover. */
 .login[data-signed-in] {
   position: relative; width: 42px; padding: 0; background: none; box-shadow: none; overflow: visible;
@@ -53,8 +53,27 @@
   transition: transform .15s var(--ease), box-shadow .15s var(--ease);
 }
 .login[data-signed-in]:hover [data-avatar] { transform: translateY(-1px) scale(1.05); box-shadow: 0 10px 18px -8px rgb(59 79 216 / .6), 0 2px 4px rgb(0 0 0 / .12); }
-@media (max-width: 520px) {
+/* Header buttons never shrink (only the search box flexes). */
+.row > :not(.search) { flex: none; }
+/* Phones and small tablets: Explore becomes an icon and the row tightens, so every button keeps its full round size. */
+@media (max-width: 640px) {
   .row { gap: 8px; }
+  .row button[aria-controls="mega-panel"] { width: 38px; min-width: 38px; padding: 0; gap: 0; justify-content: center; }
+}
+@media (max-width: 440px) {
+  .row { gap: 6px; }
+  .logo { gap: 8px; }
+  .mark { width: 26px; height: 26px; }
+  .word { font-size: 18px; }
+  .mSearch,
+  .row > a[href="/shortlist"],
+  .row > button[aria-label^="Switch to"],
+  .row button[aria-controls="mega-panel"] { width: 36px; height: 36px; min-width: 36px; padding: 0; gap: 0; justify-content: center; }
+  .login { height: 38px; padding-inline: 14px; font-size: 14px; }
+}
+/* Smallest phones: the theme follows the phone's own setting, so its button makes room for the rest. */
+@media (max-width: 380px) {
+  .row > button[aria-label^="Switch to"] { display: none; }
 }
 /* "Login" is a button (it opens the sign-in popup): reset native button styling so it matches the link look. */
 button.login { border: 0; cursor: pointer; font-family: inherit; }

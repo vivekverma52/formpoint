@@ -1,6 +1,6 @@
 /** Pure, framework-free predictor logic — unit-test this, not the UI. */
 import { count } from "./format";
-import type { Category, Chance, CutoffUnit } from "./types";
+import type { Category, Chance, CutoffUnit, ExamKey } from "./types";
 
 /** [rank multiplier, percentile/score relaxation] per category. Sample values. */
 export const CATEGORY_RELAX: Record<Category, [number, number]> = {
@@ -67,7 +67,12 @@ export const JEE_CURVE: [number, number][] = [
 export const JEE_CANDIDATES = 1_400_000;
 
 export function jeeMainEstimate(marks: number, curve: [number, number][] = JEE_CURVE, candidates: number = JEE_CANDIDATES) {
-  const m = Math.max(0, Math.min(300, marks));
+  return rankEstimate(marks, curve, candidates, 300);
+}
+
+/** Marks → percentile → rank for any exam: reads the percentile off a descending [marks, percentile] curve. */
+export function rankEstimate(marks: number, curve: [number, number][], candidates: number, max: number) {
+  const m = Math.max(0, Math.min(max, marks));
   let pct = 0;
   for (let i = 0; i < curve.length - 1; i++) {
     const [m1, p1] = curve[i]!;
@@ -75,4 +80,58 @@ export function jeeMainEstimate(marks: number, curve: [number, number][] = JEE_C
     if (m <= m1 && m >= m2) { pct = p2 + ((p1 - p2) * (m - m2)) / (m1 - m2); break; }
   }
   return { percentile: pct, rank: Math.max(1, Math.round(((100 - pct) / 100) * candidates)) };
+}
+
+/** A rank-predictor exam: its marks→percentile curve, full marks and roughly how many sit it. */
+export interface RankExam {
+  key: ExamKey;
+  max: number;
+  candidates: number;
+  /** [marks, percentile], best marks first. */
+  curve: [number, number][];
+  /** What the college predictor takes for this exam, so "Find colleges" can hand the result over. */
+  result: "rank" | "pct";
+  /** Prefilled example in the marks box. */
+  example: number;
+}
+
+/** Rank tables are easier to read and check than percentiles: [marks, rank] → [marks, percentile]. */
+const fromRanks = (candidates: number, rows: [number, number][]): [number, number][] =>
+  rows.map(([m, r]) => [m, +(100 - (r / candidates) * 100).toFixed(4)]);
+
+/** Sample curves (replace with each exam's published data). JEE Main can also come from the CMS. */
+export const RANK_EXAMS: RankExam[] = [
+  { key: "JEE Main", max: 300, candidates: JEE_CANDIDATES, curve: JEE_CURVE, result: "rank", example: 160 },
+  {
+    key: "JEE Advanced", max: 360, candidates: 180_000, result: "rank", example: 180,
+    curve: fromRanks(180_000, [[360, 1], [330, 8], [300, 40], [270, 150], [240, 500], [210, 1400], [180, 3500], [150, 8000], [120, 16000], [100, 24000], [80, 36000], [60, 55000], [40, 90000], [20, 140000], [0, 180000]]),
+  },
+  {
+    key: "NEET UG", max: 720, candidates: 2_300_000, result: "rank", example: 600,
+    curve: fromRanks(2_300_000, [[720, 1], [700, 60], [680, 800], [650, 6000], [620, 17000], [600, 27000], [550, 62000], [500, 115000], [450, 190000], [400, 285000], [350, 405000], [300, 555000], [250, 750000], [200, 1_000_000], [150, 1_310_000], [100, 1_690_000], [50, 2_040_000], [0, 2_300_000]]),
+  },
+  {
+    key: "CAT", max: 198, candidates: 300_000, result: "pct", example: 90,
+    curve: [[198, 100], [150, 99.99], [120, 99.9], [100, 99.5], [90, 99], [80, 98], [70, 96.5], [60, 94], [50, 90], [40, 83], [30, 70], [20, 50], [10, 22], [0, 0]],
+  },
+  {
+    key: "CLAT", max: 120, candidates: 70_000, result: "rank", example: 85,
+    curve: fromRanks(70_000, [[120, 1], [110, 12], [105, 60], [100, 250], [95, 700], [90, 1500], [85, 2800], [80, 4500], [75, 7000], [70, 10000], [60, 18000], [50, 28000], [40, 40000], [30, 52000], [20, 62000], [0, 70000]]),
+  },
+];
+
+/**
+ * Share of the candidates ranked ahead of you who are in your category, to turn an All-India rank into a category
+ * rank. General candidates use the common rank list, so theirs is the All-India rank. Sample values.
+ */
+export const CATEGORY_SHARE: Record<Category, number> = { General: 1, EWS: 0.1, OBC: 0.27, SC: 0.08, ST: 0.03 };
+export const categoryRank = (allIndia: number, cat: Category) => Math.max(1, Math.round(allIndia * CATEGORY_SHARE[cat]));
+
+/** The marks where the curve crosses the 98th percentile: above it, each mark is worth many ranks. */
+export function steepFrom(curve: [number, number][], max: number): number {
+  for (let i = 0; i < curve.length - 1; i++) {
+    const [m1, p1] = curve[i]!, [m2, p2] = curve[i + 1]!;
+    if (p1 >= 98 && p2 < 98) return Math.round(m2 + ((98 - p2) * (m1 - m2)) / (p1 - p2));
+  }
+  return Math.round(max / 2);
 }

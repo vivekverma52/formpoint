@@ -1,11 +1,30 @@
 /* Home "Top universities" explorer. Light surfaces, blue accents (no black fills). */
 .explorer { display: grid; gap: 12px; scroll-margin-top: calc(var(--header-h) + 16px); } /* #all-streams lands just below the sticky header */
 
-/* Row 1: stream heading (left) + quick compare (right). */
-.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
-.title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+/* One white toolbar card holds both rows, the same card style as the table below it. */
+.toolbar {
+  display: grid; gap: 12px; padding: 14px 16px 16px;
+  border: 1px solid var(--line); border-radius: 18px; background: var(--panel); box-shadow: var(--card-shadow);
+}
+/* Row 1: stream heading (left), search (middle, fills the space), quick compare (right), centred on one line.
+   Narrower: heading + compare, search on its own line. Phones: one column. */
+.top {
+  display: grid; align-items: center; gap: 10px 16px;
+  grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "search" "vs";
+}
+.top > .title { grid-area: title; }
+.top > .search { grid-area: search; }
+.top > .vs { grid-area: vs; }
+@media (min-width: 760px) {
+  .top { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "title vs" "search search"; }
+}
+@media (min-width: 1160px) {
+  .top { grid-template-columns: auto minmax(220px, 1fr) auto; grid-template-areas: "title search vs"; }
+}
+.top > .search { height: 40px; }
+.title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding-right: 8px; }
 .title h3 {
-  position: relative; margin: 0; padding-bottom: 8px;
+  position: relative; margin: 0; padding-bottom: 6px;
   font-size: clamp(20px, 2vw, 24px); font-weight: 700; letter-spacing: -.02em; line-height: 1.15; color: var(--paper);
   animation: popIn .25s ease-out;
 }
@@ -22,9 +41,23 @@
 .title p { margin: 0; font-size: 13.5px; color: var(--soft); }
 .title p b { color: var(--paper); font-variant-numeric: tabular-nums; }
 
-.vs {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 6px 6px 8px;
-  border: 1px solid var(--line); border-radius: 14px; background: var(--panel); box-shadow: var(--card-shadow);
+/* Quick compare sits flat in the toolbar (no card of its own). */
+.vs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+/* Phones: the two slots side by side (VS between them), the Compare button full width under them. */
+@media (max-width: 759px) {
+  .vs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); } /* the second slot also holds the VS */
+  .vs > .slotWrap { min-width: 0; }
+  .vs > .slotWrap > .menu, .vs > .slotWrap > .slot { flex: 1; min-width: 0; max-width: none; }
+  .vs .menu .trigger { width: 100%; }
+  .vs .menu .trigger > svg:first-child { display: none; } /* room for "Pick another" next to the VS */
+  .vs > :last-child { grid-column: 1 / -1; justify-content: center; }
+  .vs > .extra { justify-self: start; }
+}
+@media (max-width: 380px) {
+  .vs { gap: 6px; }
+  .vs .menu .trigger { gap: 4px; padding: 0 8px 0 10px; font-size: 12.5px; }
+  .vs .vsMark { width: 26px; height: 26px; font-size: 10px; }
+  .vs > .slotWrap { gap: 6px; }
 }
 .slotWrap { display: inline-flex; align-items: center; gap: 8px; }
 .slot {
@@ -43,34 +76,20 @@
 }
 .extra { font-size: 12px; font-weight: 600; color: var(--blue); padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--blue) 10%, var(--panel)); }
 
-/* Row 2: filter bar on a grid, so every row runs edge to edge and lines up with the search box.
-   Wide: 9 filters in one row + search below. Laptop: 5 + 4 and search in the last cell.
-   Tablet: 3 x 3 + search. Phone: 2 columns, More filters and search full width. */
+/* Row 2: every filter on one grid, edge to edge under a thin rule.
+   Wide: all 9 in one row. Laptop: 5 + 4. Tablet: 3 x 3. Phone: 2 columns, More filters full width. */
 .bar {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 8px; padding: 10px;
-  border: 1px solid color-mix(in srgb, #7c3aed 14%, var(--line)); border-radius: 14px;
-  /* Same soft corner glows as the banner cards: blue top-left, orange bottom-right, faint violet wash. */
-  background:
-    radial-gradient(55% 160% at 0% 0%, rgb(37 99 235 / .10), transparent 70%),
-    radial-gradient(55% 160% at 100% 100%, rgb(255 122 69 / .11), transparent 70%),
-    linear-gradient(180deg, color-mix(in srgb, #7c3aed 5%, var(--panel)), color-mix(in srgb, #2563eb 2%, var(--panel)));
-  box-shadow: 0 1px 2px rgb(15 23 42 / .04), 0 18px 36px -28px rgb(37 99 235 / .5), 0 14px 30px -26px rgb(255 122 69 / .45);
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 8px;
+  padding-top: 12px; border-top: 1px solid var(--line);
 }
-/* White controls lift slightly off the tinted bar. */
-.bar .trigger, .bar .moreBtn, .bar > .search { box-shadow: 0 1px 2px rgb(15 23 42 / .06); }
-.bar > .search, .bar > .moreBtn { grid-column: 1 / -1; }
+.bar > .moreBtn { grid-column: 1 / -1; }
 @media (min-width: 560px) {
   .bar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .bar > .moreBtn { grid-column: auto; }
 }
-@media (min-width: 960px) {
-  .bar { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .bar > .search { grid-column: auto; }
-}
-@media (min-width: 1200px) {
-  .bar { grid-template-columns: repeat(9, minmax(max-content, 1fr)); }
-  .bar > .search { grid-column: 1 / -1; }
-}
+@media (min-width: 960px) { .bar { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { .bar { grid-template-columns: repeat(9, minmax(max-content, 1fr)); } }
+.bar .trigger, .bar .moreBtn { white-space: nowrap; }
 .menu { position: relative; }
 .bar > .menu { min-width: 0; }
 .bar .trigger, .bar .moreBtn { width: 100%; min-width: 0; }

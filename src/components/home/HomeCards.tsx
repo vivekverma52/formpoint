@@ -1,6 +1,6 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { Badge, IconTile, Icon, LiveBadge, type IconName } from "@/components/ui";
+import type { CSSProperties, ReactNode } from "react";
+import { Badge, IconTile, Icon, type IconName } from "@/components/ui";
 import { DaysLeft, ExamWhen } from "@/components/ui/DaysLeft";
 import { collegesHref } from "@/lib/filters";
 import { count, dateShort, daysFrom, daysUntil, examStatus } from "@/lib/format";
@@ -95,11 +95,37 @@ export function ScholarshipCard({ item }: { item: Scholarship }) {
   );
 }
 
+/** Each news topic's colour and icon. Unknown topics (backend categories) fall back to indigo. */
+const NEWS_TOPIC: Record<string, readonly [string, IconName]> = {
+  counselling: ["#2563eb", "chat"],
+  medical: ["#e11d48", "stethoscope"],
+  mba: ["#059669", "briefcase"],
+  management: ["#059669", "briefcase"],
+  exams: ["#7c3aed", "form"],
+  placements: ["#d97706", "chart"],
+  guides: ["#0d9488", "compass"],
+  engineering: ["#4f46e5", "gear"],
+  law: ["#b45309", "gavel"],
+  scholarships: ["#c026d3", "award"],
+};
+
+/**
+ * Hero news card, frosted so the hero's colour shows through. The topic sets the card's colour (--nc): a thin
+ * gradient line along the top, a soft glow in the corner and the topic chip. The top line carries the date, or a
+ * pulsing Live pill for running stories, so the card stays short enough for the row to fit on the first screen.
+ */
 export function NewsCard({ item }: { item: NewsItem }) {
+  const [color, icon] = NEWS_TOPIC[item.category.toLowerCase()] ?? (["#4f46e5", "info"] as const);
+  const date = item.date ? dateShort(item.date).replace(/ \d{4}$/, "") : "";
   return (
-    <Link href={`/news/${item.slug}`} className={`${s.news} light-surface`}>
-      <span className={s.newsTop}><span className="eyebrow">{item.category} · {dateShort(item.date).replace(/ \d{4}$/, "")}</span>{item.live && <LiveBadge />}</span>
-      <b>{item.title}</b>
+    <Link href={`/news/${item.slug}`} className={s.news} style={{ "--nc": color } as CSSProperties}>
+      <span className={s.newsTop}>
+        <span className={s.newsCat}><span className={s.newsIcon}><Icon name={icon} size={13} /></span>{item.category}</span>
+        {item.live
+          ? <span className={s.newsLive}><i aria-hidden />Live</span>
+          : date && <time className={s.newsDate} dateTime={item.date}>{date}</time>}
+      </span>
+      <b className={s.newsTitle}>{item.title}</b>
     </Link>
   );
 }

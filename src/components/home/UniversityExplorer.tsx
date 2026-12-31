@@ -157,12 +157,18 @@ export function UniversityExplorer({ colleges }: { colleges: College[] }) {
   return (
     <div id="all-streams" className={s.explorer}>
       <Suspense fallback={null}><UrlStream onStream={applyUrlStream} /></Suspense>
+      {/* One toolbar card: heading, search and quick compare on one line, then every filter on the next. */}
+      <div className={s.toolbar}>
       <div className={s.top}>
         {/* The chosen stream is the heading, so the Stream column can hide while it is set. */}
         <div className={s.title} data-stream={f.stream?.toLowerCase()}>
           <h3 key={f.stream ?? "all"}>{streamLabel ?? "All streams"}</h3>
           <p aria-live="polite"><b>{rows.length}</b> {noun}</p>
         </div>
+        <label className={s.search}>
+          <Icon name="search" size={15} />
+          <input type="search" value={f.q} onChange={(e) => set({ q: e.target.value })} placeholder="Search name or city" aria-label="Search by name or city" />
+        </label>
         <QuickCompare colleges={colleges} picked={pickedColleges} onToggle={onCompare} />
       </div>
 
@@ -188,10 +194,7 @@ export function UniversityExplorer({ colleges }: { colleges: College[] }) {
           {advanced > 0 && <span className={s.badge}>{advanced}</span>}
           <Icon name="chevronDown" size={14} className={s.chev} />
         </button>
-        <label className={s.search}>
-          <Icon name="search" size={15} />
-          <input type="search" value={f.q} onChange={(e) => set({ q: e.target.value })} placeholder="Search name or city" aria-label="Search by name or city" />
-        </label>
+      </div>
       </div>
 
       {moreOpen && (

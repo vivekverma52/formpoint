@@ -1,12 +1,13 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useId, useMemo, useState } from "react";
-import { Badge, Button, EmptyState, Icon, Segmented, type IconName } from "@/components/ui";
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
+import { Button, EmptyState, Icon, type IconName } from "@/components/ui";
 import { Monogram } from "@/components/college/Monogram";
 import { SaveButton } from "@/components/shortlist/ShortlistControls";
-import { count, cutoffLabel, lakh, lpa } from "@/lib/format";
-import { CATEGORIES, CATEGORY_RELAX, chanceFor, chanceTrack, closingFor, JEE_CANDIDATES, JEE_CURVE, jeeMainEstimate, marginText } from "@/lib/predictor";
+import { ApplyButton } from "@/components/shortlist/Apply";
+import { count, cutoffLabel } from "@/lib/format";
+import { CATEGORIES, CATEGORY_RELAX, categoryRank, chanceFor, closingFor, marginText, RANK_EXAMS, rankEstimate, type RankExam } from "@/lib/predictor";
 import type { Category, Chance, CutoffUnit, Exam, ExamKey, Ownership, Stream } from "@/lib/types";
 import type { PredictorConfigBundle } from "@/lib/backend/types";
 import { MarksCurve } from "./MarksCurve";
@@ -14,8 +15,8 @@ import { ToolHero } from "./ToolHero";
 import s from "./Predictor.module.css";
 
 type RelaxTable = Record<Category, [number, number]>;
-/** The JEE Main rank model: marks→percentile curve (descending) and candidate count, plus whether it came from the CMS. */
-export interface JeeModel { curve: [number, number][]; candidates: number; real: boolean }
+/** A rank-predictor exam, plus whether its curve came from the CMS (only JEE Main's can, today). */
+type RankModel = RankExam & { real: boolean };
 
 export interface PredictorCollege {
   slug: string; name: string; fullName: string; short: string;
@@ -28,11 +29,16 @@ const DEFAULTS: Partial<Record<ExamKey, string>> = { "JEE Main": "5200", "JEE Ad
 const ORDER: Record<Chance, number> = { safe: 0, likely: 1, reach: 2 };
 const CHANCES: Chance[] = ["safe", "likely", "reach"];
 /** Status always carries an icon and a word, never colour alone. */
-const CHANCE: Record<Chance, { label: string; icon: IconName; tone: "green" | "amber" | "red"; hint: string }> = {
-  safe: { label: "Safe", icon: "check", tone: "green", hint: "comfortably better than last year's cutoff" },
-  likely: { label: "Likely", icon: "target", tone: "amber", hint: "close to the cutoff, either side" },
-  reach: { label: "Reach", icon: "trophy", tone: "red", hint: "beyond the cutoff; possible if cutoffs move" },
+const CHANCE: Record<Chance, { label: string; icon: IconName; note: string; hint: string }> = {
+  safe: { label: "Safe", icon: "check", note: "Strong chance", hint: "comfortably better than last year's cutoff" },
+  likely: { label: "Likely", icon: "target", note: "Close call", hint: "close to the cutoff, either side" },
+  reach: { label: "Reach", icon: "trophy", note: "Long shot", hint: "beyond the cutoff; possible if cutoffs move" },
 };
+type Mode = "college" | "rank";
+const MODES: { value: Mode; icon: IconName; label: string; from: string; to: string }[] = [
+  { value: "college", icon: "target", label: "College predictor", from: "Rank", to: "colleges" },
+  { value: "rank", icon: "calculator", label: "Rank predictor", from: "Marks", to: "rank" },
+];
 const UNIT: Record<CutoffUnit, { label: string; suffix: string; hint: string }> = {
   rank: { label: "Category rank", suffix: "rank", hint: "Use your category rank. Lower is better." },
   pct: { label: "Percentile", suffix: "%ile", hint: "Between 0 and 100. Higher is better." },
@@ -50,7 +56,7 @@ function problemWith(raw: string, unit: CutoffUnit): string | null {
   return null;
 }
 
-/** College + rank predictor. Mode and exam live in the URL so results are linkable. */
+/** College + rank predictor. Mode, exam and the submitted category and rank live in the URL, so results are linkable. */
 export function Predictor({ exams, colleges, predictorConfig }: { exams: Exam[]; colleges: PredictorCollege[]; predictorConfig?: PredictorConfigBundle | null }) {
   // Category relaxations and the JEE Main curve from the CMS (superadmin → Predictor), falling back to the sample values.
   const relaxTable = useMemo<RelaxTable>(() => {
@@ -60,24 +66,28 @@ export function Predictor({ exams, colleges, predictorConfig }: { exams: Exam[];
     }
     return t;
   }, [predictorConfig]);
-  const jee = useMemo<JeeModel>(() => {
+  const rankExams = useMemo<RankModel[]>(() => {
     const rows = predictorConfig?.jeeCurve ?? [];
-    return {
-      curve: rows.length > 1 ? [...rows].sort((a, b) => b.marks - a.marks).map((p) => [p.marks, Number(p.percentile)]) : JEE_CURVE,
-      candidates: predictorConfig?.jeeCandidates || JEE_CANDIDATES,
+    return RANK_EXAMS.map((e) => (e.key !== "JEE Main" ? { ...e, real: false } : {
+      ...e,
+      curve: rows.length > 1 ? [...rows].sort((a, b) => b.marks - a.marks).map((p) => [p.marks, Number(p.percentile)] as [number, number]) : e.curve,
+      candidates: predictorConfig?.jeeCandidates || e.candidates,
       real: rows.length > 1,
-    };
+    }));
   }, [predictorConfig]);
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const mode = params.get("mode") === "rank" ? "rank" : "college";
+  const mode: Mode = params.get("mode") === "rank" ? "rank" : "college";
   const available = exams.filter((e) => colleges.some((c) => c.cutoff.exam === e.key));
   const exam = available.find((e) => e.key === params.get("exam")) ?? available.find((e) => e.key === "JEE Advanced") ?? available[0];
 
-  const [category, setCategory] = useState<Category>("General");
-  const [value, setValue] = useState(DEFAULTS[exam?.key ?? "JEE Main"] ?? "");
-  const [marks, setMarks] = useState("160");
+  // What was last submitted (?cat=&v= for colleges, ?cat=&marks= for rank). Nothing yet means no results are shown.
+  const catParam = params.get("cat");
+  const category: Category = (CATEGORIES as string[]).includes(catParam ?? "") ? (catParam as Category) : "General";
+  const submitted = params.get("v") ? { category, value: params.get("v")! } : null;
+  const rankExam = rankExams.find((e) => e.key === params.get("exam")) ?? rankExams[0]!;
+  const rankSubmitted = params.get("marks") ? { category, marks: params.get("marks")! } : null;
 
   const setParam = (patch: Record<string, string | null>) => {
     const sp = new URLSearchParams(params.toString());
@@ -88,24 +98,22 @@ export function Predictor({ exams, colleges, predictorConfig }: { exams: Exam[];
   return (
     <div className={s.page}>
       <ToolHero
-        icon={mode === "rank" ? "calculator" : "target"}
-        eyebrow={mode === "rank" ? "Rank predictor" : "College predictor"}
+        className={s.hero}
         title={mode === "rank" ? <>Turn your marks into a <em>rank</em></> : <>Find colleges that match your <em>rank</em></>}
-        description={mode === "rank"
-          ? "Estimate your JEE Main percentile and rank from expected marks, then see the colleges in reach."
-          : "Pick your exam and category, enter your rank, and see where you're Safe, Likely or a Reach against last year's cutoffs."}
-        right={
-          <Segmented label="Predictor type" value={mode} onChange={(m) => setParam({ mode: m === "rank" ? "rank" : null })} className={s.modes}
-            options={[{ value: "college", label: "College predictor" }, { value: "rank", label: "Rank predictor" }]} />
-        }
+        right={<ModeSwitch mode={mode} onChange={(m) => setParam({ mode: m === "rank" ? "rank" : null })} />}
       />
 
       {mode === "rank" ? (
-        <RankMode jee={jee} marks={marks} setMarks={setMarks} onFind={(rank) => { setValue(String(rank)); setParam({ mode: null, exam: "JEE Main" }); }} />
+        <RankMode
+          exams={rankExams} exam={rankExam} submitted={rankSubmitted}
+          canFind={(k) => available.some((e) => e.key === k)}
+          onSubmit={(key, cat, marks) => setParam({ exam: key, cat, marks })}
+          onFind={(key, cat, value) => setParam({ mode: null, exam: key, cat, v: value })}
+        />
       ) : exam ? (
         <CollegeMode
-          exams={available} exam={exam} colleges={colleges} relaxTable={relaxTable} category={category} setCategory={setCategory} value={value} setValue={setValue}
-          setExam={(key) => { setValue(DEFAULTS[key] ?? ""); setParam({ exam: key }); }}
+          exams={available} exam={exam} colleges={colleges} relaxTable={relaxTable} submitted={submitted}
+          onSubmit={(key, cat, v) => setParam({ exam: key, cat, v })}
         />
       ) : (
         <EmptyState title="No exams with cutoff data yet." />
@@ -116,17 +124,42 @@ export function Predictor({ exams, colleges, predictorConfig }: { exams: Exam[];
 
 /* ------------------------------------------------------------------ college mode */
 
-function CollegeMode({ exams, exam, colleges, relaxTable, category, setCategory, value, setValue, setExam }: {
+function CollegeMode({ exams, exam, colleges, relaxTable, submitted, onSubmit }: {
   exams: Exam[]; exam: Exam; colleges: PredictorCollege[]; relaxTable: RelaxTable;
-  category: Category; setCategory: (c: Category) => void; value: string; setValue: (v: string) => void; setExam: (k: ExamKey) => void;
+  submitted: { category: Category; value: string } | null; onSubmit: (exam: ExamKey, category: Category, value: string) => void;
 }) {
-  const [filter, setFilter] = useState<"all" | Chance>("all");
-  const [sort, setSort] = useState<"chance" | "nirf">("chance");
-  const inputId = useId(), hintId = useId(), headId = useId();
-  const unit = exam.unit;
-  const problem = problemWith(value, unit);
-  const v = value.trim() && !problem ? Number(value) : null;
+  // The form edits a draft; the list only changes when it's submitted.
+  const [draftExam, setDraftExam] = useState<ExamKey>(exam.key);
+  const [draftCat, setDraftCat] = useState<Category>(submitted?.category ?? "General");
+  const [draftValue, setDraftValue] = useState(submitted?.value ?? "");
+  const [tried, setTried] = useState(false);
+  // Back/forward (or Rank predictor's "Find colleges") changes the URL: bring the form in line with it.
+  useEffect(() => {
+    setDraftExam(exam.key);
+    if (submitted) { setDraftCat(submitted.category); setDraftValue(submitted.value); }
+  }, [exam.key, submitted?.category, submitted?.value]);
 
+  const examId = useId(), catId = useId(), inputId = useId(), hintId = useId(), headId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const resultsRef = useRef<HTMLElement>(null);
+  const scrollOnResult = useRef(false);
+
+  const perExam = (k: ExamKey) => colleges.filter((c) => c.cutoff.exam === k).length;
+  const draftUnit = exams.find((e) => e.key === draftExam)?.unit ?? exam.unit;
+  const problem = problemWith(draftValue, draftUnit) ?? (tried && !draftValue.trim() ? `Enter your ${UNIT[draftUnit].label.toLowerCase()}.` : null);
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    setTried(true);
+    if (!draftValue.trim() || problemWith(draftValue, draftUnit)) { inputRef.current?.focus(); return; }
+    scrollOnResult.current = true;
+    onSubmit(draftExam, draftCat, draftValue.trim());
+  };
+
+  // Results: from what was submitted (the URL), not from the draft.
+  const unit = exam.unit;
+  const category = submitted?.category ?? "General";
+  const v = submitted && !problemWith(submitted.value, unit) ? Number(submitted.value) : null;
   const pool = useMemo(() => colleges.filter((c) => c.cutoff.exam === exam.key), [colleges, exam.key]);
   const results = useMemo(() => {
     if (v === null) return [];
@@ -135,78 +168,80 @@ function CollegeMode({ exams, exam, colleges, relaxTable, category, setCategory,
         const closing = closingFor(c.cutoff.close, c.cutoff.unit, category, relaxTable);
         return { c, closing, chance: chanceFor(v, closing, c.cutoff.unit) };
       })
-      .sort((a, b) => (sort === "nirf" ? 0 : ORDER[a.chance] - ORDER[b.chance]) || a.c.nirf - b.c.nirf);
-  }, [pool, v, category, sort, relaxTable]);
+      .sort((a, b) => ORDER[a.chance] - ORDER[b.chance] || a.c.nirf - b.c.nirf); // best chance first, then NIRF
+  }, [pool, v, category, relaxTable]);
 
-  const tally = Object.fromEntries(CHANCES.map((k) => [k, results.filter((r) => r.chance === k).length])) as Record<Chance, number>;
-  const show = filter !== "all" && tally[filter] === 0 ? "all" : filter; // a filter that empties out falls back to All
-  const shown = show === "all" ? results : results.filter((r) => r.chance === show);
-  const perExam = (k: ExamKey) => colleges.filter((c) => c.cutoff.exam === k).length;
   const yours = unit === "rank" ? `rank ${count(v ?? 0)}` : cutoffLabel(v ?? 0, unit);
 
-  return (
-    <div className={s.layout}>
-      <aside className={s.panel} aria-label="Your details">
-        <Choices name="exam" legend="Exam" step={1} value={exam.key} onChange={(k) => setExam(k as ExamKey)}
-          options={exams.map((e) => ({ value: e.key, label: e.key, meta: perExam(e.key) }))} />
-        <Choices name="category" legend="Category" step={2} value={category} onChange={(c) => setCategory(c as Category)}
-          options={CATEGORIES.map((c) => ({ value: c, label: c }))} />
-        <div className={s.field}>
-          <label htmlFor={inputId} className={s.legend}><span className={s.stepNo}>3</span>Your {UNIT[unit].label.toLowerCase()}</label>
-          <div className={s.bigInput} data-invalid={problem ? "" : undefined}>
-            {unit === "rank" && <span className={s.affix}>#</span>}
-            <input id={inputId} type="number" inputMode="decimal" min={unit === "rank" ? 1 : 0} max={unit === "pct" ? 100 : undefined}
-              step={unit === "pct" ? "0.1" : "1"} value={value} onChange={(e) => setValue(e.target.value)} placeholder={DEFAULTS[exam.key] ?? ""}
-              aria-describedby={hintId} aria-invalid={problem ? true : undefined} />
-            <span className={s.affix}>{UNIT[unit].suffix}</span>
-          </div>
-          <p id={hintId} className={s.hint} data-error={problem ? "" : undefined} role={problem ? "alert" : undefined}>{problem ?? UNIT[unit].hint}</p>
-        </div>
-        <details className={s.how}>
-          <summary><Icon name="info" size={15} />How we predict</summary>
-          <ul>
-            {CHANCES.map((k) => <li key={k}><ChanceTag chance={k} /> {CHANCE[k].hint}.</li>)}
-          </ul>
-          <p>We compare your value with last year&apos;s closing value at each college, adjusted for your category. Cutoffs move every year, so treat this as a guide. Sample data.</p>
-        </details>
-      </aside>
+  // After a submit, bring the list into view if it starts low on the screen (phones, where the form stacks).
+  const resultKey = `${exam.key}|${category}|${v}`;
+  useEffect(() => {
+    if (!scrollOnResult.current) return;
+    scrollOnResult.current = false;
+    const el = resultsRef.current;
+    if (el && el.getBoundingClientRect().top > window.innerHeight * 0.6) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [resultKey]);
 
-      <section className={s.results} aria-labelledby={headId}>
+  return (
+    <div className={s.finderWrap}>
+      <form className={s.finder} onSubmit={submit} noValidate aria-label="Find colleges for your rank">
+        <div className={s.fGroup}>
+          <label htmlFor={examId} className={s.fLabel}>Exam</label>
+          <div className={s.selectWrap}>
+            <select id={examId} value={draftExam} onChange={(e) => { setDraftExam(e.target.value as ExamKey); setDraftValue(""); setTried(false); }}>
+              {exams.map((e) => <option key={e.key} value={e.key}>{e.key} · {perExam(e.key)} {perExam(e.key) === 1 ? "college" : "colleges"}</option>)}
+            </select>
+            <Icon name="chevronDown" size={16} />
+          </div>
+        </div>
+        <div className={s.fGroup}>
+          <label htmlFor={catId} className={s.fLabel}>Category</label>
+          <div className={s.selectWrap}>
+            <select id={catId} value={draftCat} onChange={(e) => setDraftCat(e.target.value as Category)}>
+              {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+            <Icon name="chevronDown" size={16} />
+          </div>
+        </div>
+        <div className={s.fGroup}>
+          <label htmlFor={inputId} className={s.fLabel}>Your {UNIT[draftUnit].label.toLowerCase()}</label>
+          <div className={s.fInput} data-invalid={problem ? "" : undefined}>
+            {draftUnit === "rank" && <span className={s.affix}>#</span>}
+            <input ref={inputRef} id={inputId} type="number" inputMode="decimal" min={draftUnit === "rank" ? 1 : 0} max={draftUnit === "pct" ? 100 : undefined}
+              step={draftUnit === "pct" ? "0.1" : "1"} value={draftValue} onChange={(e) => setDraftValue(e.target.value)}
+              placeholder={`e.g. ${DEFAULTS[draftExam] ?? ""}`} aria-describedby={hintId} aria-invalid={problem ? true : undefined} />
+            <span className={s.affix}>{UNIT[draftUnit].suffix}</span>
+          </div>
+        </div>
+        <Button type="submit" variant="primary" iconRight="arrowRight" className={s.submit}>Find colleges</Button>
+        <p id={hintId} className={problem ? s.fError : "sr-only"} role={problem ? "alert" : undefined}>{problem ?? UNIT[draftUnit].hint}</p>
+      </form>
+
+      <section ref={resultsRef} className={s.results} aria-labelledby={headId}>
         {v === null ? (
           <div className={s.prompt}>
             <span className={s.promptIcon}><Icon name="target" size={24} /></span>
-            <h2 id={headId}>{problem ? "Check your " + UNIT[unit].label.toLowerCase() : `Enter your ${UNIT[unit].label.toLowerCase()}`}</h2>
-            <p>We&apos;ll sort the {pool.length} colleges that accept {exam.key} into Safe, Likely and Reach.</p>
+            <h2 id={headId}>Your college list will appear here</h2>
+            <p>Choose your exam and category, enter your {UNIT[draftUnit].label.toLowerCase()}, then press <b>Find colleges</b>. We&apos;ll sort every matching college into three groups:</p>
+            <ul className={s.legendRow}>
+              {CHANCES.map((k) => <li key={k}><ChanceTag chance={k} /><span>{CHANCE[k].note}</span></li>)}
+            </ul>
           </div>
         ) : (
           <>
-            <div className={s.resHead}>
-              <div>
-                <h2 id={headId} className={s.resTitle}>{results.length} {results.length === 1 ? "college" : "colleges"} for {exam.key}</h2>
-                <p className={s.resSub}>{category} · {yours}</p>
-              </div>
-              <Segmented size="sm" label="Sort by" value={sort} onChange={setSort}
-                options={[{ value: "chance", label: "Best chance" }, { value: "nirf", label: "NIRF rank" }]} />
-            </div>
-
-            <div className={s.summary}>
-              <div className={s.bar} role="img" aria-label={CHANCES.map((k) => `${tally[k]} ${CHANCE[k].label.toLowerCase()}`).join(", ")}>
-                {CHANCES.map((k) => tally[k] > 0 && <span key={k} data-tone={k} style={{ flexGrow: tally[k] }} title={`${CHANCE[k].label}: ${tally[k]}`} />)}
-              </div>
-              <Choices name="show" legend="Show" hideLegend size="sm" value={show} onChange={(f) => setFilter(f as "all" | Chance)}
-                options={[
-                  { value: "all", label: "All", meta: results.length },
-                  ...CHANCES.map((k) => ({ value: k, label: CHANCE[k].label, meta: tally[k], icon: CHANCE[k].icon, tone: k, disabled: tally[k] === 0 })),
-                ]} />
-              <p className={s.key} aria-hidden><i className={s.keyYou} /> You <i className={s.keyCut} /> Last year&apos;s cutoff</p>
-            </div>
-            <p className="sr-only" aria-live="polite">
-              {results.length} colleges: {CHANCES.map((k) => `${tally[k]} ${CHANCE[k].label.toLowerCase()}`).join(", ")}.
-            </p>
-
-            <ul className={s.cards}>
-              {shown.map(({ c, closing, chance }) => <ResultCard key={c.slug} c={c} closing={closing} chance={chance} value={v} category={category} />)}
+            {/* Just the list, in one card. The heading is for screen readers; the form above already says what was searched. */}
+            <h2 id={headId} className="sr-only">{results.length} {results.length === 1 ? "college" : "colleges"} for {exam.key}, {category}, {yours}</h2>
+            <p className="sr-only" aria-live="polite">{results.length} {results.length === 1 ? "college" : "colleges"} found.</p>
+            <ul className={s.rows}>
+              {results.map(({ c, closing, chance }) => <ResultRow key={c.slug} c={c} closing={closing} chance={chance} value={v} />)}
             </ul>
+            <details className={s.howInline}>
+              <summary><Icon name="info" size={15} />How we predict</summary>
+              <div className={s.howPop}>
+                <ul>{CHANCES.map((k) => <li key={k}><ChanceTag chance={k} /> {CHANCE[k].hint}.</li>)}</ul>
+                <p>We compare your value with last year&apos;s closing value at each college, adjusted for your category. Cutoffs move every year, so treat this as a guide. Sample data.</p>
+              </div>
+            </details>
           </>
         )}
       </section>
@@ -214,37 +249,27 @@ function CollegeMode({ exams, exam, colleges, relaxTable, category, setCategory,
   );
 }
 
-function ResultCard({ c, closing, chance, value, category }: { c: PredictorCollege; closing: number; chance: Chance; value: number; category: Category }) {
-  const track = chanceTrack(value, closing, c.cutoff.unit, chance);
+/** One slim list row: the college, last year's cutoff, your chance in a word and a phrase, then Save and Apply. */
+function ResultRow({ c, closing, chance, value }: { c: PredictorCollege; closing: number; chance: Chance; value: number }) {
   return (
-    <li className={s.card} data-chance={chance}>
+    <li className={s.row} data-chance={chance}>
       <Monogram text={c.short} size="sm" logo={c.logo} stream={c.stream} />
-      <div className={s.cardBody}>
-        <div className={s.cardTop}>
-          <Link href={`/college/${c.slug}`} className={s.name}>{c.fullName}</Link>
-          <ChanceTag chance={chance} />
-        </div>
-        <p className={s.meta}>{c.city}, {c.state} · {c.ownership} · NIRF #{c.nirf}</p>
-        <div className={s.meter} aria-hidden>
-          <span className={s.zones}>
-            <span data-tone="safe" style={{ flexGrow: track.safeEnd }} />
-            <span data-tone="likely" style={{ flexGrow: track.likelyEnd - track.safeEnd }} />
-            <span data-tone="reach" style={{ flexGrow: 100 - track.likelyEnd }} />
-          </span>
-          <span className={s.cut} style={{ left: "50%" }} />
-          <span className={s.you} data-tone={chance} style={{ left: `${Math.max(2, Math.min(98, track.pos))}%` }} />
-        </div>
-        <p className={s.margin}>
-          <b>{marginText(value, closing, c.cutoff.unit)}</b>
-          <span>Cutoff {cutoffLabel(closing, c.cutoff.unit)} ({category})</span>
-        </p>
-        <div className={s.cardFoot}>
-          <span className={s.facts}>
-            {c.feeFrom !== null && <span><Icon name="rupee" size={13} />Fees from {lakh(c.feeFrom)}/yr</span>}
-            {c.averageLpa !== null && <span><Icon name="briefcase" size={13} />Avg package {lpa(c.averageLpa)}</span>}
-          </span>
-          <SaveButton slug={c.slug} name={c.name} />
-        </div>
+      <div className={s.rowName}>
+        <Link href={`/college/${c.slug}`} className={s.name}>{c.name}</Link>
+        <span className={s.rowSub}>
+          <span className={s.subCity}>{c.city}</span>
+          <span className={s.subNirf}>NIRF #{c.nirf}</span>
+          <span className={s.subCut}>Cutoff <b>{cutoffLabel(closing, c.cutoff.unit)}</b></span>
+        </span>
+      </div>
+      <div className={s.rowCut}><span className={s.cutLabel}>Cutoff </span><b>{cutoffLabel(closing, c.cutoff.unit)}</b></div>
+      <div className={s.rowChance}>
+        <ChanceTag chance={chance} />
+        <span className={s.rowMargin}>{marginText(value, closing, c.cutoff.unit)}</span>
+      </div>
+      <div className={s.rowActions}>
+        <SaveButton slug={c.slug} name={c.name} />
+        <ApplyButton targets={[{ slug: c.slug, name: c.name }]} size="sm" iconRight="arrowRight" className={s.apply}>Apply</ApplyButton>
       </div>
     </li>
   );
@@ -252,84 +277,176 @@ function ResultCard({ c, closing, chance, value, category }: { c: PredictorColle
 
 function ChanceTag({ chance }: { chance: Chance }) {
   const k = CHANCE[chance];
-  return <Badge shape="pill" tone={k.tone} className={s.tag}><Icon name={k.icon} size={12} />{k.label}</Badge>;
+  return <span className={s.tag} data-tone={chance}><Icon name={k.icon} size={13} />{k.label}</span>;
 }
 
-/* ------------------------------------------------------------------ rank mode */
-
-/** 1400000 → "14 lakh", 1250000 → "12.5 lakh". */
-const lakhWords = (n: number) => `${parseFloat((n / 1e5).toFixed(1))} lakh`;
-
-function RankMode({ jee, marks, setMarks, onFind }: { jee: JeeModel; marks: string; setMarks: (m: string) => void; onFind: (rank: number) => void }) {
-  const inputId = useId(), hintId = useId();
-  const n = Number(marks);
-  const ok = marks.trim() !== "" && Number.isFinite(n) && n >= 0 && n <= 300;
-  const m = ok ? n : 0;
-  const est = jeeMainEstimate(m, jee.curve, jee.candidates);
+/** Top of the details panel: a title and a reminder that nothing needs submitting. */
+/** College / Rank predictor switch: two labelled cards (real radios) that say what each tool turns into what. */
+function ModeSwitch({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => void }) {
+  const group = useId();
   return (
-    <div className={s.layout}>
-      <aside className={s.panel} aria-label="Your marks">
-        <div className={s.field}>
-          <label htmlFor={inputId} className={s.legend}><span className={s.stepNo}>1</span>Expected JEE Main marks</label>
-          <div className={s.bigInput} data-invalid={!ok && marks.trim() ? "" : undefined}>
-            <input id={inputId} type="number" inputMode="numeric" min={0} max={300} value={marks} onChange={(e) => setMarks(e.target.value)}
-              aria-describedby={hintId} aria-invalid={!ok && marks.trim() ? true : undefined} />
-            <span className={s.affix}>/ 300</span>
-          </div>
-          <input type="range" min={0} max={300} step={1} value={m} onChange={(e) => setMarks(e.target.value)} className={s.slider}
-            aria-label="Expected marks" style={{ ["--fill" as string]: `${(m / 300) * 100}%` }} />
-          <p id={hintId} className={s.hint} data-error={!ok && marks.trim() ? "" : undefined}>
-            {!ok && marks.trim() ? "Marks are between 0 and 300." : "Type your marks or drag the slider."}
-          </p>
-        </div>
-        <details className={s.how}>
-          <summary><Icon name="info" size={15} />How we estimate</summary>
-          <p>
-            We read your percentile off {jee.real ? "our current" : "a sample"} marks-to-percentile curve and assume about {lakhWords(jee.candidates)} candidates.
-            Real curves shift by session and paper difficulty, so treat it as a range, not a promise.
-          </p>
-        </details>
-      </aside>
-
-      <section className={s.results} aria-label="Your estimate">
-        <div className={s.stats}>
-          <div className={s.stat}><span>Percentile</span><b>{est.percentile.toFixed(2)}</b></div>
-          <div className={s.stat}><span>Expected rank (CRL)</span><b>{count(est.rank)}</b><small>of about {lakhWords(jee.candidates)} candidates</small></div>
-        </div>
-        <MarksCurve marks={m} curve={jee.curve} candidates={jee.candidates} real={jee.real} />
-        <div className={s.cta}>
-          <p>Percentile climbs steeply above 150 marks: there, each extra mark is worth thousands of ranks.</p>
-          <Button variant="primary" iconRight="arrowRight" onClick={() => onFind(est.rank)}>Find colleges at this rank</Button>
-        </div>
-      </section>
+    <div role="radiogroup" aria-label="Predictor type" className={s.modes}>
+      {MODES.map((m) => (
+        <label key={m.value} className={s.mode}>
+          <input type="radio" name={`mode-${group}`} value={m.value} checked={mode === m.value} onChange={() => onChange(m.value)} />
+          <span className={s.modeCard}>
+            <span className={s.modeIcon}><Icon name={m.icon} size={18} /></span>
+            <span className={s.modeText}>
+              <b>{m.label}</b>
+              <small>{m.from} <span aria-hidden>→</span><span className="sr-only">to</span> {m.to}</small>
+            </span>
+          </span>
+        </label>
+      ))}
     </div>
   );
 }
 
-/* ------------------------------------------------------------------ chips */
+/* ------------------------------------------------------------------ rank mode */
 
-type Opt = { value: string; label: string; meta?: number; icon?: IconName; tone?: Chance; disabled?: boolean };
+/** 1400000 → "14 lakh", 1250000 → "12.5 lakh"; under a lakh, the plain number. */
+const lakhWords = (n: number) => (n >= 1e5 ? `${parseFloat((n / 1e5).toFixed(1))} lakh` : count(n));
+function marksProblem(raw: string, max: number): string | null {
+  if (!raw.trim()) return null;
+  const v = Number(raw);
+  if (!Number.isFinite(v)) return "Enter a number.";
+  if (v < 0 || v > max) return `Marks are between 0 and ${max}.`;
+  return null;
+}
+/** The "what if" step: a round number of marks that suits the paper's size. */
+const boostStep = (max: number) => (max >= 600 ? 20 : max >= 250 ? 10 : 5);
 
-/** One-tap choices as real radio buttons (arrow keys, screen readers and forms all work), styled as chips. */
-function Choices({ name, legend, step, value, options, onChange, size = "md", hideLegend }: {
-  name: string; legend: string; step?: number; value: string; options: Opt[]; onChange: (v: string) => void; size?: "sm" | "md"; hideLegend?: boolean;
+/**
+ * Rank predictor: pick the exam and category, enter marks, press Predict rank. The result (percentile, All-India rank,
+ * category rank, what a few more marks would do) sits beside the marks→rank curve, and can go straight to the
+ * college predictor. The exam, category and marks live in the URL, like the college predictor's.
+ */
+function RankMode({ exams, exam, submitted, canFind, onSubmit, onFind }: {
+  exams: RankModel[]; exam: RankModel; submitted: { category: Category; marks: string } | null;
+  canFind: (k: ExamKey) => boolean;
+  onSubmit: (exam: ExamKey, category: Category, marks: string) => void;
+  onFind: (exam: ExamKey, category: Category, value: string) => void;
 }) {
-  const group = useId();
+  const [draftExam, setDraftExam] = useState<ExamKey>(exam.key);
+  const [draftCat, setDraftCat] = useState<Category>(submitted?.category ?? "General");
+  const [draftMarks, setDraftMarks] = useState(submitted?.marks ?? "");
+  const [tried, setTried] = useState(false);
+  useEffect(() => {
+    setDraftExam(exam.key);
+    if (submitted) { setDraftCat(submitted.category); setDraftMarks(submitted.marks); }
+  }, [exam.key, submitted?.category, submitted?.marks]);
+
+  const examId = useId(), catId = useId(), inputId = useId(), hintId = useId(), headId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const resultsRef = useRef<HTMLElement>(null);
+  const scrollOnResult = useRef(false);
+  const draft = exams.find((e) => e.key === draftExam) ?? exam;
+  const problem = marksProblem(draftMarks, draft.max) ?? (tried && !draftMarks.trim() ? "Enter your marks." : null);
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    setTried(true);
+    if (!draftMarks.trim() || marksProblem(draftMarks, draft.max)) { inputRef.current?.focus(); return; }
+    scrollOnResult.current = true;
+    onSubmit(draftExam, draftCat, draftMarks.trim());
+  };
+
+  // Results: from what was submitted (the URL), not from the draft.
+  const category = submitted?.category ?? "General";
+  const m = submitted && !marksProblem(submitted.marks, exam.max) ? Number(submitted.marks) : null;
+  const est = m === null ? null : rankEstimate(m, exam.curve, exam.candidates, exam.max);
+  const catRank = est ? categoryRank(est.rank, category) : 0;
+  const more = m === null ? 0 : Math.min(exam.max, Math.round(m) + boostStep(exam.max));
+  const next = m === null ? null : rankEstimate(more, exam.curve, exam.candidates, exam.max);
+  const gain = est && next ? est.rank - next.rank : 0;
+  const pctText = !est ? "" : est.rank === 1 ? "100" : Math.min(est.percentile, 99.99).toFixed(2);
+  // The college predictor takes a percentile for CAT and a category rank (the All-India rank for General) for the rest.
+  const handoff = !est ? "" : exam.result === "pct" ? est.percentile.toFixed(2) : String(category === "General" ? est.rank : catRank);
+
+  useEffect(() => {
+    if (!scrollOnResult.current) return;
+    scrollOnResult.current = false;
+    const el = resultsRef.current;
+    if (el && el.getBoundingClientRect().top > window.innerHeight * 0.6) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [exam.key, category, m]);
+
   return (
-    <fieldset className={s.field}>
-      <legend className={hideLegend ? "sr-only" : s.legend}>{step && <span className={s.stepNo}>{step}</span>}{legend}</legend>
-      <div className={s.choices} data-size={size}>
-        {options.map((o) => (
-          <label key={o.value} className={s.choice}>
-            <input type="radio" name={`${name}-${group}`} value={o.value} checked={o.value === value} disabled={o.disabled} onChange={() => onChange(o.value)} />
-            <span className={s.chip} data-tone={o.tone}>
-              {o.icon && <Icon name={o.icon} size={14} />}
-              {o.label}
-              {o.meta !== undefined && <small>{o.meta}</small>}
-            </span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
+    <div className={s.finderWrap}>
+      <form className={s.finder} onSubmit={submit} noValidate aria-label="Predict your rank">
+        <div className={s.fGroup}>
+          <label htmlFor={examId} className={s.fLabel}>Exam</label>
+          <div className={s.selectWrap}>
+            <select id={examId} value={draftExam} onChange={(e) => { setDraftExam(e.target.value as ExamKey); setDraftMarks(""); setTried(false); }}>
+              {exams.map((e) => <option key={e.key} value={e.key}>{e.key} · out of {e.max}</option>)}
+            </select>
+            <Icon name="chevronDown" size={16} />
+          </div>
+        </div>
+        <div className={s.fGroup}>
+          <label htmlFor={catId} className={s.fLabel}>Category</label>
+          <div className={s.selectWrap}>
+            <select id={catId} value={draftCat} onChange={(e) => setDraftCat(e.target.value as Category)}>
+              {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+            <Icon name="chevronDown" size={16} />
+          </div>
+        </div>
+        <div className={s.fGroup}>
+          <label htmlFor={inputId} className={s.fLabel}>Your marks</label>
+          <div className={s.fInput} data-invalid={problem ? "" : undefined}>
+            <input ref={inputRef} id={inputId} type="number" inputMode="decimal" min={0} max={draft.max} step="any"
+              value={draftMarks} onChange={(e) => setDraftMarks(e.target.value)} placeholder={`e.g. ${draft.example}`}
+              aria-describedby={hintId} aria-invalid={problem ? true : undefined} />
+            <span className={s.affix}>/ {draft.max}</span>
+          </div>
+        </div>
+        <Button type="submit" variant="primary" iconRight="arrowRight" className={s.submit}>Predict rank</Button>
+        <p id={hintId} className={problem ? s.fError : "sr-only"} role={problem ? "alert" : undefined}>{problem ?? `Your expected marks, out of ${draft.max}.`}</p>
+      </form>
+
+      <section ref={resultsRef} className={s.results} aria-labelledby={headId}>
+        {!est || m === null || !next ? (
+          <div className={s.prompt}>
+            <span className={s.promptIcon}><Icon name="calculator" size={24} /></span>
+            <h2 id={headId}>Your rank will appear here</h2>
+            <p>Choose your exam and category, enter your expected marks, then press <b>Predict rank</b>. You&apos;ll see your percentile, All-India rank and category rank.</p>
+          </div>
+        ) : (
+          <div className={s.rankLayout}>
+            <aside className={s.rankPanel} aria-label="Your result">
+              <h2 id={headId} className="sr-only">Your {exam.key} result: {m} marks, {category}</h2>
+              <div className={s.rankStats}>
+                <div className={s.rStat} data-k="pct"><span>Percentile</span><b>{pctText}</b></div>
+                <div className={s.rStat} data-k="rank"><span>All-India rank</span><b>{count(est.rank)}</b><small>of ~{lakhWords(exam.candidates)}</small></div>
+                {category !== "General" && (
+                  <div className={s.rStat} data-k="cat"><span>{category} rank</span><b>{count(catRank)}</b><small>estimated</small></div>
+                )}
+              </div>
+              {more > m && gain > 0 && (
+                <p className={s.boost}>
+                  <span className={s.boostIcon} aria-hidden><Icon name="chart" size={15} /></span>
+                  <span>With <b>{more - Math.round(m)} more marks</b> ({more}), your All-India rank would be about <b>{count(next.rank)}</b>, <em>{count(gain)} places higher</em>.</span>
+                </p>
+              )}
+              {canFind(exam.key) && (
+                <Button variant="primary" iconRight="arrowRight" className={s.rankCta} onClick={() => onFind(exam.key, category, handoff)}>
+                  Find colleges for this {exam.result === "pct" ? "percentile" : "rank"}
+                </Button>
+              )}
+              <details className={s.how}>
+                <summary><Icon name="info" size={15} />How we estimate</summary>
+                <p>
+                  We read your percentile off {exam.real ? "the current" : "a sample"} {exam.key} marks-to-percentile curve and assume about {lakhWords(exam.candidates)} candidates.
+                  {category !== "General" && " Your category rank is estimated from the share of candidates in your category."} Real
+                  curves shift with each session and paper, so treat this as a range, not a promise.
+                </p>
+              </details>
+            </aside>
+
+            <MarksCurve exam={exam.key} marks={m} max={exam.max} curve={exam.curve} candidates={exam.candidates} real={exam.real} />
+          </div>
+        )}
+      </section>
+    </div>
   );
 }

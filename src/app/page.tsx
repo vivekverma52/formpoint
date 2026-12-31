@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
-import { Container, Rail, Section } from "@/components/ui";
+import Link from "next/link";
+import { Container, Icon, Rail, Section } from "@/components/ui";
 import { ApplyButton } from "@/components/shortlist/Apply";
-import { SearchBox } from "@/components/layout/SearchBox";
 import { NewsCard, StudyPlanCard, ToolCard } from "@/components/home/HomeCards";
-import { AnnouncementTicker } from "@/components/home/AnnouncementTicker";
 import { LiveFormsProvider } from "@/components/forms/LiveForms";
 import { FormsBoard } from "@/components/home/FormsBoard";
 import { LiveHubBanner } from "@/components/home/LiveHubBanner";
@@ -13,13 +12,13 @@ import grid from "@/components/home/HomeCards.module.css";
 import { CouponTickets } from "@/components/home/CouponTickets";
 import { HubBanner } from "@/components/home/HubBanner";
 import { UniversityExplorer } from "@/components/home/UniversityExplorer";
-import { getAllColleges, getCollegeIndex, getCouponColleges, getHome } from "@/lib/api";
+import { getAllColleges, getHome } from "@/lib/api";
+import { getCouponList } from "@/lib/coupons";
 import { getForms } from "@/lib/forms";
 import { getHomeContent, getNewsList } from "@/lib/content";
-import { getPartnerColleges } from "@/lib/directory";
-import { COLLEGES, COUPON_COLLEGES, STREAMS, type CouponCollege } from "@/lib/data/sample";
+import { COLLEGES, STREAMS } from "@/lib/data/sample";
 import type { College, NewsItem } from "@/lib/types";
-import type { NewsArticle, PartnerCollegeSummary } from "@/lib/backend/types";
+import type { NewsArticle } from "@/lib/backend/types";
 import { jsonLd, OG_BASE, siteJsonLd } from "@/lib/site";
 import { TopRanked, type RankedSlide } from "@/components/home/TopRanked";
 import { COLLEGE_PHOTOS } from "@/lib/data/college-photos";
@@ -35,7 +34,7 @@ const RANKED: RankedSlide[] = FORMPOINT_RANKING
     const fee = c.programmes.length ? programmeFor(c).feePerYear : 0;
     return {
       slug: c.slug, rank: formpointRank(c.slug) ?? 0, name: c.name, short: c.short, logo: c.logo, rating: c.rating,
-      place: `${c.city}, ${c.state}, ${c.ownership.toLowerCase()} college`,
+      place: `${c.city}, ${c.state}`, city: c.city, ownership: c.ownership, stream: c.stream, nirf: c.nirf, established: c.established,
       feePerYear: fee > 0 ? fee : null, averageLpa: c.averageLpa,
       photo: COLLEGE_PHOTOS[c.slug]!,
     };
@@ -50,27 +49,17 @@ export const metadata: Metadata = { alternates: { canonical: "/" }, openGraph: {
 const toNewsItem = (n: NewsArticle): NewsItem => ({
   slug: n.slug, category: n.category ?? "News", title: n.title, date: n.publishedAt ? n.publishedAt.slice(0, 10) : "", live: n.live,
 });
-/** A real partner college with at least one live, redeemable coupon -- GET /colleges/partners. */
-const toCouponCollege = (c: PartnerCollegeSummary): CouponCollege => {
-  const courseNames = [...new Set(c.coupons.map((cp) => cp.courseName ?? "All courses"))];
-  return {
-    id: c.id, slug: c.slug, name: c.name, city: c.stateName ?? "",
-    short: c.shortName || c.name.split(" ").map((w) => w[0]).join("").slice(0, 6).toUpperCase(),
-    logo: `/logos/${c.slug}.png`,
-    courses: courseNames, couponCourses: courseNames,
-  };
-};
-
 export default async function HomePage() {
-  const [home, index, forms, allColleges, coupons, cms, liveNews, partners] = await Promise.all([
-    getHome(), getCollegeIndex(), getForms(), getAllColleges(), getCouponColleges(),
-    getHomeContent(), getNewsList(10), getPartnerColleges(),
+  const [home, forms, allColleges, couponColleges, cms, liveNews] = await Promise.all([
+    getHome(), getForms(), getAllColleges(), getCouponList(),
+    getHomeContent(), getNewsList(10),
   ]);
 
-  const ticker = cms?.config.tickerText || "Admissions 2027 are open. Apply to several colleges with one form and track every application in one place.";
-  const tickerCta = cms?.config.tickerCtaLabel || "Talk to an advisor free";
   const heroLine1 = cms?.config.heroLine1 || "One Platform . Every Stream";
   const heroLine2 = cms?.config.heroLine2 || "A Future Without Limits";
+  // Only these words of the headline get the colour gradient; the rest keeps the plain headline colours.
+  const accent = (line: string) =>
+    line.split(/\b(Platform|Limits)\b/i).map((part, i) => (i % 2 ? <span key={i} className={s.accent}>{part}</span> : part));
 
   const cmsFeatured = cms?.featured.collegeSlugs.length
     ? cms.featured.collegeSlugs.map((slug) => COLLEGES.find((c) => c.slug === slug)).filter((c): c is College => Boolean(c))
@@ -78,32 +67,31 @@ export default async function HomePage() {
   const explorerColleges = cmsFeatured.length ? [...cmsFeatured, ...allColleges.filter((c) => !cmsFeatured.some((f) => f.slug === c.slug))] : allColleges;
 
   const newsItems = liveNews.length ? liveNews.map(toNewsItem) : home.news;
-  const couponColleges = partners.length ? partners.map(toCouponCollege) : (coupons.length ? coupons : COUPON_COLLEGES);
 
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(siteJsonLd()) }} />
       <section className={s.hero}>
-        <AnnouncementTicker>
-          <span>{ticker}</span>
-          <ApplyButton variant="ghost" size="sm" className={s.stripCta}>{tickerCta}</ApplyButton>
-        </AnnouncementTicker>
         <Container className={s.heroIn}>
-          <h1 className={s.h1}>{heroLine1}<br /><span>{heroLine2}</span></h1>
-          <SearchBox index={index} variant="hero" placeholder="Try “IIT Bombay”, “MBA in Bengaluru” or “Chennai”" />
+          <h1 className={s.h1}>{accent(heroLine1)}<br /><span className={s.h1Sub}>{accent(heroLine2)}</span></h1>
           <div className={s.heroCtas}>
-            <ApplyButton variant="primary">Get free counselling</ApplyButton>
+            <ApplyButton variant="secondary" iconLeft="chat" className={s.counsel}>Get free counselling</ApplyButton>
           </div>
         </Container>
         <Container className={s.ticker}>
-          <Rail label="Latest admission news" itemMinWidth={260} autoplayMs={4500} showDots>
+          <div className={s.newsHead}>
+            <span className={s.newsLabel}><i aria-hidden />Latest admission news</span>
+            <span className={s.newsRule} aria-hidden />
+            <Link href="/news" className={s.newsAll}>All news<Icon name="arrowRight" size={14} /></Link>
+          </div>
+          <Rail label="Latest admission news" itemMinWidth={260} autoplayMs={4500} showDots className={s.newsRail}>
             {newsItems.map((n) => <NewsCard key={n.slug} item={n} />)}
           </Rail>
         </Container>
       </section>
 
       <Section id="top-ranked" title="Top colleges ranked by FormPoint" divider={false} header={
-        <HubBanner id="top-ranked" title="Top colleges ranked by FormPoint" eyebrow={{ label: "FormPoint ranking" }} steps={["Explore", "Compare", "Apply"]} />
+        <HubBanner id="top-ranked" variant="plain" title="Top colleges ranked by FormPoint" eyebrow={{ label: "FormPoint ranking" }} />
       }>
         <TopRanked slides={RANKED} />
       </Section>
@@ -120,7 +108,7 @@ export default async function HomePage() {
 
       <div className={`${s.duo} grid-lines`}>
       <Section id="plans" title="Explore stream" divider={false} className={s.duoSec} header={
-        <HubBanner id="plans" title="Discover Your Path" eyebrow={{ label: "Explore" }}
+        <HubBanner id="plans" variant="plain" title="Discover Your Path"
           steps={["Your Dreams", "Your Direction", "Your Future"]} />
       }>
         <div className={grid.plans}>
@@ -129,7 +117,7 @@ export default async function HomePage() {
       </Section>
 
       <Section id="tools" title="Plan your admission" divider={false} className={s.duoSec} header={
-        <HubBanner id="tools" title="Plan your admission" eyebrow={{ label: "Plan" }}
+        <HubBanner id="tools" variant="plain" title="Plan your admission"
           steps={["Predict", "Compare", "Apply"]} />
       }>
         <div className={grid.grid5}>
@@ -151,7 +139,7 @@ export default async function HomePage() {
       </div>
 
       <Section id="courses" title="College forms with coupons" className={s.couponSection} header={
-        <HubBanner id="courses" title="College forms with coupons" eyebrow={{ label: "Exclusive coupons" }}
+        <HubBanner id="courses" variant="plain" title="College forms with coupons"
           steps={["Pick a college", "Choose a course", "Apply with coupon"]} />
       }>
         <CalendarBackdrop />
@@ -159,7 +147,7 @@ export default async function HomePage() {
       </Section>
 
       <Section id="universities" title="Top universities in India" className="grid-lines" header={
-        <HubBanner id="universities" title="Top universities in India" eyebrow={{ label: "NIRF leaders by stream" }}
+        <HubBanner id="universities" variant="plain" title="Top universities in India"
           steps={["Filter", "Shortlist", "Compare"]} />
       }>
         {/* Built-in college list for now (the live rankings API, LiveRankingsExplorer, is switched off). */}

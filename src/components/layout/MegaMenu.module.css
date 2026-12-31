@@ -1,5 +1,5 @@
 .root { position: static; }
-@media (max-width: 420px) { .label { display: none; } }
+@media (max-width: 640px) { .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
 .panel {
   position: absolute; left: 0; right: 0; top: 100%;
   background: var(--ink); border-bottom: 1px solid var(--line); box-shadow: 0 30px 60px -30px rgb(0 0 0 / .7);

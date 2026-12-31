@@ -19,14 +19,15 @@
   background:
     linear-gradient(var(--hero-grid) 1px, transparent 1px) 0 0 / 100% 48px,
     linear-gradient(90deg, var(--hero-grid) 1px, transparent 1px) 0 0 / 48px 100%;
-  -webkit-mask-image: radial-gradient(ellipse at center, rgb(0 0 0 / .15), #000 85%);
-  mask-image: radial-gradient(ellipse at center, rgb(0 0 0 / .15), #000 85%);
+  /* lighter than before: barely there behind the headline, soft at the edges */
+  -webkit-mask-image: radial-gradient(ellipse at center, rgb(0 0 0 / .06), rgb(0 0 0 / .55) 85%);
+  mask-image: radial-gradient(ellipse at center, rgb(0 0 0 / .06), rgb(0 0 0 / .55) 85%);
   animation: grid-drift 6s linear infinite;
 }
 @keyframes grid-drift { to { background-position: 0 48px, 48px 0; } }
 @media (prefers-reduced-motion: reduce) { .hero::before { animation: none; } }
-.stripCta { color: var(--blue); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-.heroIn { position: relative; z-index: 1; flex: 1; padding-block: clamp(28px, 6vh, 64px) clamp(20px, 4vh, 40px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 22px; }
+/* A little more room above than below, so the headline sits slightly lower in the hero. */
+.heroIn { position: relative; z-index: 1; flex: 1; padding-block: clamp(44px, 10vh, 100px) clamp(16px, 3vh, 28px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 22px; }
 .h1 { position: relative; isolation: isolate; font-size: clamp(40px, 6.2vw, 76px); line-height: .98; font-family: "Bricolage Grotesque Variable", "Helvetica Neue", Arial, sans-serif; font-weight: 800; letter-spacing: -.035em; }
 /* Soft white glow behind the headline (no blue tint, in either theme). */
 .h1::before {
@@ -36,13 +37,86 @@
 .hero { --hero-glow: rgb(255 255 255 / .09); --hero-grid: var(--grid-line); }
 @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .hero { --hero-glow: rgb(255 255 255 / .85); } }
 :root[data-theme="light"] .hero { --hero-glow: rgb(255 255 255 / .85); }
-.h1 span { color: var(--mute); }
+/* Second line in its original quieter colour; only the accent words ("Platform", "Limits") take the hero's
+   own colours (blue → violet → coral), lifted for dark mode. */
+.h1Sub { color: var(--mute); }
+.accent {
+  --g1: #6aa6ff; --g2: #a78bfa; --g3: #fb923c;
+  background: linear-gradient(90deg, var(--g1), var(--g2) 55%, var(--g3));
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .accent { --g1: #1d4ed8; --g2: #7c3aed; --g3: #ea580c; } }
+:root[data-theme="light"] .accent { --g1: #1d4ed8; --g2: #7c3aed; --g3: #ea580c; }
 .heroCtas { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+/* The hero's one action: a soft blue pill with bold text, clear without shouting over the headline. */
+.heroCtas .counsel {
+  --_bg: color-mix(in srgb, var(--blue) 9%, var(--panel)); --_fg: var(--blue); --_bd: color-mix(in srgb, var(--blue) 40%, var(--line));
+  height: 42px; padding-inline: 18px 22px; gap: 7px; font-size: 14.5px; font-weight: 700; letter-spacing: -.005em; border-width: 1.5px;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 10px 24px -14px rgb(37 99 235 / .6);
+}
+.heroCtas .counsel:hover:not(:disabled) {
+  --_bg: color-mix(in srgb, var(--blue) 14%, var(--panel)); --_bd: color-mix(in srgb, var(--blue) 60%, var(--line));
+  transform: translateY(-1px); box-shadow: 0 14px 28px -14px rgb(37 99 235 / .65);
+}
 .ticker { position: relative; z-index: 1; padding-bottom: clamp(20px, 4vh, 36px); }
+
+/* News row heading: a live label, a hairline that fades out, and a link to every story. */
+.newsHead { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.newsLabel {
+  display: inline-flex; align-items: center; gap: 8px; flex: none; height: 30px; padding: 0 13px 0 11px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 700; color: var(--paper);
+  background: color-mix(in srgb, var(--panel) 75%, transparent); border: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.newsLabel i { width: 7px; height: 7px; border-radius: 50%; background: #dc2626; animation: newsDot 1.8s ease-out infinite; }
+@keyframes newsDot { 0% { box-shadow: 0 0 0 0 rgb(220 38 38 / .5); } 100% { box-shadow: 0 0 0 6px rgb(220 38 38 / 0); } }
+.newsRule { flex: 1; height: 1px; background: linear-gradient(90deg, var(--line-2), transparent); }
+.newsAll {
+  display: inline-flex; align-items: center; gap: 6px; flex: none; font-size: 13.5px; font-weight: 700; color: var(--blue);
+}
+.newsAll svg { transition: transform .2s var(--ease); }
+.newsAll:hover svg { transform: translateX(3px); }
+
+/* The news carousel (ui/Rail, styled from here). A whole number of cards per view (--n), so none is cut off;
+   arrows at the start and end of the row, centred on the cards; dots only on touch screens, where the arrows hide.
+   Room above and below the track so a lifted card and its shadow aren't clipped. */
+.newsRail { --n: 5; --gap: 14px; }
+.newsRail [tabindex="0"] {
+  grid-auto-columns: calc((100% - (var(--n) - 1) * var(--gap)) / var(--n)) !important; /* beats Rail's inline minmax() */
+  gap: var(--gap); padding-block: 8px 24px; margin-block: -8px -24px;
+}
+@media (max-width: 1199px) { .newsRail { --n: 4; } }
+@media (max-width: 959px) { .newsRail { --n: 3; } }
+@media (max-width: 760px) { .newsRail { --n: 2; } }
+@media (max-width: 520px) { .newsRail { --n: 1.15; --gap: 12px; } } /* phones: a peek of the next card says "swipe" */
+.newsRail button[aria-label^="Scroll"] {
+  top: calc(50% - 8px); transform: translateY(-50%); width: 38px; height: 38px; /* the box runs 8px above, 24px below the cards */
+  color: var(--paper); background: color-mix(in srgb, var(--panel) 82%, transparent); border-color: var(--line);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: 0 10px 24px -12px rgb(30 41 99 / .45);
+}
+/* wide screens: in the page margin, outside the row; narrower: in gutters the row leaves for them */
+.newsRail button[aria-label="Scroll left"] { left: -56px; }
+.newsRail button[aria-label="Scroll right"] { right: -56px; }
+@media (max-width: 1359px) and (hover: hover) {
+  .newsRail > div:first-child, .newsHead { padding-inline: 50px; } /* heading lines up with the cards */
+  .newsRail button[aria-label="Scroll left"] { left: 0; }
+  .newsRail button[aria-label="Scroll right"] { right: 0; }
+}
+.newsRail button[aria-label^="Scroll"]:disabled { opacity: .3; pointer-events: none; }
+.newsRail button[aria-label^="Scroll"]:hover { background: var(--blue); border-color: var(--blue); color: #fff; }
+@media (hover: hover) { .newsRail > div:last-child:not(:first-child) { display: none; } }
+.newsRail button[aria-label^="Go to page"] { width: 8px; height: 8px; }
+.newsRail button[aria-label^="Go to page"][aria-current="true"] { width: 26px; background: linear-gradient(90deg, #2563eb, #7c3aed); }
+@media (max-width: 600px) { .newsHead { gap: 10px; } .newsRule { display: none; } .newsHead { justify-content: space-between; } }
 /* Short laptop screens: tighten so the news cards still fit on the first screen. */
 @media (max-height: 820px) and (min-width: 761px) {
-  .heroIn { gap: 16px; }
+  .heroIn { gap: 16px; padding-block: 46px 12px; }
   .h1 { font-size: clamp(40px, 5.8vw, 70px); }
+}
+@media (max-height: 720px) and (min-width: 761px) {
+  .heroIn { gap: 14px; padding-block: 30px 8px; }
+  .h1 { font-size: clamp(36px, 5vw, 60px); }
 }
 
 /* Forms and coupon sections: a faint month calendar behind them (CalendarBackdrop); the cards keep their normal background. */
